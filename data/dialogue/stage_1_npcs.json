@@ -1,0 +1,137 @@
+{
+  "pak_budi_default": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_DEFAULT_1"
+      }
+    ]
+  },
+  "pak_budi_offer": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_OFFER_1"
+      },
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_OFFER_2",
+        "choices": [
+          {
+            "text": "CHOICE_BUDI_ACCEPT",
+            "events": [
+              {
+                "type": "start_quest",
+                "quest_id": "side_kopi_budi"
+              }
+            ],
+            "next_id": "pak_budi_accepted"
+          },
+          {
+            "text": "CHOICE_BUDI_DECLINE",
+            "next_id": "pak_budi_declined"
+          }
+        ]
+      }
+    ]
+  },
+  "pak_budi_accepted": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_ACCEPTED"
+      }
+    ]
+  },
+  "pak_budi_declined": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_DECLINED"
+      }
+    ]
+  },
+  "pak_budi_progress": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_PROGRESS"
+      }
+    ]
+  },
+  "pak_budi_turnin": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_TURNIN_1"
+      },
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_TURNIN_2"
+      }
+    ]
+  },
+  "pak_budi_done": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_BUDI",
+        "portrait": "pak_budi",
+        "text": "DLG_BUDI_DONE"
+      }
+    ]
+  },
+  "ibu_kos_default": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_IBU_DEFAULT_1"
+      }
+    ]
+  },
+  "ibu_kos_locked": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_IBU_LOCKED_1"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_IBU_LOCKED_2"
+      }
+    ]
+  },
+  "ibu_kos_complete": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_IBU_COMPLETE_1"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_IBU_COMPLETE_2"
+      }
+    ]
+  },
+  "ibu_kos_done": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_IBU_DONE"
+      }
+    ]
+  }
+}

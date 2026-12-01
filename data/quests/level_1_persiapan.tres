@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_berkas"]
+script = ExtResource("2_qobj")
+id = "ambil_berkas"
+description_key = "OBJ_L1_BERKAS"
+type = 0
+target_id = "berkas_lamaran"
+required_count = 1
+check_existing_inventory = true
+
+[sub_resource type="Resource" id="Resource_kunci"]
+script = ExtResource("2_qobj")
+id = "ambil_kunci"
+description_key = "OBJ_L1_KUNCI"
+type = 0
+target_id = "kunci_motor"
+required_count = 1
+check_existing_inventory = true
+
+[sub_resource type="Resource" id="Resource_roti"]
+script = ExtResource("2_qobj")
+id = "ambil_roti"
+description_key = "OBJ_L1_ROTI"
+type = 0
+target_id = "bekal_roti"
+required_count = 1
+is_optional = true
+check_existing_inventory = true
+
+[sub_resource type="Resource" id="Resource_ibu_kos"]
+script = ExtResource("2_qobj")
+id = "temui_ibu_kos"
+description_key = "OBJ_L1_IBU_KOS"
+type = 1
+target_id = "ibu_kos"
+required_count = 1
+prerequisite_ids = Array[String](["ambil_berkas", "ambil_kunci"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "level_1_persiapan"
+title_key = "QUEST_L1_TITLE"
+description_key = "QUEST_L1_DESC"
+stage_tag = "Stage 1-1"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_berkas"), SubResource("Resource_kunci"), SubResource("Resource_roti"), SubResource("Resource_ibu_kos")])
+auto_complete = true
+time_limit_seconds = 120.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

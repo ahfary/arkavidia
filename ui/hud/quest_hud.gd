@@ -1,0 +1,202 @@
+# QuestHUD: displays active quest objectives, countdown timer, inventory summary, and completion/fail toast notifications.
+class_name QuestHUD
+extends CanvasLayer
+
+@onready var quest_panel: PanelContainer = $Root/TopLeftPanel
+@onready var quest_list_box: VBoxContainer = $Root/TopLeftPanel/Margin/QuestList
+@onready var timer_panel: PanelContainer = $Root/TimerPanel
+@onready var timer_label: Label = $Root/TimerPanel/Margin/TimerLabel
+@onready var bag_panel: PanelContainer = $Root/TopRightPanel
+@onready var bag_label: Label = $Root/TopRightPanel/Margin/VBox/BagLabel
+@onready var restart_hint_label: Label = $Root/TopRightPanel/Margin/VBox/RestartHintLabel
+@onready var controls_hint: Label = $Root/ControlsHint
+@onready var toast_panel: PanelContainer = $Root/ToastPanel
+@onready var toast_label: Label = $Root/ToastPanel/Margin/ToastLabel
+
+var _toast_tween: Tween = null
+
+func _ready() -> void:
+	toast_panel.hide()
+	toast_panel.modulate.a = 0.0
+	restart_hint_label.text = GameState.translate_key("UI_RESTART_HINT", "[R] Ulang")
+	controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak  [Shift] Lari  [E] Interaksi  [R] Ulang")
+
+	QuestManager.quests_changed.connect(_refresh_quests)
+	QuestManager.quest_started.connect(_on_quest_started)
+	QuestManager.objective_completed.connect(_on_objective_completed)
+	QuestManager.quest_completed.connect(_on_quest_completed)
+	QuestManager.quest_failed.connect(_on_quest_failed)
+	QuestManager.quest_timer_updated.connect(_on_timer_updated)
+	GameState.inventory_changed.connect(_on_inventory_changed)
+	DialogueManager.dialogue_started.connect(_on_dialogue_toggled)
+	DialogueManager.dialogue_finished.connect(_on_dialogue_toggled)
+
+	_refresh_quests()
+	_refresh_inventory()
+
+func _process(_delta: float) -> void:
+	controls_hint.visible = not DialogueManager.is_dialogue_open()
+	_refresh_timer_pause_state()
+
+func _refresh_quests() -> void:
+	for child: Node in quest_list_box.get_children():
+		child.queue_free()
+
+	var active: Array[QuestProgress] = QuestManager.get_active_quests_list()
+	if active.is_empty():
+		var empty_lbl: Label = _make_label(
+			GameState.translate_key("UI_NO_ACTIVE_QUEST", "Tidak ada misi aktif"),
+			Color(0.75, 0.75, 0.78, 1.0)
+		)
+		quest_list_box.add_child(empty_lbl)
+		timer_panel.hide()
+		return
+
+	# Ensure focused quest appears first.
+	var focused: QuestProgress = QuestManager.get_focused_quest()
+	var ordered: Array[QuestProgress] = []
+	if focused != null:
+		ordered.append(focused)
+	for p: QuestProgress in active:
+		if p != focused:
+			ordered.append(p)
+
+	for i: int in range(ordered.size()):
+		var progress: QuestProgress = ordered[i]
+		var quest: QuestData = progress.quest
+		var title_txt: String = GameState.translate_key(quest.title_key, quest.id)
+		if not quest.stage_tag.is_empty():
+			title_txt = "%s • %s" % [quest.stage_tag, title_txt]
+		var title_lbl: Label = _make_label(title_txt, Color(1.0, 0.85, 0.42, 1.0))
+		quest_list_box.add_child(title_lbl)
+
+		if progress.status == QuestProgress.Status.READY_TO_TURN_IN:
+			var turn_in_txt: String = "* " + GameState.translate_key(quest.turn_in_prompt_key, "Bicara untuk selesaikan")
+			quest_list_box.add_child(_make_label(turn_in_txt, Color(0.55, 0.96, 0.62, 1.0)))
+		else:
+			var visible_objs: Array[QuestObjective] = progress.get_visible_objectives()
+			for obj: QuestObjective in visible_objs:
+				var done: bool = progress.is_objective_completed(obj.id)
+				var unlocked: bool = progress.is_objective_unlocked(obj)
+				var prefix: String = "[v] " if done else ("[ ] " if unlocked else "[-] ")
+				var line_txt: String = prefix + QuestManager.get_objective_display_text(progress, obj)
+				var col: Color = Color(0.55, 0.92, 0.62, 1.0) if done else (
+					Color(0.95, 0.94, 0.9, 1.0) if unlocked else Color(0.62, 0.62, 0.68, 1.0)
+				)
+				quest_list_box.add_child(_make_label(line_txt, col))
+
+		if i < ordered.size() - 1:
+			var sep: HSeparator = HSeparator.new()
+			quest_list_box.add_child(sep)
+
+	_update_timer_display(focused)
+
+func _update_timer_display(focused: QuestProgress) -> void:
+	if focused == null or focused.quest.time_limit_seconds <= 0.0:
+		timer_panel.hide()
+		return
+	timer_panel.show()
+	var total_sec: int = ceili(focused.time_remaining)
+	@warning_ignore("integer_division")
+	var mins: int = total_sec / 60
+	var secs: int = total_sec % 60
+	var text: String = "%02d:%02d" % [mins, secs]
+	if GameState.is_input_locked():
+		text += " (%s)" % GameState.translate_key("UI_TIMER_PAUSED", "JEDA")
+	timer_label.text = text
+	var urgent: bool = focused.time_remaining <= 20.0
+	timer_label.add_theme_color_override(
+		"font_color",
+		Color(1.0, 0.42, 0.38, 1.0) if urgent else Color(0.98, 0.94, 0.86, 1.0)
+	)
+
+func _refresh_timer_pause_state() -> void:
+	var focused: QuestProgress = QuestManager.get_focused_quest()
+	if focused != null and focused.quest.time_limit_seconds > 0.0:
+		_update_timer_display(focused)
+
+func _refresh_inventory() -> void:
+	var all_items: Dictionary = GameState.get_all_items()
+	var bag_title: String = GameState.translate_key("UI_INVENTORY_LABEL", "Tas")
+	if all_items.is_empty():
+		bag_label.text = "%s: -" % bag_title
+		return
+	var parts: PackedStringArray = PackedStringArray()
+	for item_id_var: Variant in all_items.keys():
+		var item_id: String = String(item_id_var)
+		var count: int = int(all_items[item_id_var])
+		var item_name: String = GameState.get_item_display_name(item_id)
+		parts.append("%s x%d" % [item_name, count] if count > 1 else item_name)
+	bag_label.text = "%s: %s" % [bag_title, ", ".join(parts)]
+
+func _make_label(text_val: String, color: Color) -> Label:
+	var lbl: Label = Label.new()
+	lbl.text = text_val
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.custom_minimum_size = Vector2(186.0, 0.0)
+	lbl.add_theme_font_size_override("font_size", 8)
+	lbl.add_theme_color_override("font_color", color)
+	return lbl
+
+func _show_toast(message: String, color: Color) -> void:
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
+	toast_label.text = message
+	toast_label.add_theme_color_override("font_color", color)
+	toast_panel.show()
+	toast_panel.modulate.a = 0.0
+	_toast_tween = create_tween()
+	_toast_tween.tween_property(toast_panel, "modulate:a", 1.0, 0.18)
+	_toast_tween.tween_interval(2.4)
+	_toast_tween.tween_property(toast_panel, "modulate:a", 0.0, 0.35)
+	_toast_tween.tween_callback(toast_panel.hide)
+
+func _on_quest_started(quest_id: String) -> void:
+	var q: QuestData = QuestManager.get_quest_data(quest_id)
+	if q == null:
+		return
+	var title: String = GameState.translate_key(q.title_key, q.id)
+	var fmt: String = GameState.translate_key("TOAST_QUEST_STARTED", "Misi Baru: %s")
+	_show_toast(fmt % title, Color(1.0, 0.88, 0.42, 1.0))
+
+func _on_objective_completed(quest_id: String, objective_id: String) -> void:
+	var progress: QuestProgress = QuestManager.get_quest_progress(quest_id)
+	if progress == null:
+		return
+	var obj: QuestObjective = progress.get_objective(objective_id)
+	if obj == null:
+		return
+	var obj_text: String = GameState.translate_key(obj.description_key, obj.id)
+	var fmt: String = GameState.translate_key("TOAST_OBJECTIVE_DONE", "Target Selesai: %s")
+	_show_toast(fmt % obj_text, Color(0.55, 0.96, 0.65, 1.0))
+
+func _on_quest_completed(quest_id: String, outcome: int) -> void:
+	var q: QuestData = QuestManager.get_quest_data(quest_id)
+	var title: String = GameState.translate_key(q.title_key, quest_id) if q != null else quest_id
+	match outcome:
+		QuestProgress.Outcome.PERFECT:
+			var fmt: String = GameState.translate_key("TOAST_QUEST_PERFECT", "Misi Selesai — Sempurna! (%s)")
+			_show_toast(fmt % title, Color(1.0, 0.92, 0.38, 1.0))
+		QuestProgress.Outcome.PARTIAL:
+			var fmt: String = GameState.translate_key("TOAST_QUEST_PARTIAL", "Waktu Habis — Sebagian (%s)")
+			_show_toast(fmt % title, Color(1.0, 0.72, 0.35, 1.0))
+		_:
+			var fmt: String = GameState.translate_key("TOAST_QUEST_SUCCESS", "Misi Selesai — Berhasil (%s)")
+			_show_toast(fmt % title, Color(0.55, 0.96, 0.65, 1.0))
+
+func _on_quest_failed(quest_id: String, _outcome: int) -> void:
+	var q: QuestData = QuestManager.get_quest_data(quest_id)
+	var title: String = GameState.translate_key(q.title_key, quest_id) if q != null else quest_id
+	var fmt: String = GameState.translate_key("TOAST_QUEST_FAIL", "Misi Gagal! Tekan [R] untuk ulang (%s)")
+	_show_toast(fmt % title, Color(1.0, 0.45, 0.42, 1.0))
+
+func _on_timer_updated(quest_id: String, _remaining: float, _limit: float) -> void:
+	var focused: QuestProgress = QuestManager.get_focused_quest()
+	if focused != null and focused.quest.id == quest_id:
+		_update_timer_display(focused)
+
+func _on_inventory_changed(_item_id: String, _new_count: int) -> void:
+	_refresh_inventory()
+
+func _on_dialogue_toggled(_dialogue_id: String) -> void:
+	controls_hint.visible = not DialogueManager.is_dialogue_open()

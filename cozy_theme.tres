@@ -1,0 +1,8 @@
+[gd_resource type="Theme" format=3 uid="uid://covflndcbhm5a"]
+
+[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="2_fontbold"]
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 8

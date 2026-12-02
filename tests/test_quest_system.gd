@@ -47,14 +47,14 @@ func _test_localization() -> void:
 	_reset_all()
 	_assert_eq(tr("QUEST_L1_TITLE"), "Kunci yang Tertinggal", "Indonesian quest title translation loaded")
 	_assert_eq(tr("NPC_IBU_KOS"), "Ibu Kos", "Indonesian NPC name translation loaded")
-	_assert_eq(GameState.get_item_display_name("kunci_motor"), "Kunci Motor", "Item display name translates cleanly")
+	_assert_eq(GameState.get_item_display_name("kunci_kost"), "Kunci Kost", "Item display name translates cleanly")
 
 func _test_level_1_quest_success_and_perfect() -> void:
 	_reset_all()
 	var started: bool = QuestManager.start_quest_by_id("level_1_persiapan")
 	_assert_true(started, "Level 1 quest starts from .tres catalog")
 
-	# Prerequisite check: talking to Ibu Kos before collecting items must not complete objective.
+	# Prerequisite check: talking to Ibu Kos before collecting Kunci Kost must not complete objective.
 	var early_talk: bool = QuestManager.notify_npc_talked("ibu_kos")
 	_assert_true(not early_talk, "Talking to Ibu Kos before prerequisites does not complete objective")
 	_assert_eq(
@@ -63,33 +63,21 @@ func _test_level_1_quest_success_and_perfect() -> void:
 		"Ibu Kos shows IN_PROGRESS while prerequisites are locked"
 	)
 
-	# Collect required items -> unlocks temui_ibu_kos.
-	GameState.add_item("berkas_lamaran", 1)
-	GameState.add_item("kunci_motor", 1)
+	# Collect Kunci Kost -> unlocks temui_ibu_kos.
+	GameState.add_item("kunci_kost", 1)
 	var prog: QuestProgress = QuestManager.get_quest_progress("level_1_persiapan")
-	_assert_true(prog.is_objective_completed("ambil_berkas"), "Berkas objective completed")
-	_assert_true(prog.is_objective_completed("ambil_kunci"), "Kunci objective completed")
+	_assert_true(prog.is_objective_completed("ambil_kunci"), "Kunci Kost objective completed")
 	_assert_eq(
 		QuestManager.get_npc_marker_state("ibu_kos", []),
 		QuestManager.MarkerState.OBJECTIVE_TARGET,
-		"Ibu Kos shows OBJECTIVE_TARGET once prerequisites complete"
+		"Ibu Kos shows OBJECTIVE_TARGET once Kunci Kost is collected"
 	)
 
-	# Talk to Ibu Kos without optional bread -> SUCCESS.
+	# Talk to Ibu Kos / exit door -> PERFECT.
 	var completed_talk: bool = QuestManager.notify_npc_talked("ibu_kos")
 	_assert_true(completed_talk, "Talking to Ibu Kos completes unlocked objective")
 	_assert_true(QuestManager.is_quest_completed("level_1_persiapan"), "Level 1 quest completed")
-	_assert_eq(prog.outcome, QuestProgress.Outcome.SUCCESS, "Skipping optional objective yields SUCCESS")
-
-	# Re-run with optional bread collected -> PERFECT.
-	_reset_all()
-	QuestManager.start_quest_by_id("level_1_persiapan")
-	GameState.add_item("berkas_lamaran", 1)
-	GameState.add_item("kunci_motor", 1)
-	GameState.add_item("bekal_roti", 1)
-	QuestManager.notify_npc_talked("ibu_kos")
-	var perfect_prog: QuestProgress = QuestManager.get_quest_progress("level_1_persiapan")
-	_assert_eq(perfect_prog.outcome, QuestProgress.Outcome.PERFECT, "Collecting optional objective yields PERFECT")
+	_assert_eq(prog.outcome, QuestProgress.Outcome.PERFECT, "Completing all Stage 1 objectives yields PERFECT")
 
 func _test_retroactive_collect_and_npc_interaction_guard() -> void:
 	_reset_all()
@@ -261,58 +249,82 @@ func _test_live_scene_integration() -> void:
 	var player: Node2D = scene_root.get_node_or_null("CharacterBody2D") as Node2D
 	var interactor: PlayerInteractor = scene_root.get_node_or_null("CharacterBody2D/PlayerInteractor") as PlayerInteractor
 	var berkas: GroundItem = scene_root.get_node_or_null("BerkasLamaran") as GroundItem
-	var kunci: GroundItem = scene_root.get_node_or_null("KunciMotor") as GroundItem
-	var kopi: GroundItem = scene_root.get_node_or_null("KopiSachet") as GroundItem
-	var pak_budi: QuestNPC = scene_root.get_node_or_null("NPC") as QuestNPC
-	var ibu_kos: QuestNPC = scene_root.get_node_or_null("IbuKos") as QuestNPC
+	var kunci: GroundItem = scene_root.get_node_or_null("KunciKost") as GroundItem
+	var pintu: RoomExitDoor = scene_root.get_node_or_null("PintuKamar") as RoomExitDoor
 	var hud: QuestHUD = scene_root.get_node_or_null("QuestHUD") as QuestHUD
 
 	_assert_true(player != null and interactor != null, "Player and PlayerInteractor present in scene")
-	_assert_true(berkas != null and kunci != null and kopi != null, "GroundItems present in scene")
-	_assert_true(pak_budi != null and ibu_kos != null and hud != null, "NPCs and QuestHUD present in scene")
+	_assert_true(berkas != null and kunci != null, "Kamar Kos GroundItems present in scene")
+	_assert_true(pintu != null and hud != null, "PintuKamar and QuestHUD present in scene")
 
-	# Verify PlayerInteractor selects only the nearest interactable when moving near BerkasLamaran.
-	player.global_position = berkas.global_position + Vector2(0.0, 12.0)
+	# BerkasLamaran and TrashPiles must be non-interactable before post-cutscene unlock.
+	_assert_true(not berkas.can_interact(player), "BerkasLamaran is locked before cutscene")
+	var trash_nodes: Array[TrashPile] = []
+	for child: Node in scene_root.get_children():
+		if child is TrashPile:
+			trash_nodes.append(child as TrashPile)
+	_assert_eq(trash_nodes.size(), 3, "Stage 1 spawns 3 random TrashPiles on the floor")
+	for t: TrashPile in trash_nodes:
+		_assert_true(not t.can_interact(player), "TrashPile is locked before cutscene")
+		_assert_true(
+			t.position.x >= 118.0 and t.position.x <= 558.0 and t.position.y >= 260.0 and t.position.y <= 290.0,
+			"TrashPile spawned within floor bounds"
+		)
+
+	# Verify PlayerInteractor selects KunciKost when moving near it.
+	player.global_position = kunci.global_position + Vector2(0.0, 12.0)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	await get_tree().process_frame
-	_assert_eq(interactor.get_current_target(), berkas, "PlayerInteractor selects nearest GroundItem")
-	_assert_true(berkas.is_highlighted(), "Nearest GroundItem is highlighted")
-	_assert_true(not kunci.is_highlighted(), "Distant GroundItem is not highlighted")
+	_assert_eq(interactor.get_current_target(), kunci, "PlayerInteractor selects KunciKost")
+	_assert_true(kunci.is_highlighted(), "KunciKost is highlighted")
 
-	# Move near Pak Budi -> Pak Budi's interaction area becomes nearest target.
-	player.global_position = pak_budi.global_position + Vector2(0.0, 16.0)
+	# Move near PintuKamar -> door becomes nearest target while locked.
+	player.global_position = pintu.global_position + Vector2(0.0, 24.0)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	await get_tree().process_frame
-	_assert_eq(interactor.get_current_target(), pak_budi.interaction_area, "PlayerInteractor switches target to nearby NPC")
-	_assert_true(not berkas.is_highlighted(), "Previous GroundItem unhighlights when player moves away")
+	_assert_eq(interactor.get_current_target(), pintu, "PlayerInteractor switches target to PintuKamar")
+	_assert_true(not kunci.is_highlighted(), "Previous GroundItem unhighlights when player moves away")
+	_assert_true(not pintu.is_ready_to_exit(), "PintuKamar stays locked before KunciKost is collected")
 
-	# Pick up items on the ground via GroundItem.interact.
-	berkas.interact(player)
+	# Pick up KunciKost -> unlocks PintuKamar immediately.
 	kunci.interact(player)
-	kopi.interact(player)
 	await get_tree().create_timer(0.25).timeout
+	_assert_eq(GameState.get_item_count("kunci_kost"), 1, "GroundItem kunci_kost added to inventory")
+	_assert_true(not is_instance_valid(kunci), "Collected KunciKost frees itself")
+	_assert_true(pintu.is_ready_to_exit(), "PintuKamar unlocks once KunciKost is collected")
 
-	_assert_eq(GameState.get_item_count("berkas_lamaran"), 1, "GroundItem berkas added to inventory")
-	_assert_eq(GameState.get_item_count("kunci_motor"), 1, "GroundItem kunci added to inventory")
-	_assert_true(not is_instance_valid(berkas), "Collected GroundItem frees itself")
+	# Exit through PintuKamar -> completes Level 1 quest immediately without Ibu Kos dialogue.
+	_assert_eq(pintu.next_scene_path, "res://levels/stage_1/street_scene.tscn", "PintuKamar links to street_scene.tscn")
+	_assert_true(pintu.complete_dialogue_id.is_empty(), "PintuKamar skips Ibu Kos exit dialogue")
+	pintu.next_scene_path = ""
+	pintu.interact(player)
+	await get_tree().process_frame
+	_assert_true(not DialogueManager.is_dialogue_open(), "Exiting room does not open Ibu Kos dialogue")
+	_assert_true(QuestManager.is_quest_completed("level_1_persiapan"), "Live scene PintuKamar interaction completes Level 1 quest")
 
-	# Talk to Pak Budi via DialogueManager choice event -> accepts side quest -> finishes dialogue -> second talk completes side quest.
-	DialogueManager.start_dialogue("pak_budi_offer")
-	DialogueManager._on_advance_requested()
-	DialogueManager._on_choice_selected(0)
-	_assert_true(QuestManager.is_quest_active("side_kopi_budi"), "Dialogue choice starts side quest")
-	DialogueManager.close_dialogue()
+	# Verify QuestHUD Tab minimize toggle.
+	_assert_true(not hud.is_quests_minimized(), "QuestHUD starts expanded")
+	hud.set_quests_minimized(true)
+	_assert_true(hud.is_quests_minimized(), "QuestHUD minimizes cleanly")
+	hud.set_quests_minimized(false)
+	_assert_true(not hud.is_quests_minimized(), "QuestHUD expands cleanly")
 
-	# Talk to Ibu Kos (without DialogueBox waiting on manual input: complete via dialogue close).
-	var ibu_ctx: Dictionary = QuestManager.begin_npc_interaction("ibu_kos")
-	DialogueManager.start_dialogue("ibu_kos_complete")
-	DialogueManager.close_dialogue()
-	QuestManager.finish_npc_interaction("ibu_kos", ibu_ctx)
-	_assert_true(QuestManager.is_quest_completed("level_1_persiapan"), "Live scene Ibu Kos interaction completes Level 1 quest")
+	var street_packed: PackedScene = load("res://levels/stage_1/street_scene.tscn") as PackedScene
+	_assert_true(street_packed != null, "street_scene.tscn loads cleanly")
+
+	# Verify Y-sorting and post-cutscene unlock for BerkasLamaran and TrashPiles.
+	_assert_true(scene_root.y_sort_enabled, "Stage1KamarKos enables Y-sorting for sprite/trash depth")
+	scene_root.call("unlock_post_cutscene_room_tasks")
+	_assert_true(berkas.can_interact(player), "BerkasLamaran unlocks after cutscene")
+	for t: TrashPile in trash_nodes:
+		_assert_true(t.can_interact(player), "TrashPile unlocks after cutscene")
+		t.interact(player)
+	await get_tree().create_timer(0.22).timeout
+	_assert_true(QuestManager.is_quest_completed("side_bersihin_sampah"), "Cleaning all 3 TrashPiles completes side_bersihin_sampah quest")
 
 	scene_root.queue_free()
 	await get_tree().process_frame

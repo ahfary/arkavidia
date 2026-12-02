@@ -14,12 +14,13 @@ extends CanvasLayer
 @onready var toast_label: Label = $Root/ToastPanel/Margin/ToastLabel
 
 var _toast_tween: Tween = null
+var _quests_minimized: bool = false
 
 func _ready() -> void:
 	toast_panel.hide()
 	toast_panel.modulate.a = 0.0
 	restart_hint_label.text = GameState.translate_key("UI_RESTART_HINT", "[R] Ulang")
-	controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak  [Shift] Lari  [E] Interaksi  [R] Ulang")
+	_refresh_controls_hint()
 
 	QuestManager.quests_changed.connect(_refresh_quests)
 	QuestManager.quest_started.connect(_on_quest_started)
@@ -28,6 +29,7 @@ func _ready() -> void:
 	QuestManager.quest_failed.connect(_on_quest_failed)
 	QuestManager.quest_timer_updated.connect(_on_timer_updated)
 	GameState.inventory_changed.connect(_on_inventory_changed)
+	GameState.skill_unlocked.connect(_on_skill_unlocked)
 	DialogueManager.dialogue_started.connect(_on_dialogue_toggled)
 	DialogueManager.dialogue_finished.connect(_on_dialogue_toggled)
 
@@ -38,11 +40,44 @@ func _process(_delta: float) -> void:
 	controls_hint.visible = not DialogueManager.is_dialogue_open()
 	_refresh_timer_pause_state()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if DialogueManager.is_dialogue_open():
+		return
+	if event.is_action_pressed("toggle_quest_hud"):
+		get_viewport().set_input_as_handled()
+		set_quests_minimized(not _quests_minimized)
+
+func is_quests_minimized() -> bool:
+	return _quests_minimized
+
+func set_quests_minimized(minimized: bool) -> void:
+	if _quests_minimized == minimized:
+		return
+	_quests_minimized = minimized
+	_refresh_quests()
+
 func _refresh_quests() -> void:
 	for child: Node in quest_list_box.get_children():
+		quest_list_box.remove_child(child)
 		child.queue_free()
 
 	var active: Array[QuestProgress] = QuestManager.get_active_quests_list()
+	var header_key: String = "UI_QUEST_HEADER_CLOSED" if _quests_minimized else "UI_QUEST_HEADER_OPEN"
+	var header_fallback: String = "Misi [Tab] v" if _quests_minimized else "Misi [Tab] ^"
+	var header_txt: String = GameState.translate_key(header_key, header_fallback)
+	if _quests_minimized and not active.is_empty():
+		header_txt = "%s (%d)" % [header_txt, active.size()]
+	var header_lbl: Label = _make_label(header_txt, Color(0.82, 0.78, 0.68, 1.0))
+	if _quests_minimized:
+		header_lbl.custom_minimum_size = Vector2(96.0, 0.0)
+	quest_list_box.add_child(header_lbl)
+
+	if _quests_minimized:
+		var focused_min: QuestProgress = QuestManager.get_focused_quest()
+		_update_timer_display(focused_min)
+		quest_panel.reset_size()
+		return
+
 	if active.is_empty():
 		var empty_lbl: Label = _make_label(
 			GameState.translate_key("UI_NO_ACTIVE_QUEST", "Tidak ada misi aktif"),
@@ -50,6 +85,7 @@ func _refresh_quests() -> void:
 		)
 		quest_list_box.add_child(empty_lbl)
 		timer_panel.hide()
+		quest_panel.reset_size()
 		return
 
 	# Ensure focused quest appears first.
@@ -90,6 +126,7 @@ func _refresh_quests() -> void:
 			quest_list_box.add_child(sep)
 
 	_update_timer_display(focused)
+	quest_panel.reset_size()
 
 func _update_timer_display(focused: QuestProgress) -> void:
 	if focused == null or focused.quest.time_limit_seconds <= 0.0:
@@ -157,7 +194,7 @@ func _on_quest_started(quest_id: String) -> void:
 		return
 	var title: String = GameState.translate_key(q.title_key, q.id)
 	var fmt: String = GameState.translate_key("TOAST_QUEST_STARTED", "Misi Baru: %s")
-	_show_toast(fmt % title, Color(1.0, 0.88, 0.42, 1.0))
+	_show_toast(fmt % title, Color(0.45, 0.22, 0.06, 1.0))
 
 func _on_objective_completed(quest_id: String, objective_id: String) -> void:
 	var progress: QuestProgress = QuestManager.get_quest_progress(quest_id)
@@ -168,7 +205,7 @@ func _on_objective_completed(quest_id: String, objective_id: String) -> void:
 		return
 	var obj_text: String = GameState.translate_key(obj.description_key, obj.id)
 	var fmt: String = GameState.translate_key("TOAST_OBJECTIVE_DONE", "Target Selesai: %s")
-	_show_toast(fmt % obj_text, Color(0.55, 0.96, 0.65, 1.0))
+	_show_toast(fmt % obj_text, Color(0.12, 0.45, 0.2, 1.0))
 
 func _on_quest_completed(quest_id: String, outcome: int) -> void:
 	var q: QuestData = QuestManager.get_quest_data(quest_id)
@@ -176,19 +213,19 @@ func _on_quest_completed(quest_id: String, outcome: int) -> void:
 	match outcome:
 		QuestProgress.Outcome.PERFECT:
 			var fmt: String = GameState.translate_key("TOAST_QUEST_PERFECT", "Misi Selesai — Sempurna! (%s)")
-			_show_toast(fmt % title, Color(1.0, 0.92, 0.38, 1.0))
+			_show_toast(fmt % title, Color(0.55, 0.34, 0.04, 1.0))
 		QuestProgress.Outcome.PARTIAL:
 			var fmt: String = GameState.translate_key("TOAST_QUEST_PARTIAL", "Waktu Habis — Sebagian (%s)")
-			_show_toast(fmt % title, Color(1.0, 0.72, 0.35, 1.0))
+			_show_toast(fmt % title, Color(0.55, 0.26, 0.05, 1.0))
 		_:
 			var fmt: String = GameState.translate_key("TOAST_QUEST_SUCCESS", "Misi Selesai — Berhasil (%s)")
-			_show_toast(fmt % title, Color(0.55, 0.96, 0.65, 1.0))
+			_show_toast(fmt % title, Color(0.12, 0.45, 0.2, 1.0))
 
 func _on_quest_failed(quest_id: String, _outcome: int) -> void:
 	var q: QuestData = QuestManager.get_quest_data(quest_id)
 	var title: String = GameState.translate_key(q.title_key, quest_id) if q != null else quest_id
 	var fmt: String = GameState.translate_key("TOAST_QUEST_FAIL", "Misi Gagal! Tekan [R] untuk ulang (%s)")
-	_show_toast(fmt % title, Color(1.0, 0.45, 0.42, 1.0))
+	_show_toast(fmt % title, Color(0.65, 0.14, 0.14, 1.0))
 
 func _on_timer_updated(quest_id: String, _remaining: float, _limit: float) -> void:
 	var focused: QuestProgress = QuestManager.get_focused_quest()
@@ -200,3 +237,12 @@ func _on_inventory_changed(_item_id: String, _new_count: int) -> void:
 
 func _on_dialogue_toggled(_dialogue_id: String) -> void:
 	controls_hint.visible = not DialogueManager.is_dialogue_open()
+
+func _on_skill_unlocked(_skill_id: String) -> void:
+	_refresh_controls_hint()
+
+func _refresh_controls_hint() -> void:
+	if GameState.has_skill("dash"):
+		controls_hint.text = GameState.translate_key("UI_COMBAT_CONTROLS", "[WASD] Gerak   [Space] Serang   [Shift/J] Dash   [E] Interaksi   [R] Ulang")
+	else:
+		controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak   [Shift] Lari   [E] Interaksi   [R] Ulang")

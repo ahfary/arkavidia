@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/interaction/trash_pile.gd" id="1_trash"]
+[ext_resource type="Texture2D" uid="uid://blavsvp22ug60" path="res://assets/Sampah.png" id="2_sampah"]
+[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="3_bold"]
+[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="4_reg"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_trash"]
+radius = 24.0
+
+[node name="TrashPile" type="Area2D"]
+script = ExtResource("1_trash")
+interactable_id = "sampah"
+display_name_key = "OBJ_TRASH_NAME"
+prompt_action_key = "PROMPT_CLEAN"
+required_flag = "stage1_cutscene_done"
+notify_quest_on_interact = true
+prompt_offset = Vector2(0, -40)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -13)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("2_sampah")
+region_enabled = true
+region_rect = Rect2(7, 117, 50, 38)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("CircleShape2D_trash")
+
+[node name="MarkerLabel" type="Label" parent="."]
+visible = false
+z_index = 10
+offset_left = -12.0
+offset_top = -34.0
+offset_right = 12.0
+offset_bottom = -18.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="."]
+visible = false
+z_index = 12
+offset_left = -75.0
+offset_top = -46.0
+offset_right = 75.0
+offset_bottom = -30.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("4_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1

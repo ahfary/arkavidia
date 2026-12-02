@@ -3,30 +3,35 @@
 [ext_resource type="Script" path="res://ui/dialogue_box/dialogue_box.gd" id="1_dlgbox"]
 [ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="2_bold"]
 [ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="3_reg"]
+[ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="4_panel_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/portrait_frame_9patch.png" id="5_portrait_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/continue_arrow_spritesheet.png" id="6_arrow_tex"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.11, 0.09, 0.14, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.89, 0.72, 0.45, 0.9)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+texture = ExtResource("4_panel_tex")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
-bg_color = Color(0.18, 0.15, 0.22, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.66, 0.54, 0.36, 0.8)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_portrait"]
+texture = ExtResource("5_portrait_tex")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrow"]
+atlas = ExtResource("6_arrow_tex")
+region = Rect2(0, 0, 12, 12)
 
 [node name="DialogueBox" type="CanvasLayer"]
 layer = 50
@@ -54,14 +59,14 @@ offset_right = -20.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
 
 [node name="HBox" type="HBoxContainer" parent="Root/Panel/Margin"]
 layout_mode = 2
@@ -71,7 +76,7 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_portrait")
+theme_override_styles/panel = SubResource("StyleBoxTexture_portrait")
 
 [node name="PortraitRect" type="TextureRect" parent="Root/Panel/Margin/HBox/PortraitFrame"]
 layout_mode = 2
@@ -85,7 +90,7 @@ theme_override_constants/separation = 4
 
 [node name="SpeakerLabel" type="Label" parent="Root/Panel/Margin/HBox/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.84, 0.45, 1)
+theme_override_colors/font_color = Color(0.45, 0.21, 0.08, 1)
 theme_override_fonts/font = ExtResource("2_bold")
 theme_override_font_sizes/font_size = 8
 text = "Speaker"
@@ -93,7 +98,7 @@ text = "Speaker"
 [node name="BodyLabel" type="Label" parent="Root/Panel/Margin/HBox/Content"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.96, 0.94, 0.9, 1)
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
 theme_override_fonts/font = ExtResource("3_reg")
 theme_override_font_sizes/font_size = 8
 text = "Dialogue body"
@@ -104,10 +109,23 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="HintLabel" type="Label" parent="Root/Panel/Margin/HBox/Content"]
+[node name="FooterHBox" type="HBoxContainer" parent="Root/Panel/Margin/HBox/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.72, 0.66, 1)
+alignment = 2
+theme_override_constants/separation = 4
+
+[node name="HintLabel" type="Label" parent="Root/Panel/Margin/HBox/Content/FooterHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.35, 0.26, 1)
 theme_override_fonts/font = ExtResource("3_reg")
 theme_override_font_sizes/font_size = 8
 text = "[Space / E] Lanjut"
 horizontal_alignment = 2
+
+[node name="ContinueArrow" type="TextureRect" parent="Root/Panel/Margin/HBox/Content/FooterHBox"]
+visible = false
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("AtlasTexture_arrow")
+stretch_mode = 5

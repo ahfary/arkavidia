@@ -41,6 +41,7 @@ func _ready() -> void:
 		_marker_base_y = marker_label.position.y
 	highlight_changed.connect(_on_highlight_changed)
 	QuestManager.quests_changed.connect(_refresh_objective_marker)
+	GameState.flag_changed.connect(_on_flag_changed)
 	_refresh_objective_marker()
 
 func _process(delta: float) -> void:
@@ -88,10 +89,13 @@ func _on_highlight_changed(highlighted: bool) -> void:
 	if sprite != null:
 		sprite.modulate = Color(1.22, 1.22, 1.0, 1.0) if highlighted else Color.WHITE
 
+func _on_flag_changed(_flag_name: String, _value: Variant) -> void:
+	_refresh_objective_marker()
+
 func _refresh_objective_marker() -> void:
 	if marker_label == null or _collected:
 		return
-	marker_label.visible = QuestManager.is_target_objective_active(
+	marker_label.visible = can_interact(null) and QuestManager.is_target_objective_active(
 		QuestObjective.ObjectiveType.COLLECT_ITEM,
 		item_id
 	)

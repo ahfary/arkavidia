@@ -13,7 +13,11 @@ signal choice_selected(choice_index: int)
 @onready var speaker_label: Label = $Root/Panel/Margin/HBox/Content/SpeakerLabel
 @onready var body_label: Label = $Root/Panel/Margin/HBox/Content/BodyLabel
 @onready var choices_box: VBoxContainer = $Root/Panel/Margin/HBox/Content/ChoicesBox
-@onready var hint_label: Label = $Root/Panel/Margin/HBox/Content/HintLabel
+@onready var hint_label: Label = $Root/Panel/Margin/HBox/Content/FooterHBox/HintLabel
+@onready var continue_arrow: TextureRect = $Root/Panel/Margin/HBox/Content/FooterHBox/ContinueArrow
+
+const CHOICE_NORMAL_TEX: Texture2D = preload("res://assets/ui/choice_button_normal_9patch.png")
+const CHOICE_ACTIVE_TEX: Texture2D = preload("res://assets/ui/choice_button_active_9patch.png")
 
 const PORTRAIT_PATHS: Dictionary = {
 	"pak_budi": "res://assets/char.png",
@@ -25,12 +29,24 @@ var _visible_float: float = 0.0
 var _typing: bool = false
 var _choices: Array[String] = []
 var _is_showing: bool = false
+var _arrow_timer: float = 0.0
+var _arrow_frame: int = 0
 
 func _ready() -> void:
 	hide_box()
 
 func _process(delta: float) -> void:
-	if not _is_showing or not _typing:
+	if not _is_showing:
+		return
+	if continue_arrow != null and continue_arrow.visible:
+		_arrow_timer += delta
+		if _arrow_timer >= 0.35:
+			_arrow_timer = 0.0
+			_arrow_frame = (_arrow_frame + 1) % 2
+			var atlas: AtlasTexture = continue_arrow.texture as AtlasTexture
+			if atlas != null:
+				atlas.region = Rect2(_arrow_frame * 12, 0, 12, 12)
+	if not _typing:
 		return
 	_visible_float += chars_per_second * delta
 	var target_chars: int = mini(int(_visible_float), _full_text.length())
@@ -86,6 +102,8 @@ func show_line(speaker: String, text: String, portrait_id: String, choices: Arra
 	_typing = _full_text.length() > 0
 	hint_label.text = GameState.translate_key("UI_DIALOGUE_SKIP", "[Space / E] Lewati")
 	hint_label.visible = true
+	if continue_arrow != null:
+		continue_arrow.visible = false
 
 	if not _typing:
 		_finish_typing()
@@ -95,6 +113,8 @@ func hide_box() -> void:
 	_typing = false
 	_choices.clear()
 	_clear_choices()
+	if continue_arrow != null:
+		continue_arrow.visible = false
 	if has_node("Root"):
 		$Root.visible = false
 
@@ -104,22 +124,47 @@ func _finish_typing() -> void:
 	if _choices.is_empty():
 		hint_label.text = GameState.translate_key("UI_DIALOGUE_NEXT", "[Space / E] Lanjut")
 		hint_label.visible = true
+		if continue_arrow != null:
+			continue_arrow.visible = true
 	else:
 		hint_label.visible = false
+		if continue_arrow != null:
+			continue_arrow.visible = false
 		_populate_choices()
 
 func _populate_choices() -> void:
 	_clear_choices()
+	var normal_style: StyleBoxTexture = _make_choice_style(CHOICE_NORMAL_TEX)
+	var active_style: StyleBoxTexture = _make_choice_style(CHOICE_ACTIVE_TEX)
 	for i: int in range(_choices.size()):
 		var btn: Button = Button.new()
 		btn.text = "[%d] %s" % [i + 1, _choices[i]]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.add_theme_font_size_override("font_size", 8)
+		btn.add_theme_color_override("font_color", Color(0.16, 0.11, 0.08, 1.0))
+		btn.add_theme_color_override("font_hover_color", Color(0.32, 0.14, 0.05, 1.0))
+		btn.add_theme_color_override("font_pressed_color", Color(0.32, 0.14, 0.05, 1.0))
+		btn.add_theme_stylebox_override("normal", normal_style)
+		btn.add_theme_stylebox_override("hover", active_style)
+		btn.add_theme_stylebox_override("pressed", active_style)
 		var idx: int = i
 		btn.pressed.connect(func() -> void: choice_selected.emit(idx))
 		choices_box.add_child(btn)
 	choices_box.visible = true
+
+func _make_choice_style(tex: Texture2D) -> StyleBoxTexture:
+	var sb: StyleBoxTexture = StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = 8.0
+	sb.texture_margin_top = 4.0
+	sb.texture_margin_right = 6.0
+	sb.texture_margin_bottom = 4.0
+	sb.content_margin_left = 10.0
+	sb.content_margin_top = 3.0
+	sb.content_margin_right = 8.0
+	sb.content_margin_bottom = 3.0
+	return sb
 
 func _clear_choices() -> void:
 	choices_box.visible = false

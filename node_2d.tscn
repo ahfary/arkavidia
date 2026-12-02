@@ -1,125 +1,134 @@
 [gd_scene format=3 uid="uid://b3o1ievatt6ks"]
 
-[ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="1_0e48y"]
-[ext_resource type="Texture2D" uid="uid://b6r5uc2uv3w4l" path="res://assets/char.png" id="1_0hol4"]
 [ext_resource type="Script" uid="uid://140duma8b3nd" path="res://node_2d.gd" id="1_kdubu"]
-[ext_resource type="Script" uid="uid://bbmj4xu1ws0ge" path="res://npc.gd" id="1_q6r6c"]
-[ext_resource type="Texture2D" uid="uid://d388jfdiyt77v" path="res://assets/character.png" id="2_epypp"]
-[ext_resource type="Texture2D" uid="uid://snt21oq8s1g8" path="res://assets/images.png" id="3_epypp"]
-[ext_resource type="FontFile" uid="uid://6snttgu03caf" path="res://assets/Silkscreen-Regular.ttf" id="7_font"]
-[ext_resource type="Script" path="res://core/interaction/interactable.gd" id="8_inter"]
-[ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="9_pinter"]
-[ext_resource type="PackedScene" path="res://core/npc/npc.tscn" id="10_npc"]
-[ext_resource type="PackedScene" path="res://core/interaction/ground_item.tscn" id="11_gitem"]
-[ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="12_hud"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_ibu_kos.png" id="13_ibu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_berkas.png" id="14_berkas"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_kunci.png" id="15_kunci"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_roti.png" id="16_roti"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_kopi.png" id="17_kopi"]
+[ext_resource type="Texture2D" uid="uid://b7pimrv21g0ny" path="res://assets/stage_01_kamar_kos_bg.png" id="2_bg"]
+[ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
+[ext_resource type="Texture2D" uid="uid://d388jfdiyt77v" path="res://assets/character.png" id="4_charsheet"]
+[ext_resource type="Script" uid="uid://bsjenu3qpqd7g" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
+[ext_resource type="Script" uid="uid://dobadwljwsyug" path="res://core/interaction/room_exit_door.gd" id="6_door"]
+[ext_resource type="PackedScene" path="res://core/interaction/ground_item.tscn" id="7_gitem"]
+[ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="8_hud"]
+[ext_resource type="Texture2D" uid="uid://dxm6k4qqw0276" path="res://assets/sprites/placeholder_berkas.png" id="9_berkas"]
+[ext_resource type="Texture2D" uid="uid://c1khjsw0a77ib" path="res://assets/sprites/placeholder_kunci.png" id="10_kunci"]
+[ext_resource type="Texture2D" uid="uid://rimf2dpbvaqx" path="res://assets/sprites/placeholder_roti.png" id="11_roti"]
+[ext_resource type="FontFile" uid="uid://jl0o04lk28or" path="res://assets/Silkscreen-Bold.ttf" id="12_bold"]
+[ext_resource type="FontFile" uid="uid://6snttgu03caf" path="res://assets/Silkscreen-Regular.ttf" id="13_reg"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_q6r6c"]
-radius = 33.06055
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(640, 240)
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7oy4p"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(640, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(16, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_desk"]
+size = Vector2(92, 48)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_berkas"]
+radius = 34.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_door"]
+radius = 36.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0hol4"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_q6r6c"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_kdubu"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d21ai"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rj586"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(256, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4d7sh"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(320, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ir8iy"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(384, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hqns4"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(448, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_x0ka3"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(0, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0h7mo"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(64, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nr8wp"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(128, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d2bti"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(192, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ta5nu"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(256, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_flf07"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(320, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k73cj"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(384, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rjqkl"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(448, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fs4d3"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(0, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7vxoj"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(64, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ei405"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(128, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_e8dv2"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(192, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2nhjh"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(256, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bjha6"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(320, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gt76g"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(384, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1fr6y"]
-atlas = ExtResource("2_epypp")
+atlas = ExtResource("4_charsheet")
 region = Rect2(448, 64, 64, 64)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_7oy4p"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -209,190 +218,134 @@ animations = [{
 "speed": 11.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_2hxjc"]
-size = Vector2(16, 16)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 14)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
-radius = 28.0
+radius = 30.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
-size = Vector2(390, 40)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
-size = Vector2(30, 180)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bot_l"]
-size = Vector2(80, 90)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bot_r"]
-size = Vector2(240, 90)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_hall"]
-size = Vector2(120, 30)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
-size = Vector2(54, 42)
-
-[node name="Node2D" type="Node2D" unique_id=1976775684]
+[node name="Stage1KamarKos" type="Node2D" unique_id=1459546919]
+y_sort_enabled = true
 script = ExtResource("1_kdubu")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2071471996]
+[node name="Background" type="Sprite2D" parent="." unique_id=746087364]
 z_index = -10
-texture = ExtResource("3_epypp")
+position = Vector2(0, -20)
+texture = ExtResource("2_bg")
+centered = false
 
-[node name="RoomWalls" type="StaticBody2D" parent="."]
+[node name="WindowSunlight" type="Polygon2D" parent="." unique_id=1193557043]
+z_index = -5
+color = Color(1, 0.92, 0.65, 0.08)
+polygon = PackedVector2Array(8, 128, 36, 70, 154, 248, 18, 294)
 
-[node name="TopWall" type="CollisionShape2D" parent="RoomWalls"]
-position = Vector2(0, -16)
-shape = SubResource("RectangleShape2D_wall_top")
+[node name="RoomWalls" type="StaticBody2D" parent="." unique_id=999665639]
 
-[node name="LeftWall" type="CollisionShape2D" parent="RoomWalls"]
-position = Vector2(-175, 50)
-shape = SubResource("RectangleShape2D_wall_side")
+[node name="BackWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1783781277]
+position = Vector2(320, 120)
+shape = SubResource("RectangleShape2D_wall_h")
 
-[node name="RightWall" type="CollisionShape2D" parent="RoomWalls"]
-position = Vector2(195, 50)
-shape = SubResource("RectangleShape2D_wall_side")
+[node name="FrontWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1255040941]
+position = Vector2(320, 314)
+shape = SubResource("RectangleShape2D_wall_bottom")
 
-[node name="BottomLeftWall" type="CollisionShape2D" parent="RoomWalls"]
-position = Vector2(-168, 168)
-shape = SubResource("RectangleShape2D_wall_bot_l")
+[node name="LeftWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1016209469]
+position = Vector2(6, 160)
+shape = SubResource("RectangleShape2D_wall_v")
 
-[node name="BottomRightWall" type="CollisionShape2D" parent="RoomWalls"]
-position = Vector2(85, 168)
-shape = SubResource("RectangleShape2D_wall_bot_r")
+[node name="RightWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1023416845]
+position = Vector2(634, 160)
+shape = SubResource("RectangleShape2D_wall_v")
 
-[node name="HallBottomWall" type="CollisionShape2D" parent="RoomWalls"]
-position = Vector2(-80, 204)
-shape = SubResource("RectangleShape2D_wall_hall")
+[node name="DeskCollider" type="CollisionShape2D" parent="RoomWalls" unique_id=1627276194]
+position = Vector2(46, 250)
+shape = SubResource("RectangleShape2D_desk")
 
-[node name="TableCollider" type="CollisionShape2D" parent="RoomWalls"]
-position = Vector2(112, 68)
-shape = SubResource("RectangleShape2D_table")
+[node name="BerkasLamaran" parent="." unique_id=553369421 instance=ExtResource("7_gitem")]
+position = Vector2(72, 234)
+item_id = "berkas_lamaran"
+item_texture = ExtResource("9_berkas")
+required_flag = "stage1_cutscene_done"
 
-[node name="NPC" type="StaticBody2D" parent="." unique_id=490967816]
-position = Vector2(-98, 42)
-script = ExtResource("1_q6r6c")
-npc_id = "pak_budi"
-display_name_key = "NPC_PAK_BUDI"
-offered_quest_ids = Array[String](["side_kopi_budi"])
-default_dialogue_id = "pak_budi_default"
-offer_dialogue_ids = {
-"side_kopi_budi": "pak_budi_offer"
-}
-in_progress_dialogue_ids = {
-"side_kopi_budi": "pak_budi_progress"
-}
-objective_dialogue_ids = {
-"antar_kopi": "pak_budi_turnin"
-}
-objective_blocked_dialogue_ids = {
-"antar_kopi": "pak_budi_progress"
-}
-completed_dialogue_ids = {
-"side_kopi_budi": "pak_budi_done"
-}
+[node name="CollisionShape2D" parent="BerkasLamaran" index="1"]
+shape = SubResource("CircleShape2D_berkas")
 
-[node name="Sprite2D" type="Sprite2D" parent="NPC" unique_id=2078022818]
-texture = ExtResource("1_0hol4")
+[node name="KunciKost" parent="." unique_id=1588274573 instance=ExtResource("7_gitem")]
+position = Vector2(272, 266)
+item_id = "kunci_kost"
+item_texture = ExtResource("10_kunci")
 
-[node name="InteractionArea" type="Area2D" parent="NPC" unique_id=1327913258]
-script = ExtResource("8_inter")
-prompt_action_key = "PROMPT_TALK"
-prompt_offset = Vector2(0, -40)
+[node name="PintuKamar" type="Area2D" parent="." unique_id=206210670]
+position = Vector2(581, 240)
+script = ExtResource("6_door")
+display_name_key = "OBJ_DOOR_NAME"
+prompt_action_key = "PROMPT_OPEN"
+complete_dialogue_id = ""
+next_scene_path = "res://levels/stage_1/street_scene.tscn"
+prompt_offset = Vector2(0, -78)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NPC/InteractionArea" unique_id=299176353]
-shape = SubResource("CircleShape2D_q6r6c")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PintuKamar" unique_id=2030362733]
+shape = SubResource("CircleShape2D_door")
 
-[node name="PromptLabel" type="Label" parent="NPC" unique_id=977737723]
+[node name="MarkerLabel" type="Label" parent="PintuKamar" unique_id=1692867692]
+visible = false
+z_index = 11
+offset_left = -12.0
+offset_top = -66.0
+offset_right = 12.0
+offset_bottom = -50.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("12_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="PintuKamar" unique_id=2146236172]
 visible = false
 z_index = 12
-offset_left = -75.0
-offset_top = -46.0
-offset_right = 75.0
-offset_bottom = -30.0
+offset_left = -80.0
+offset_top = -82.0
+offset_right = 80.0
+offset_bottom = -66.0
 theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-theme_override_fonts/font = ExtResource("7_font")
+theme_override_fonts/font = ExtResource("13_reg")
 theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
 
-[node name="DialogueLabel" type="Label" parent="NPC" unique_id=592033455]
-visible = false
-offset_left = -70.0
-offset_top = 20.0
-offset_right = 70.0
-offset_bottom = 44.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 8
-horizontal_alignment = 1
-autowrap_mode = 2
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=941598335 groups=["player"]]
+position = Vector2(220, 276)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_player")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NPC" unique_id=877844973]
-shape = SubResource("CapsuleShape2D_7oy4p")
-
-[node name="IbuKos" parent="." instance=ExtResource("10_npc")]
-position = Vector2(-78, 158)
-npc_id = "ibu_kos"
-display_name_key = "NPC_IBU_KOS"
-sprite_texture = ExtResource("13_ibu")
-default_dialogue_id = "ibu_kos_default"
-objective_dialogue_ids = {
-"temui_ibu_kos": "ibu_kos_complete"
-}
-objective_blocked_dialogue_ids = {
-"temui_ibu_kos": "ibu_kos_locked"
-}
-completed_dialogue_ids = {
-"level_1_persiapan": "ibu_kos_done"
-}
-
-[node name="BerkasLamaran" parent="." instance=ExtResource("11_gitem")]
-position = Vector2(146, 24)
-item_id = "berkas_lamaran"
-item_texture = ExtResource("14_berkas")
-
-[node name="KunciMotor" parent="." instance=ExtResource("11_gitem")]
-position = Vector2(-134, 96)
-item_id = "kunci_motor"
-item_texture = ExtResource("15_kunci")
-
-[node name="BekalRoti" parent="." instance=ExtResource("11_gitem")]
-position = Vector2(46, 84)
-item_id = "bekal_roti"
-item_texture = ExtResource("16_roti")
-
-[node name="KopiSachet" parent="." instance=ExtResource("11_gitem")]
-position = Vector2(154, 106)
-item_id = "kopi_sachet"
-item_texture = ExtResource("17_kopi")
-
-[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=944449845 groups=["player"]]
-position = Vector2(0, 64)
-script = ExtResource("1_0e48y")
-
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=212321220]
-position = Vector2(0, -22)
-sprite_frames = SubResource("SpriteFrames_7oy4p")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1316633413]
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = SubResource("SpriteFrames_player")
 animation = &"idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=885566678]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1757976598]
 position = Vector2(0, -6)
-shape = SubResource("RectangleShape2D_2hxjc")
+shape = SubResource("RectangleShape2D_player")
 
-[node name="PlayerInteractor" type="Area2D" parent="CharacterBody2D"]
+[node name="PlayerInteractor" type="Area2D" parent="CharacterBody2D" unique_id=623727297]
 position = Vector2(0, -10)
-script = ExtResource("9_pinter")
+script = ExtResource("5_pinter")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/PlayerInteractor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/PlayerInteractor" unique_id=1701474345]
 shape = SubResource("CircleShape2D_interactor")
 
-[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1097026531]
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=749757380]
+limit_left = 0
+limit_top = 0
+limit_right = 640
+limit_bottom = 320
 
-[node name="QuestHUD" parent="." instance=ExtResource("12_hud")]
+[node name="QuestHUD" parent="." unique_id=484778852 instance=ExtResource("8_hud")]
+
+[editable path="BerkasLamaran"]

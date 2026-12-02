@@ -133,5 +133,14 @@
         "text": "DLG_IBU_DONE"
       }
     ]
+  },
+  "raka_door_locked": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_RAKA_DOOR_LOCKED"
+      }
+    ]
   }
 }

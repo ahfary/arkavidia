@@ -1,0 +1,20 @@
+{
+  "pak_hendra_rescue": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_HENDRA",
+        "portrait": "pak_hendra",
+        "text": "DLG_HENDRA_RESCUED"
+      }
+    ]
+  },
+  "pak_hendra_safe": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PAK_HENDRA",
+        "portrait": "pak_hendra",
+        "text": "DLG_HENDRA_SAFE"
+      }
+    ]
+  }
+}

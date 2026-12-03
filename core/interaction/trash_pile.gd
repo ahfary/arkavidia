@@ -19,7 +19,7 @@ func _ready() -> void:
 	if prompt_action_key == "PROMPT_INTERACT":
 		prompt_action_key = "PROMPT_CLEAN"
 	if required_flag.is_empty():
-		required_flag = "stage1_cutscene_done"
+		required_flag = "park_cutscene_done"
 	notify_quest_on_interact = true
 
 	super._ready()
@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 		marker_label.position.y = _marker_base_y + sin(_bob_time) * 2.0
 
 func can_interact(actor: Node2D) -> bool:
-	if _cleaned:
+	if _cleaned or bool(GameState.get_flag("in_past", false)):
 		return false
 	return super.can_interact(actor)
 

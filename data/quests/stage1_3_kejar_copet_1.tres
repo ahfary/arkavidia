@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_kejar_1"]
+script = ExtResource("2_qobj")
+id = "kejar_copet_1"
+description_key = "OBJ_S1_3_CHASE"
+type = 2
+target_id = "copet_stage1"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage1_3_kejar_copet_1"
+title_key = "QUEST_S1_3_TITLE"
+description_key = "QUEST_S1_3_DESC"
+stage_tag = "Stage 1-3"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_kejar_1")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

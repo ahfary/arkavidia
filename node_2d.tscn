@@ -1,31 +1,44 @@
 [gd_scene format=3 uid="uid://b3o1ievatt6ks"]
 
 [ext_resource type="Script" uid="uid://140duma8b3nd" path="res://node_2d.gd" id="1_kdubu"]
-[ext_resource type="Texture2D" uid="uid://c1n42y0x30evc" path="res://Background/stage_01_kamar_kos_bg (1).png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Asset Gamevidia/Background/Background PNG/bg_kamar_kos.png" id="2_bg"]
 [ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
 [ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_frames"]
 [ext_resource type="Script" uid="uid://bsjenu3qpqd7g" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
 [ext_resource type="Script" uid="uid://dobadwljwsyug" path="res://core/interaction/room_exit_door.gd" id="6_door"]
 [ext_resource type="PackedScene" path="res://core/interaction/ground_item.tscn" id="7_gitem"]
 [ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="8_hud"]
-[ext_resource type="Texture2D" uid="uid://dxm6k4qqw0276" path="res://assets/sprites/placeholder_berkas.png" id="9_berkas"]
-[ext_resource type="Texture2D" uid="uid://c1khjsw0a77ib" path="res://assets/sprites/placeholder_kunci.png" id="10_kunci"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cv_paper.tres" id="9_berkas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kunci_objek.tres" id="10_kunci"]
+[ext_resource type="Script" path="res://core/interaction/bed_interactable.gd" id="11_bed"]
 [ext_resource type="FontFile" uid="uid://jl0o04lk28or" path="res://assets/Silkscreen-Bold.ttf" id="12_bold"]
 [ext_resource type="FontFile" uid="uid://6snttgu03caf" path="res://assets/Silkscreen-Regular.ttf" id="13_reg"]
+[ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="14_extra"]
+[ext_resource type="Script" path="res://core/interaction/wardrobe_interactable.gd" id="15_wardrobe"]
+[ext_resource type="SpriteFrames" path="res://core/npc/ibu_kos_sprite_frames.tres" id="16_ibukos"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(640, 270)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
-size = Vector2(640, 36)
+size = Vector2(640, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
-size = Vector2(16, 320)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_left"]
+size = Vector2(24, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_right"]
+size = Vector2(32, 320)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_desk"]
-size = Vector2(68, 24)
+size = Vector2(68, 16)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_berkas"]
+radius = 44.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bed"]
+radius = 34.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wardrobe"]
 radius = 34.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_door"]
@@ -40,6 +53,9 @@ radius = 30.0
 [node name="Stage1KamarKos" type="Node2D" unique_id=1459546919]
 y_sort_enabled = true
 script = ExtResource("1_kdubu")
+
+[node name="NightModulate" type="CanvasModulate" parent="."]
+color = Color(1, 1, 1, 1)
 
 [node name="Background" type="Sprite2D" parent="." unique_id=746087364]
 z_index = -10
@@ -59,29 +75,31 @@ position = Vector2(320, 135)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="FrontWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1255040941]
-position = Vector2(320, 325)
+position = Vector2(320, 324)
 shape = SubResource("RectangleShape2D_wall_bottom")
 
 [node name="LeftWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1016209469]
-position = Vector2(88, 160)
-shape = SubResource("RectangleShape2D_wall_v")
+position = Vector2(96, 160)
+shape = SubResource("RectangleShape2D_wall_left")
 
 [node name="RightWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1023416845]
-position = Vector2(560, 160)
-shape = SubResource("RectangleShape2D_wall_v")
+position = Vector2(544, 160)
+shape = SubResource("RectangleShape2D_wall_right")
 
 [node name="DeskCollider" type="CollisionShape2D" parent="RoomWalls" unique_id=1627276194]
-position = Vector2(134, 276)
+position = Vector2(134, 266)
 shape = SubResource("RectangleShape2D_desk")
 
 [node name="BerkasLamaran" parent="." unique_id=553369421 instance=ExtResource("7_gitem")]
-position = Vector2(130, 266)
+position = Vector2(138, 240)
 item_id = "berkas_lamaran"
 item_texture = ExtResource("9_berkas")
 flag_on_collect = "collected_berkas_lamaran"
-required_flag = "stage1_cutscene_done"
+required_flag = "street_cutscene_done"
+prompt_offset = Vector2(0, -34)
 
 [node name="CollisionShape2D" parent="BerkasLamaran" index="1"]
+position = Vector2(0, 22)
 shape = SubResource("CircleShape2D_berkas")
 
 [node name="KunciKost" parent="." unique_id=1588274573 instance=ExtResource("7_gitem")]
@@ -89,6 +107,92 @@ position = Vector2(268, 286)
 item_id = "kunci_kost"
 item_texture = ExtResource("10_kunci")
 flag_on_collect = "collected_kunci_kost"
+
+[node name="Kasur" type="Area2D" parent="."]
+position = Vector2(264, 272)
+script = ExtResource("11_bed")
+interactable_id = "kasur"
+display_name_key = "OBJ_BED_NAME"
+prompt_action_key = "PROMPT_SLEEP"
+required_flag = "room_cleaned_done"
+notify_quest_on_interact = true
+prompt_offset = Vector2(0, -48)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Kasur"]
+shape = SubResource("CircleShape2D_bed")
+
+[node name="MarkerLabel" type="Label" parent="Kasur"]
+visible = false
+z_index = 10
+offset_left = -12.0
+offset_top = -34.0
+offset_right = 12.0
+offset_bottom = -18.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("12_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="Kasur"]
+visible = false
+z_index = 12
+offset_left = -75.0
+offset_top = -48.0
+offset_right = 75.0
+offset_bottom = -32.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="Lemari" type="Area2D" parent="."]
+position = Vector2(404, 272)
+script = ExtResource("15_wardrobe")
+interactable_id = "lemari"
+display_name_key = "OBJ_WARDROBE_NAME"
+prompt_action_key = "PROMPT_WEAR_FORMAL"
+prompt_offset = Vector2(0, -68)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lemari"]
+shape = SubResource("CircleShape2D_wardrobe")
+
+[node name="MarkerLabel" type="Label" parent="Lemari"]
+visible = false
+z_index = 10
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("12_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="Lemari"]
+visible = false
+z_index = 12
+offset_left = -75.0
+offset_top = -68.0
+offset_right = 75.0
+offset_bottom = -52.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
 
 [node name="PintuKamar" type="Area2D" parent="." unique_id=206210670]
 position = Vector2(496, 264)
@@ -136,6 +240,21 @@ horizontal_alignment = 1
 [node name="SpawnFromStreet" type="Marker2D" parent="." unique_id=1117474258]
 position = Vector2(496, 294)
 
+[node name="BedWakeSpawn" type="Marker2D" parent="."]
+position = Vector2(264, 290)
+
+[node name="IbuKosActor" type="Node2D" parent="."]
+visible = false
+z_index = 2
+position = Vector2(468, 290)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="IbuKosActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("16_ibukos")
+animation = &"idle"
+flip_h = true
+
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=941598335 groups=["player"]]
 position = Vector2(220, 294)
 scale = Vector2(1.5, 1.5)
@@ -146,6 +265,19 @@ position = Vector2(0, -30)
 scale = Vector2(1.4, 1.4)
 sprite_frames = ExtResource("4_frames")
 animation = &"idle"
+
+[node name="ExtraActionSprite" type="AnimatedSprite2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("14_extra")
+animation = &"hand_glow"
+
+[node name="HandGlowLight" type="Polygon2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(10, -28)
+color = Color(0.45, 0.85, 1, 0.45)
+polygon = PackedVector2Array(-10, 0, -7, -7, 0, -10, 7, -7, 10, 0, 7, 7, 0, 10, -7, 7)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1757976598]
 position = Vector2(0, -6)

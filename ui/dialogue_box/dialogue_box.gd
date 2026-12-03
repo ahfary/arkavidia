@@ -24,6 +24,37 @@ const PORTRAIT_PATHS: Dictionary = {
 	"ibu_kos": "res://assets/sprites/placeholder_ibu_kos.png",
 }
 
+const PORTRAIT_ATLASES: Dictionary = {
+	"mc": {
+		"path": "res://Asset Gamevidia/Objek/protagonist_interview_spritesheet.png",
+		"region": Rect2(16, 4, 32, 32),
+	},
+	"mc_worried": {
+		"path": "res://Asset Gamevidia/Objek/protagonist_interview_spritesheet.png",
+		"region": Rect2(16, 4, 32, 32),
+	},
+	"boss": {
+		"path": "res://Asset Gamevidia/Objek/npc_boss_idle_spritesheet.png",
+		"region": Rect2(14, 6, 32, 32),
+	},
+	"butterfly": {
+		"path": "res://Asset Gamevidia/Objek/entity_angel_butterfly_spritesheet.png",
+		"region": Rect2(0, 0, 32, 32),
+	},
+	"ibu_kos": {
+		"path": "res://Asset Gamevidia/Objek/npc_ibu_kos_idle_spritesheet.png",
+		"region": Rect2(14, 4, 34, 34),
+	},
+	"copet": {
+		"path": "res://Asset Gamevidia/Objek/npcs_street_and_office_spritesheet.png",
+		"region": Rect2(14, 4, 34, 34),
+	},
+	"korban": {
+		"path": "res://Asset Gamevidia/Objek/npcs_street_and_office_spritesheet.png",
+		"region": Rect2(14, 68, 34, 34),
+	},
+}
+
 var _full_text: String = ""
 var _visible_float: float = 0.0
 var _typing: bool = false
@@ -172,7 +203,23 @@ func _clear_choices() -> void:
 		child.queue_free()
 
 func _update_portrait(portrait_id: String) -> void:
-	if portrait_id.is_empty() or not PORTRAIT_PATHS.has(portrait_id):
+	if portrait_id.is_empty():
+		portrait_frame.visible = false
+		portrait_rect.texture = null
+		return
+	if PORTRAIT_ATLASES.has(portrait_id):
+		var spec: Dictionary = PORTRAIT_ATLASES[portrait_id] as Dictionary
+		var atlas_path: String = String(spec.get("path", ""))
+		if (portrait_id == "mc" or portrait_id == "mc_worried") and GameState != null and GameState.get_outfit() == "casual":
+			atlas_path = "res://assets/character.png"
+		if ResourceLoader.exists(atlas_path):
+			var atlas: AtlasTexture = AtlasTexture.new()
+			atlas.atlas = load(atlas_path) as Texture2D
+			atlas.region = spec.get("region", Rect2(0, 0, 32, 32)) as Rect2
+			portrait_rect.texture = atlas
+			portrait_frame.visible = atlas.atlas != null
+			return
+	if not PORTRAIT_PATHS.has(portrait_id):
 		portrait_frame.visible = false
 		portrait_rect.texture = null
 		return

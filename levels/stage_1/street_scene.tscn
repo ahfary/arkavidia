@@ -9,6 +9,11 @@
 [ext_resource type="Script" uid="uid://dobadwljwsyug" path="res://core/interaction/room_exit_door.gd" id="7_door"]
 [ext_resource type="Script" path="res://core/interaction/edge_portal.gd" id="8_portal"]
 [ext_resource type="PackedScene" path="res://core/npc/passing_npc.tscn" id="9_pnpc"]
+[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="10_bold"]
+[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="11_reg"]
+[ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="12_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="13_btn_norm"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="14_btn_act"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1920, 238)
@@ -22,6 +27,9 @@ size = Vector2(20, 320)
 [sub_resource type="CircleShape2D" id="CircleShape2D_door"]
 radius = 36.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_office_door"]
+radius = 40.0
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
 size = Vector2(36, 80)
 
@@ -31,10 +39,46 @@ size = Vector2(16, 14)
 [sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
 radius = 30.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s1_card"]
+texture = ExtResource("12_panel")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s1_btn_n"]
+texture = ExtResource("13_btn_norm")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s1_btn_a"]
+texture = ExtResource("14_btn_act")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
 [node name="StreetScene" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_street")
 location_name_key = "LOC_STREET"
+
+[node name="NightModulate" type="CanvasModulate" parent="."]
+color = Color(1, 1, 1, 1)
 
 [node name="Background" type="Sprite2D" parent="."]
 z_index = -10
@@ -65,15 +109,94 @@ position = Vector2(85, 254)
 script = ExtResource("7_door")
 quest_id = ""
 npc_target_id = ""
+notify_object_id = "masuk_kos"
 locked_dialogue_id = ""
-display_name_key = "OBJ_KOST_ENTRANCE"
-prompt_action_key = "PROMPT_ENTER"
 next_scene_path = "res://node_2d.tscn"
 next_spawn_name = "SpawnFromStreet"
+display_name_key = "OBJ_KOST_ENTRANCE"
+prompt_action_key = "PROMPT_ENTER"
 prompt_offset = Vector2(0, -56)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PintuMasukKos"]
 shape = SubResource("CircleShape2D_door")
+
+[node name="MarkerLabel" type="Label" parent="PintuMasukKos"]
+visible = false
+z_index = 11
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="PintuMasukKos"]
+visible = false
+z_index = 12
+offset_left = -80.0
+offset_top = -70.0
+offset_right = 80.0
+offset_bottom = -54.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="PintuKantor" type="Area2D" parent="."]
+position = Vector2(1744, 254)
+script = ExtResource("7_door")
+quest_id = ""
+npc_target_id = ""
+notify_object_id = "pintu_kantor"
+locked_dialogue_id = ""
+next_scene_path = "res://levels/stage_1/office_boss_scene.tscn"
+next_spawn_name = "SpawnDoor"
+display_name_key = "OBJ_OFFICE_DOOR_NAME"
+prompt_action_key = "PROMPT_ENTER"
+prompt_offset = Vector2(0, -78)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PintuKantor"]
+shape = SubResource("CircleShape2D_office_door")
+
+[node name="MarkerLabel" type="Label" parent="PintuKantor"]
+visible = false
+z_index = 11
+offset_left = -12.0
+offset_top = -66.0
+offset_right = 12.0
+offset_bottom = -50.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="PintuKantor"]
+visible = false
+z_index = 12
+offset_left = -80.0
+offset_top = -82.0
+offset_right = 80.0
+offset_bottom = -66.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
 
 [node name="ParkPortal" type="Area2D" parent="."]
 position = Vector2(1902, 276)
@@ -84,8 +207,58 @@ target_spawn_name = "SpawnFromStreet"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ParkPortal"]
 shape = SubResource("RectangleShape2D_portal")
 
+[node name="PintuMinimarket" type="Area2D" parent="."]
+position = Vector2(684, 254)
+script = ExtResource("7_door")
+quest_id = ""
+npc_target_id = ""
+notify_object_id = "minimarket"
+locked_dialogue_id = ""
+next_scene_path = ""
+next_spawn_name = ""
+display_name_key = "OBJ_MINIMARKET_NAME"
+prompt_action_key = "PROMPT_BUY"
+prompt_offset = Vector2(0, -68)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PintuMinimarket"]
+shape = SubResource("CircleShape2D_door")
+
+[node name="MarkerLabel" type="Label" parent="PintuMinimarket"]
+visible = false
+z_index = 11
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="PintuMinimarket"]
+visible = false
+z_index = 12
+offset_left = -80.0
+offset_top = -70.0
+offset_right = 80.0
+offset_bottom = -54.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
 [node name="SpawnFromBedroom" type="Marker2D" parent="."]
 position = Vector2(85, 274)
+
+[node name="SpawnFromOffice" type="Marker2D" parent="."]
+position = Vector2(1744, 276)
 
 [node name="SpawnFromPark" type="Marker2D" parent="."]
 position = Vector2(1816, 280)
@@ -140,3 +313,85 @@ limit_right = 1920
 limit_bottom = 320
 
 [node name="QuestHUD" parent="." instance=ExtResource("6_hud")]
+
+[node name="Stage1EndOverlay" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="EndPanel" type="PanelContainer" parent="Stage1EndOverlay"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -78.0
+offset_right = 180.0
+offset_bottom = 78.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_s1_card")
+
+[node name="Margin" type="MarginContainer" parent="Stage1EndOverlay/EndPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="Stage1EndOverlay/EndPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TitleLabel" type="Label" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.19, 0.07, 1)
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "Stage 1 Selesai — Copet Tertangkap!"
+horizontal_alignment = 1
+
+[node name="DescLabel" type="Label" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.12, 0.09, 1)
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+text = "Raka menyelamatkan uang gajinya sekaligus membantu korban copet, dan membuka skill Lari [Shift]."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnReplayStage1" type="Button" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s1_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s1_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s1_btn_a")
+text = "[1] Mainkan Ulang Stage 1"
+
+[node name="BtnStage2Preview" type="Button" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s1_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s1_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s1_btn_a")
+text = "[2] Preview Stage 2: Gang Sempit"
+
+[node name="BtnBackProlog" type="Button" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s1_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s1_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s1_btn_a")
+text = "[3] Mainkan Ulang dari Prolog"

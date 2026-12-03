@@ -13,6 +13,7 @@ var _cooldown_timers: Dictionary = {}
 func _ready() -> void:
 	_load_skills_from_dir(SKILLS_DIR)
 	GameState.run_state_reset.connect(_on_run_state_reset)
+	GameState.dev_mode_changed.connect(_on_dev_mode_changed)
 
 func _process(delta: float) -> void:
 	if GameState.is_input_locked():
@@ -80,6 +81,8 @@ func get_skill_data(skill_id: String) -> SkillData:
 	return _skills.get(skill_id, null) as SkillData
 
 func is_skill_unlocked(skill_id: String) -> bool:
+	if GameState != null and GameState.is_dev_mode():
+		return true
 	var skill: SkillData = get_skill_data(skill_id)
 	if skill == null:
 		return GameState.has_skill(skill_id)
@@ -157,6 +160,10 @@ func _end_skill(skill_id: String, start_cooldown: bool = true) -> void:
 
 func _on_run_state_reset() -> void:
 	reset_skills()
+
+func _on_dev_mode_changed(enabled: bool) -> void:
+	if not enabled:
+		reset_skills()
 
 func _is_player_dashing() -> bool:
 	var player: Node = get_tree().get_first_node_in_group("player")

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_masuk_kantor"]
+script = ExtResource("2_qobj")
+id = "masuk_kantor"
+description_key = "OBJ_P4_KANTOR"
+type = 2
+target_id = "pintu_kantor"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qdata")
+id = "prolog_4_ke_kantor"
+title_key = "QUEST_P4_TITLE"
+description_key = "QUEST_P4_DESC"
+stage_tag = "Prolog 1-4"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_masuk_kantor")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

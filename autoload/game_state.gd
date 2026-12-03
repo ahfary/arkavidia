@@ -6,6 +6,8 @@ signal item_removed(item_id: String, amount: int)
 signal inventory_changed(item_id: String, new_count: int)
 signal flag_changed(flag_name: String, value: Variant)
 signal skill_unlocked(skill_id: String)
+signal dev_mode_changed(enabled: bool)
+signal outfit_changed(outfit_id: String)
 signal run_state_reset()
 
 const TRANSLATIONS_CSV_PATH: String = "res://data/translations/translations.csv"
@@ -18,16 +20,22 @@ var quest_outcomes: Dictionary = {}
 
 var dialogue_active: bool = false
 var menu_active: bool = false
+var dev_mode: bool = false
+var current_outfit: String = "casual"
 
 func _ready() -> void:
 	_load_translations_if_needed()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_dev_mode") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		toggle_dev_mode()
+
 func _load_translations_if_needed() -> void:
-	if TranslationServer.get_loaded_locales().has(DEFAULT_LOCALE):
-		TranslationServer.set_locale(DEFAULT_LOCALE)
-		return
 	var file: FileAccess = FileAccess.open(TRANSLATIONS_CSV_PATH, FileAccess.READ)
 	if file == null:
+		if TranslationServer.get_loaded_locales().has(DEFAULT_LOCALE):
+			TranslationServer.set_locale(DEFAULT_LOCALE)
 		return
 	var header: PackedStringArray = file.get_csv_line()
 	if header.size() < 2:
@@ -135,6 +143,36 @@ func unlock_skill(skill_id: String) -> void:
 func has_skill(skill_id: String) -> bool:
 	return unlocked_skills.has(skill_id)
 
+func is_dev_mode() -> bool:
+	return dev_mode
+
+func set_dev_mode(enabled: bool) -> void:
+	if dev_mode == enabled:
+		return
+	dev_mode = enabled
+	dev_mode_changed.emit(dev_mode)
+
+func toggle_dev_mode() -> bool:
+	set_dev_mode(not dev_mode)
+	return dev_mode
+
+func can_run() -> bool:
+	return dev_mode or has_skill("run") or bool(get_flag("run_unlocked", false))
+
+func get_outfit() -> String:
+	return current_outfit
+
+func set_outfit(outfit_id: String) -> void:
+	var normalized: String = "formal" if outfit_id == "formal" else "casual"
+	if current_outfit == normalized:
+		return
+	current_outfit = normalized
+	outfit_changed.emit(current_outfit)
+
+func toggle_outfit() -> String:
+	set_outfit("formal" if current_outfit == "casual" else "casual")
+	return current_outfit
+
 func record_quest_outcome(quest_id: String, outcome: int) -> void:
 	if quest_id.is_empty():
 		return
@@ -148,7 +186,53 @@ func reset_run_state(clear_persistent: bool = false) -> void:
 	flags.clear()
 	dialogue_active = false
 	menu_active = false
+	set_outfit("casual")
 	if clear_persistent:
 		unlocked_skills.clear()
 		quest_outcomes.clear()
+		set_dev_mode(false)
 	run_state_reset.emit()
+
+func start_stage_1(start_phase: int = 1) -> void:
+	reset_run_state(true)
+	QuestManager.reset_all_quests()
+	set_flag("story_chapter", "stage_1")
+	set_flag("stage1_active", true)
+	set_flag("stage1_phase", start_phase)
+	set_flag("stage1_in_past", start_phase == 3 or start_phase == 5)
+	set_flag("in_past", false)
+	if start_phase == 1:
+		set_outfit("formal")
+		add_item("uang_gaji", 1)
+	elif start_phase == 2:
+		set_outfit("casual")
+	elif start_phase == 3:
+		set_outfit("casual")
+		set_flag("stage1_park_intro_done", true)
+		set_flag("stage1_kos_knock_done", true)
+	elif start_phase == 4:
+		set_outfit("casual")
+		set_flag("stage1_park_intro_done", true)
+		set_flag("stage1_kos_knock_done", true)
+		add_item("uang_gaji", 1)
+	elif start_phase == 5:
+		set_outfit("casual")
+		set_flag("stage1_park_intro_done", true)
+		set_flag("stage1_kos_knock_done", true)
+		set_flag("stage1_step4_done", true)
+	elif start_phase == 6:
+		set_outfit("casual")
+		set_flag("stage1_park_intro_done", true)
+		set_flag("stage1_kos_knock_done", true)
+		set_flag("stage1_step4_done", true)
+		set_flag("stage1_pickpocket_caught", true)
+		unlock_skill("run")
+		set_flag("run_unlocked", true)
+		add_item("uang_gaji", 1)
+		add_item("uang_upah", 1)
+
+func is_stage_1_active() -> bool:
+	return bool(get_flag("stage1_active", false))
+
+func get_stage_1_phase() -> int:
+	return int(get_flag("stage1_phase", 0))

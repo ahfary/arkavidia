@@ -25,6 +25,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		_restarting = true
 		get_viewport().set_input_as_handled()
-		GameState.reset_run_state()
-		QuestManager.reset_all_quests()
-		Director.change_room(scene_file_path, "")
+		if GameState.is_stage_1_active():
+			GameState.start_stage_1(1)
+			Director.change_room("res://levels/stage_1/park_scene.tscn", "BenchSpot")
+		else:
+			GameState.reset_run_state()
+			QuestManager.reset_all_quests()
+			Director.change_room(scene_file_path, "")

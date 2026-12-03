@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/stage_1/office_workspace_scene.gd" id="1_ws"]
+[ext_resource type="Texture2D" path="res://Asset Gamevidia/Background/bg_office_workspace_morning.png" id="2_bg"]
+[ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="3_mcsit"]
+[ext_resource type="SpriteFrames" path="res://core/npc/office_npc_frames.tres" id="4_npcs"]
+[ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="5_panel"]
+[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="6_bold"]
+[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="7_reg"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="8_btn_norm"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="9_btn_act"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_card"]
+texture = ExtResource("5_panel")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_n"]
+texture = ExtResource("8_btn_norm")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_a"]
+texture = ExtResource("9_btn_act")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[node name="OfficeWorkspaceScene" type="Node2D"]
+script = ExtResource("1_ws")
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+position = Vector2(0, -20)
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="Coworker1" type="AnimatedSprite2D" parent="."]
+position = Vector2(84, 233)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("4_npcs")
+animation = &"sit_male"
+
+[node name="MCSit" type="AnimatedSprite2D" parent="."]
+position = Vector2(262, 233)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("3_mcsit")
+animation = &"sit"
+
+[node name="Coworker2" type="AnimatedSprite2D" parent="."]
+position = Vector2(464, 233)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("4_npcs")
+animation = &"sit_female"
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 160)
+limit_left = 0
+limit_top = 0
+limit_right = 640
+limit_bottom = 320
+
+[node name="EndOverlay" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="EndPanel" type="PanelContainer" parent="EndOverlay"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = -68.0
+offset_right = 170.0
+offset_bottom = 68.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_card")
+
+[node name="Margin" type="MarginContainer" parent="EndOverlay/EndPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="EndOverlay/EndPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.19, 0.07, 1)
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 10
+text = "Prolog Selesai — Diterima Kerja!"
+horizontal_alignment = 1
+
+[node name="DescLabel" type="Label" parent="EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.12, 0.09, 1)
+theme_override_fonts/font = ExtResource("7_reg")
+theme_override_font_sizes/font_size = 8
+text = "Raka berhasil mengubah masa lalunya dan memulai hari pertamanya di kantor."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnNextStage" type="Button" parent="EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("7_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_a")
+text = "[1] Lanjut ke Stage 1 — Copet"
+
+[node name="BtnReplay" type="Button" parent="EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("7_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_a")
+text = "[2] Mainkan Ulang Prolog"

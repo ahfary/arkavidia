@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://core/interaction/trash_pile.gd" id="1_trash"]
-[ext_resource type="Texture2D" uid="uid://blavsvp22ug60" path="res://assets/Sampah.png" id="2_sampah"]
+[ext_resource type="Texture2D" path="res://Asset Gamevidia/Objek/Objek.png" id="2_sampah"]
 [ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="3_bold"]
 [ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="4_reg"]
 
@@ -13,7 +13,7 @@ script = ExtResource("1_trash")
 interactable_id = "sampah"
 display_name_key = "OBJ_TRASH_NAME"
 prompt_action_key = "PROMPT_CLEAN"
-required_flag = "stage1_cutscene_done"
+required_flag = "park_cutscene_done"
 notify_quest_on_interact = true
 prompt_offset = Vector2(0, -40)
 

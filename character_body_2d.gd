@@ -22,12 +22,15 @@ signal died()
 @export var dash_cooldown: float = 2.0
 @export var dash_hit_radius: float = 24.0
 @export var dash_hit_forward_offset: float = 8.0
-@export var require_dash_skill: bool = false
+@export var require_dash_skill: bool = true
 @export var dash_skill_id: String = "dash"
 @export var dash_trail_color: Color = Color(1.0, 0.9, 0.25, 0.78)
 @export var dash_trail_interval: float = 0.03
 
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+
+const CASUAL_OUTFIT_FRAMES: SpriteFrames = preload("res://core/player/player_sprite_frames.tres")
+const FORMAL_OUTFIT_FRAMES: SpriteFrames = preload("res://core/player/protagonist_interview_frames.tres")
 
 var _hp: int = 1
 var _last_facing_direction: Vector2 = Vector2.RIGHT
@@ -41,13 +44,18 @@ var _attack_cooldown_timer: float = 0.0
 var _trail_timer: float = 0.0
 var _is_interacting: bool = false
 var _interact_timer: float = 0.0
+var _cutscene_anim_override: StringName = &""
 
 func _ready() -> void:
 	_hp = max_hp
 	if anim != null and not anim.animation_finished.is_connected(_on_animation_finished):
 		anim.animation_finished.connect(_on_animation_finished)
-	if GameState != null and not GameState.run_state_reset.is_connected(_on_run_state_reset):
-		GameState.run_state_reset.connect(_on_run_state_reset)
+	if GameState != null:
+		if not GameState.run_state_reset.is_connected(_on_run_state_reset):
+			GameState.run_state_reset.connect(_on_run_state_reset)
+		if not GameState.outfit_changed.is_connected(_on_outfit_changed):
+			GameState.outfit_changed.connect(_on_outfit_changed)
+		_apply_outfit_frames(GameState.get_outfit())
 
 func _physics_process(delta: float) -> void:
 	if _hp <= 0 or GameState.is_input_locked():
@@ -59,6 +67,10 @@ func _physics_process(delta: float) -> void:
 			if _interact_timer <= 0.0:
 				_is_interacting = false
 		if anim != null:
+			if _hp > 0 and not _cutscene_anim_override.is_empty():
+				if anim.animation != _cutscene_anim_override or not anim.is_playing():
+					anim.play(_cutscene_anim_override)
+				return
 			if _hp > 0 and _is_interacting and anim.animation == &"interact" and anim.is_playing():
 				return
 			anim.play("idle")
@@ -97,14 +109,33 @@ func _physics_process(delta: float) -> void:
 		else:
 			return
 
-	var running: bool = Input.is_action_pressed("run")
+	var running: bool = can_run() and Input.is_action_pressed("run")
 	var speed: float = run_speed if running else walk_speed
 	velocity = direction * speed
 	move_and_slide()
 	_update_animation(direction, running)
 
+func can_run() -> bool:
+	return GameState != null and GameState.can_run()
+
 func can_attack() -> bool:
-	return _hp > 0 and _attack_cooldown_timer <= 0.0
+	if _hp <= 0 or _attack_cooldown_timer > 0.0:
+		return false
+	if GameState != null and (GameState.is_dev_mode() or GameState.has_skill("dash") or bool(GameState.get_flag("combat_enabled", false))):
+		return true
+	return false
+
+func set_cutscene_animation(anim_name: StringName, flip_horizontal: bool = false) -> void:
+	_cutscene_anim_override = anim_name
+	if anim != null:
+		anim.flip_h = flip_horizontal
+		if not anim_name.is_empty():
+			anim.play(anim_name)
+
+func clear_cutscene_animation() -> void:
+	_cutscene_anim_override = &""
+	if anim != null:
+		anim.play("idle")
 
 func can_dash() -> bool:
 	if _hp <= 0 or _is_dashing or get_dash_cooldown_remaining() > 0.0:
@@ -283,6 +314,24 @@ func _hit_enemies_in_circle(world_center: Vector2, radius: float, hit_dir: Vecto
 		enemy.call("take_dash_hit", self, hit_dir)
 		enemy_attacked.emit(enemy)
 
+func _on_outfit_changed(outfit_id: String) -> void:
+	_apply_outfit_frames(outfit_id)
+
+func _apply_outfit_frames(outfit_id: String) -> void:
+	if anim == null or anim.sprite_frames == null:
+		return
+	var target_frames: SpriteFrames = FORMAL_OUTFIT_FRAMES if outfit_id == "formal" else CASUAL_OUTFIT_FRAMES
+	if target_frames == null or anim.sprite_frames == target_frames:
+		return
+	var prev_anim: StringName = anim.animation
+	var prev_flip: bool = anim.flip_h
+	anim.sprite_frames = target_frames
+	anim.flip_h = prev_flip
+	if target_frames.has_animation(prev_anim):
+		anim.play(prev_anim)
+	else:
+		anim.play(&"idle")
+
 func _on_run_state_reset() -> void:
 	_is_dashing = false
 	_dash_timer = 0.0
@@ -290,6 +339,7 @@ func _on_run_state_reset() -> void:
 	_dash_hit_ids.clear()
 	_is_interacting = false
 	_interact_timer = 0.0
+	_cutscene_anim_override = &""
 	if anim != null:
 		anim.modulate = Color.WHITE
 

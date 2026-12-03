@@ -293,6 +293,13 @@ func fail_quest(quest_id: String, allow_partial: bool = false) -> void:
 		quest_failed.emit(quest_id, progress.outcome)
 	quests_changed.emit()
 
+func dismiss_quest(quest_id: String) -> void:
+	if not active_quests.has(quest_id):
+		return
+	active_quests.erase(quest_id)
+	_refresh_focused_quest(quest_id)
+	quests_changed.emit()
+
 func is_target_objective_active(obj_type: int, target_id: String) -> bool:
 	if target_id.is_empty():
 		return false

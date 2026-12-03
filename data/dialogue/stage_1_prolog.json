@@ -1,0 +1,263 @@
+{
+  "prolog_street_forgot_cv": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P2_STREET_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_3"
+      }
+    ]
+  },
+  "prolog_door_need_formal": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P0_NEED_FORMAL"
+      }
+    ]
+  },
+  "prolog_door_need_cv": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P3_DOOR_LOCKED"
+      }
+    ]
+  },
+  "prolog_door_clean_first": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P6_DOOR_LOCKED"
+      }
+    ]
+  },
+  "prolog_door_past_need_both": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P8_DOOR_LOCKED"
+      }
+    ]
+  },
+  "prolog_street_need_cv_block": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_NEED_CV_BLOCK"
+      }
+    ]
+  },
+  "prolog_street_need_office_block": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P4_NEED_OFFICE_BLOCK"
+      }
+    ]
+  },
+  "prolog_street_go_park": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_OFFICE_DONE"
+      }
+    ]
+  },
+  "prolog_office_rejected": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_MC_2"
+      }
+    ]
+  },
+  "prolog_park_monologue": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_2"
+      }
+    ]
+  },
+  "prolog_park_butterfly": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_1"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_2",
+        "choices": [
+          {
+            "text": "CHOICE_P5_YES",
+            "next_id": "prolog_park_butterfly_grant"
+          }
+        ]
+      }
+    ]
+  },
+  "prolog_park_butterfly_grant": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P5_MC_YES"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_3"
+      }
+    ]
+  },
+  "prolog_kos_decide_clean": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P6_CLEAN_INTRO"
+      }
+    ]
+  },
+  "prolog_kos_sleep_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P7_SLEEP_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P7_SLEEP_2"
+      }
+    ]
+  },
+  "prolog_kos_hand_glow": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P7_GLOW_1"
+      }
+    ]
+  },
+  "prolog_kos_past_wakeup": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P8_WAKE_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P8_WAKE_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P8_WAKE_3"
+      }
+    ]
+  },
+  "prolog_office_accepted": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P9_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P9_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P9_BOSS_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P9_MC_2"
+      }
+    ]
+  },
+  "prolog_office_return_future": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P9_RETURN_FUTURE"
+      }
+    ]
+  },
+  "prolog_ending_future": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_END_FUTURE_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_END_FUTURE_2"
+      }
+    ]
+  },
+  "prolog_ending_chat_notif": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_END_CHAT_1"
+      }
+    ]
+  }
+}

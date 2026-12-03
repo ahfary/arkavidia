@@ -32,6 +32,8 @@ func _ready() -> void:
 	QuestManager.quest_timer_updated.connect(_on_timer_updated)
 	GameState.inventory_changed.connect(_on_inventory_changed)
 	GameState.skill_unlocked.connect(_on_skill_unlocked)
+	GameState.dev_mode_changed.connect(_on_dev_mode_changed)
+	GameState.outfit_changed.connect(_on_outfit_changed)
 	DialogueManager.dialogue_started.connect(_on_dialogue_toggled)
 	DialogueManager.dialogue_finished.connect(_on_dialogue_toggled)
 
@@ -242,14 +244,50 @@ func _on_inventory_changed(_item_id: String, _new_count: int) -> void:
 func _on_dialogue_toggled(_dialogue_id: String) -> void:
 	controls_hint.visible = not DialogueManager.is_dialogue_open()
 
-func _on_skill_unlocked(_skill_id: String) -> void:
+func _on_skill_unlocked(skill_id: String) -> void:
 	_refresh_controls_hint()
+	_refresh_skill_status()
+	if skill_id == "run":
+		_show_toast(
+			GameState.translate_key("TOAST_RUN_UNLOCKED", "Skill Baru Terbuka: Lari [Shift]!"),
+			Color(0.18, 0.42, 0.62, 1.0)
+		)
+
+func _on_dev_mode_changed(enabled: bool) -> void:
+	_refresh_controls_hint()
+	_refresh_skill_status()
+	if enabled:
+		_show_toast(
+			GameState.translate_key("TOAST_DEV_ON", "Dev Mode Aktif [P]: Lari, Fokus & Dash terbuka"),
+			Color(0.14, 0.42, 0.62, 1.0)
+		)
+	else:
+		_show_toast(
+			GameState.translate_key("TOAST_DEV_OFF", "Dev Mode Nonaktif [P]"),
+			Color(0.38, 0.34, 0.3, 1.0)
+		)
+
+func _on_outfit_changed(outfit_id: String) -> void:
+	if outfit_id == "formal":
+		_show_toast(
+			GameState.translate_key("TOAST_OUTFIT_FORMAL", "Berganti ke pakaian formal"),
+			Color(0.18, 0.36, 0.56, 1.0)
+		)
+	else:
+		_show_toast(
+			GameState.translate_key("TOAST_OUTFIT_CASUAL", "Berganti ke pakaian santai"),
+			Color(0.45, 0.32, 0.16, 1.0)
+		)
 
 func _refresh_controls_hint() -> void:
-	if GameState.has_skill("dash"):
+	if GameState.is_dev_mode():
+		controls_hint.text = GameState.translate_key("UI_DEV_CONTROLS", "[DEV] [WASD] Gerak   [Shift] Lari   [R] Dash   [Q] Fokus   [E] Interaksi   [P] Dev")
+	elif GameState.has_skill("dash"):
 		controls_hint.text = GameState.translate_key("UI_COMBAT_CONTROLS", "[WASD] Gerak   [Space] Serang   [R] Dash   [Q] Fokus   [E] Interaksi   [F5] Ulang")
+	elif GameState.can_run() or SkillManager.is_skill_unlocked("hyper_focus"):
+		controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak   [Shift] Lari   [Q] Fokus   [E] Interaksi   [F5] Ulang")
 	else:
-		controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak   [Shift] Lari   [R] Dash   [Q] Fokus   [E] Interaksi   [F5] Ulang")
+		controls_hint.text = GameState.translate_key("UI_BASIC_CONTROLS", "[WASD] Gerak   [E] Interaksi   [F5] Ulang   [P] Dev Mode")
 
 func _refresh_skill_status() -> void:
 	_update_skill_label(

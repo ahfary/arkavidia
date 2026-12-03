@@ -18,6 +18,8 @@ func _ready() -> void:
 	await _test_dash_instakill_and_cooldown()
 	await _test_music_playlist_and_location_banner()
 	await _test_interact_animation_on_e_press()
+	await _test_prolog_storyline_assets_and_flow()
+	await _test_stage1_copet_storyline_and_assets()
 
 	print("=== TEST SUMMARY: %d passed, %d failed ===" % [_passed, _failures.size()])
 	for err: String in _failures:
@@ -294,12 +296,32 @@ func _test_live_scene_integration() -> void:
 	_assert_true(not kunci.is_highlighted(), "Previous GroundItem unhighlights when player moves away")
 	_assert_true(not pintu.is_ready_to_exit(), "PintuKamar stays locked before KunciKost is collected")
 
+	# Verify wardrobe formal outfit quest starts first and PintuKamar stays locked until formal outfit + key.
+	var lemari: Interactable = scene_root.get_node_or_null("Lemari") as Interactable
+	_assert_true(lemari != null, "Lemari wardrobe interactable present in bedroom")
+	_assert_eq(GameState.get_outfit(), "casual", "Player starts in casual outfit")
+	_assert_true(QuestManager.is_quest_active("prolog_0_ganti_baju"), "Formal outfit quest starts at game start")
+	_assert_true(not pintu.is_ready_to_exit(), "PintuKamar stays locked while formal outfit quest is active")
+
+	# Change into formal outfit at Lemari, toggle back to casual, and back to formal.
+	lemari.interact(player)
+	_assert_eq(GameState.get_outfit(), "formal", "Interacting with Lemari switches to formal outfit")
+	_assert_true(QuestManager.is_quest_completed("prolog_0_ganti_baju"), "Changing to formal outfit completes prolog_0_ganti_baju")
+	_assert_true(QuestManager.is_quest_active("level_1_persiapan"), "level_1_persiapan starts right after formal outfit quest")
+	var player_anim: AnimatedSprite2D = player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	_assert_true(player_anim != null and player_anim.sprite_frames.resource_path.ends_with("protagonist_interview_frames.tres"), "Formal outfit updates player SpriteFrames")
+	lemari.interact(player)
+	_assert_eq(GameState.get_outfit(), "casual", "Interacting with Lemari again switches back to casual outfit")
+	_assert_true(player_anim != null and player_anim.sprite_frames.resource_path.ends_with("player_sprite_frames.tres"), "Casual outfit restores casual SpriteFrames")
+	lemari.interact(player)
+	_assert_eq(GameState.get_outfit(), "formal", "Wardrobe toggles cleanly back to formal outfit")
+
 	# Pick up KunciKost -> unlocks PintuKamar immediately.
 	kunci.interact(player)
 	await get_tree().create_timer(0.25).timeout
 	_assert_eq(GameState.get_item_count("kunci_kost"), 1, "GroundItem kunci_kost added to inventory")
 	_assert_true(not is_instance_valid(kunci), "Collected KunciKost frees itself")
-	_assert_true(pintu.is_ready_to_exit(), "PintuKamar unlocks once KunciKost is collected")
+	_assert_true(pintu.is_ready_to_exit(), "PintuKamar unlocks once KunciKost is collected in formal outfit")
 
 	# Exit through PintuKamar -> completes Level 1 quest immediately without Ibu Kos dialogue.
 	_assert_eq(pintu.next_scene_path, "res://levels/stage_1/street_scene.tscn", "PintuKamar links to street_scene.tscn")
@@ -322,11 +344,11 @@ func _test_live_scene_integration() -> void:
 	var park_packed: PackedScene = load("res://levels/stage_1/park_scene.tscn") as PackedScene
 	_assert_true(park_packed != null, "park_scene.tscn loads cleanly")
 
-	# Verify bedroom uses stage_01_kamar_kos_bg (1).png and supports re-entry spawn + re-exit after completion.
+	# Verify bedroom uses cleaned bg_kamar_kos.png and supports re-entry spawn + re-exit after completion.
 	var bedroom_bg: Sprite2D = scene_root.get_node_or_null("Background") as Sprite2D
 	_assert_true(
-		bedroom_bg != null and bedroom_bg.texture != null and bedroom_bg.texture.resource_path.ends_with("stage_01_kamar_kos_bg (1).png"),
-		"Bedroom uses stage_01_kamar_kos_bg (1).png background"
+		bedroom_bg != null and bedroom_bg.texture != null and bedroom_bg.texture.resource_path.ends_with("bg_kamar_kos.png"),
+		"Bedroom uses cleaned bg_kamar_kos.png background"
 	)
 	_assert_true(scene_root.get_node_or_null("SpawnFromStreet") != null, "Bedroom has SpawnFromStreet marker")
 	_assert_eq(pintu.next_spawn_name, "SpawnFromBedroom", "PintuKamar targets SpawnFromBedroom")
@@ -411,7 +433,20 @@ func _test_passing_npcs_and_slow_mo_skill() -> void:
 	var hyper_focus: SkillData = SkillManager.get_skill_data("hyper_focus")
 	_assert_true(hyper_focus != null, "SkillManager loads hyper_focus.tres")
 	_assert_eq(hyper_focus.input_action, "skill_2", "Hyper-Focus binds to skill_2 (Q)")
-	_assert_true(SkillManager.can_activate_skill("hyper_focus"), "Hyper-Focus is usable right away")
+	_assert_true(not GameState.can_run(), "Run is locked at the beginning of the game")
+	_assert_true(not SkillManager.can_activate_skill("hyper_focus"), "Hyper-Focus is locked at the beginning of the game")
+
+	# Simulate pressing P to enable dev mode.
+	var p_key: InputEventKey = InputEventKey.new()
+	p_key.physical_keycode = KEY_P
+	_assert_true(InputMap.event_is_action(p_key, &"toggle_dev_mode"), "Key P maps to toggle_dev_mode")
+	var p_action: InputEventAction = InputEventAction.new()
+	p_action.action = &"toggle_dev_mode"
+	p_action.pressed = true
+	GameState._unhandled_input(p_action)
+	_assert_true(GameState.is_dev_mode(), "Pressing P enables dev mode")
+	_assert_true(GameState.can_run(), "Dev mode unlocks running")
+	_assert_true(SkillManager.can_activate_skill("hyper_focus"), "Dev mode unlocks Hyper-Focus")
 
 	var pnpc_packed: PackedScene = load("res://core/npc/passing_npc.tscn") as PackedScene
 	_assert_true(pnpc_packed != null, "passing_npc.tscn loads cleanly")
@@ -510,7 +545,9 @@ func _test_dash_instakill_and_cooldown() -> void:
 	arena.add_child(thug)
 
 	await get_tree().physics_frame
-	_assert_true(bool(player.call("can_dash")), "Player can dash immediately without extra unlock")
+	_assert_true(not bool(player.call("can_dash")), "Dash is locked at the beginning of the game")
+	GameState.set_dev_mode(true)
+	_assert_true(bool(player.call("can_dash")), "Player can dash when dev mode (P) is enabled")
 
 	var dashed: bool = bool(player.call("start_dash", Vector2.RIGHT))
 	_assert_true(dashed, "Player starts dash cleanly")
@@ -653,4 +690,339 @@ func _test_interact_animation_on_e_press() -> void:
 	_assert_eq(anim.animation, &"idle", "Player returns to idle animation after interact finishes")
 
 	scene_root.queue_free()
+	await get_tree().process_frame
+
+func _test_prolog_storyline_assets_and_flow() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. Verify Prolog translations and CV naming.
+	_assert_eq(tr("ITEM_BERKAS_LAMARAN"), "CV", "CV item display name translates to CV")
+	_assert_eq(tr("QUEST_P2_TITLE"), "Dokumen Ketinggalan", "Prolog step 2 quest title loaded")
+	_assert_eq(tr("QUEST_P3_TITLE"), "Ambil Dokumen", "Prolog step 3 quest title loaded")
+	_assert_eq(tr("QUEST_P8_TITLE"), "Pagi yang Sama (Masa Lalu)", "Prolog step 8 quest title loaded")
+	_assert_eq(tr("LOC_OFFICE"), "Kantor Bos", "Boss office location name loaded")
+	_assert_eq(tr("LOC_OFFICE_WORK"), "Ruang Kerja", "Workspace location name loaded")
+
+	# 2. Verify CV uses bottom-right small paper in Objek.png and Trash uses Objek.png.
+	var cv_tex: AtlasTexture = load("res://assets/sprites/cv_paper.tres") as AtlasTexture
+	_assert_true(cv_tex != null and cv_tex.atlas.resource_path.ends_with("Asset Gamevidia/Objek/Objek.png"), "CV uses Asset Gamevidia/Objek/Objek.png")
+	if cv_tex != null:
+		_assert_eq(cv_tex.region, Rect2(144, 146, 15, 12), "CV crops bottom-right small paper from Objek.png")
+
+	var trash_packed: PackedScene = load("res://core/interaction/trash_pile.tscn") as PackedScene
+	var trash_inst: TrashPile = trash_packed.instantiate() as TrashPile
+	var trash_sprite: Sprite2D = trash_inst.get_node_or_null("Sprite2D") as Sprite2D
+	_assert_true(trash_sprite != null and trash_sprite.texture.resource_path.ends_with("Asset Gamevidia/Objek/Objek.png"), "TrashPile uses Asset Gamevidia/Objek/Objek.png")
+	trash_inst.queue_free()
+
+	# 3. Verify CV unlocks after street cutscene while Trash remains locked until park cutscene.
+	var kos_packed: PackedScene = load("res://node_2d.tscn") as PackedScene
+	var kos: Node2D = kos_packed.instantiate() as Node2D
+	add_child(kos)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Director.busy = false
+
+	var player: Node2D = kos.get_node_or_null("CharacterBody2D") as Node2D
+	var berkas: GroundItem = kos.get_node_or_null("BerkasLamaran") as GroundItem
+	var kasur: Interactable = kos.get_node_or_null("Kasur") as Interactable
+	var pintu: RoomExitDoor = kos.get_node_or_null("PintuKamar") as RoomExitDoor
+	var trashes: Array[TrashPile] = []
+	for c: Node in kos.get_children():
+		if c is TrashPile:
+			trashes.append(c as TrashPile)
+
+	_assert_true(not berkas.can_interact(player), "CV locked before street cutscene")
+	_assert_true(not trashes[0].can_interact(player), "Trash locked before street & park cutscenes")
+	_assert_true(not kasur.can_interact(player), "Bed sleep locked before room cleaning")
+
+	# Simulate Step 2 street cutscene done -> CV unlocks, Trash still locked!
+	GameState.set_flag("street_cutscene_done", true)
+	_assert_true(berkas.can_interact(player), "CV unlocks after street cutscene")
+	_assert_true(not trashes[0].can_interact(player), "Trash still locked after street cutscene before park cutscene")
+
+	# Verify player can stand right in front of the desk and target CV via PlayerInteractor.
+	var interactor: PlayerInteractor = kos.get_node_or_null("CharacterBody2D/PlayerInteractor") as PlayerInteractor
+	player.global_position = Vector2(138.0, 294.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	_assert_eq(interactor.get_current_target(), berkas, "Player standing in front of desk targets CV via PlayerInteractor")
+
+	# Step 3: Collect CV -> unlocks PintuKamar for prolog_3_ambil_dokumen (requires formal outfit + CV).
+	GameState.set_outfit("formal")
+	QuestManager.complete_quest("prolog_0_ganti_baju")
+	QuestManager.complete_quest("level_1_persiapan")
+	QuestManager.start_quest_by_id("prolog_3_ambil_dokumen")
+	var gate_before_cv: Dictionary = pintu.custom_gate.call()
+	_assert_true(not bool(gate_before_cv.get("allowed", true)), "PintuKamar blocks exit in Step 3 before CV collected")
+	berkas.interact(player)
+	await get_tree().create_timer(0.22).timeout
+	var gate_after_cv: Dictionary = pintu.custom_gate.call()
+	_assert_true(bool(gate_after_cv.get("allowed", false)), "PintuKamar allows exit in Step 3 after CV collected in formal outfit")
+
+	# Simulate Step 5 park cutscene done -> Trash unlocks, Step 6 cleaning -> Bed unlocks!
+	GameState.set_flag("park_cutscene_done", true)
+	QuestManager.complete_quest("prolog_3_ambil_dokumen")
+	QuestManager.start_quest_by_id("side_bersihin_sampah")
+	_assert_true(trashes[0].can_interact(player), "Trash unlocks after park cutscene")
+	for t: TrashPile in trashes:
+		t.interact(player)
+	await get_tree().create_timer(0.22).timeout
+	_assert_true(QuestManager.is_quest_completed("side_bersihin_sampah"), "All 3 trashes cleaned in Step 6")
+	_assert_true(bool(GameState.get_flag("room_cleaned_done", false)), "room_cleaned_done flag set after cleaning")
+	_assert_true(QuestManager.is_quest_active("prolog_7_tidur"), "prolog_7_tidur quest starts after cleaning")
+	_assert_true(kasur.can_interact(player), "Kasur sleep interactable unlocks after cleaning")
+
+	kos.queue_free()
+	await get_tree().process_frame
+
+	# 4. Verify Step 8 past state restores messy trash, key, and CV on room reload.
+	GameState.set_flag("in_past", true)
+	GameState.set_flag("past_wakeup_done", true)
+	GameState.set_flag("collected_kunci_kost", false)
+	GameState.set_flag("collected_berkas_lamaran", false)
+	GameState.remove_item("kunci_kost", GameState.get_item_count("kunci_kost"))
+	GameState.remove_item("berkas_lamaran", GameState.get_item_count("berkas_lamaran"))
+
+	var kos_past: Node2D = kos_packed.instantiate() as Node2D
+	add_child(kos_past)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Director.busy = false
+
+	var past_trashes: int = 0
+	for c: Node in kos_past.get_children():
+		if c is TrashPile:
+			past_trashes += 1
+			_assert_true(not (c as TrashPile).can_interact(null), "Past morning trash is scenery-only while rushing to interview")
+	_assert_eq(past_trashes, 3, "Past morning restores 3 visible trash piles in the messy room")
+	_assert_true(kos_past.get_node_or_null("KunciKost") != null, "Past morning restores KunciKost on the floor")
+	var past_cv: GroundItem = kos_past.get_node_or_null("BerkasLamaran") as GroundItem
+	_assert_true(past_cv != null and past_cv.can_interact(null), "Past morning restores CV and allows immediate collection")
+
+	kos_past.queue_free()
+	await get_tree().process_frame
+
+	# 5. Verify blue-ish effect + screen flash transition for going to past and going back to future.
+	await Director.play_time_travel_surge(true)
+	var blue_rect: ColorRect = Director.get_time_blue_rect()
+	var flash_rect: ColorRect = Director.get_time_flash_rect()
+	_assert_true(blue_rect != null and blue_rect.visible and blue_rect.color.b > blue_rect.color.r, "Past transition displays blue-ish overlay")
+	_assert_true(flash_rect != null and flash_rect.visible and flash_rect.modulate.a >= 0.95, "Past transition triggers full screen flash")
+	await Director.fade_in()
+	_assert_true(not blue_rect.visible and not flash_rect.visible, "Time travel overlay clears cleanly after fade_in")
+
+	await Director.play_time_travel_surge(false)
+	_assert_true(blue_rect.visible and blue_rect.color.b > blue_rect.color.r, "Future transition displays blue-ish overlay")
+	_assert_true(flash_rect.visible and flash_rect.modulate.a >= 0.95, "Future transition triggers full screen flash")
+	await Director.fade_in()
+	Director.busy = false
+
+	# 6. Verify Street, Park Butterfly, Boss Office, and Workspace Epilogue scene assets.
+	var street_sc: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	_assert_true(street_sc.get_node_or_null("PintuKantor") != null, "StreetScene has PintuKantor office entrance")
+	_assert_true(street_sc.get_node_or_null("SpawnFromOffice") != null, "StreetScene has SpawnFromOffice marker")
+	street_sc.queue_free()
+
+	var park_sc: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	var bfly: AnimatedSprite2D = park_sc.get_node_or_null("AngelButterfly") as AnimatedSprite2D
+	_assert_true(bfly != null and bfly.sprite_frames != null and bfly.sprite_frames.get_frame_count(&"fly") == 8, "ParkScene has 8-frame AngelButterfly")
+	if bfly != null and bfly.sprite_frames != null:
+		var b_tex: AtlasTexture = bfly.sprite_frames.get_frame_texture(&"fly", 0) as AtlasTexture
+		_assert_true(b_tex != null and b_tex.atlas.resource_path.ends_with("entity_angel_butterfly_spritesheet.png"), "AngelButterfly uses entity_angel_butterfly_spritesheet.png")
+	var bench_spot: Marker2D = park_sc.get_node_or_null("BenchSpot") as Marker2D
+	_assert_true(bench_spot != null and is_equal_approx(bench_spot.position.y, 287.0), "Park BenchSpot aligns sitting character with bench seat and sidewalk")
+	park_sc.queue_free()
+
+	# Verify bedroom edge boundaries keep player sprites within floor bounds.
+	var bounds_kos: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	var left_wall: CollisionShape2D = bounds_kos.get_node_or_null("RoomWalls/LeftWall") as CollisionShape2D
+	var right_wall: CollisionShape2D = bounds_kos.get_node_or_null("RoomWalls/RightWall") as CollisionShape2D
+	var front_wall: CollisionShape2D = bounds_kos.get_node_or_null("RoomWalls/FrontWall") as CollisionShape2D
+	_assert_true(left_wall != null and (left_wall.position.x + (left_wall.shape as RectangleShape2D).size.x * 0.5) >= 108.0, "Bedroom LeftWall keeps player sprite inside left border")
+	_assert_true(right_wall != null and (right_wall.position.x - (right_wall.shape as RectangleShape2D).size.x * 0.5) <= 528.0, "Bedroom RightWall keeps player sprite inside right border")
+	_assert_true(front_wall != null and (front_wall.position.y - (front_wall.shape as RectangleShape2D).size.y * 0.5) <= 304.0, "Bedroom FrontWall keeps player boots inside floor border")
+	bounds_kos.queue_free()
+
+	var boss_sc: Node2D = (load("res://levels/stage_1/office_boss_scene.tscn") as PackedScene).instantiate() as Node2D
+	var boss_bg: Sprite2D = boss_sc.get_node_or_null("Background") as Sprite2D
+	var boss_anim: AnimatedSprite2D = boss_sc.get_node_or_null("BossSprite") as AnimatedSprite2D
+	var boss_cam: Camera2D = boss_sc.get_node_or_null("Camera2D") as Camera2D
+	_assert_true(boss_bg != null and boss_bg.texture.resource_path.ends_with("bg_office_boss.png"), "OfficeBossScene uses bg_office_boss.png")
+	_assert_true(boss_cam != null, "OfficeBossScene has Camera2D for cinematic zoom cutscenes")
+	_assert_true(boss_anim != null and boss_anim.sprite_frames != null and boss_anim.sprite_frames.has_animation(&"idle_sit"), "BossSprite has idle_sit animation")
+	if boss_anim != null and boss_anim.sprite_frames != null:
+		var boss_tex: AtlasTexture = boss_anim.sprite_frames.get_frame_texture(&"idle_sit", 0) as AtlasTexture
+		_assert_true(boss_tex != null and boss_tex.atlas.resource_path.ends_with("npc_boss_idle_spritesheet.png"), "BossSprite uses npc_boss_idle_spritesheet.png")
+	boss_sc.queue_free()
+
+	var ws_sc: Node2D = (load("res://levels/stage_1/office_workspace_scene.tscn") as PackedScene).instantiate() as Node2D
+	var ws_bg: Sprite2D = ws_sc.get_node_or_null("Background") as Sprite2D
+	var ws_cam: Camera2D = ws_sc.get_node_or_null("Camera2D") as Camera2D
+	_assert_true(ws_bg != null and ws_bg.texture.resource_path.ends_with("bg_office_workspace_morning.png"), "OfficeWorkspaceScene uses bg_office_workspace_morning.png")
+	_assert_true(ws_cam != null, "OfficeWorkspaceScene has Camera2D for epilogue zoom")
+	ws_sc.queue_free()
+
+	# Verify Director cinematic camera zoom/clamp/reset helpers.
+	var cam_host: Node2D = Node2D.new()
+	cam_host.position = Vector2(220.0, 290.0)
+	add_child(cam_host)
+	var test_cam: Camera2D = Camera2D.new()
+	test_cam.limit_left = 0
+	test_cam.limit_top = 0
+	test_cam.limit_right = 640
+	test_cam.limit_bottom = 320
+	cam_host.add_child(test_cam)
+	await get_tree().process_frame
+	Director.snap_camera_focus(test_cam, Vector2(268.0, 280.0), Vector2(2.0, 2.0))
+	_assert_true(test_cam.top_level, "snap_camera_focus detaches camera cleanly")
+	_assert_eq(test_cam.zoom, Vector2(2.0, 2.0), "snap_camera_focus applies zoom cleanly")
+	_assert_true(test_cam.global_position.y <= 240.0 + 0.01, "snap_camera_focus clamps position within bottom limit")
+	await Director.focus_camera(test_cam, Vector2(320.0, 200.0), Vector2(1.5, 1.5), 0.12)
+	_assert_true(is_equal_approx(test_cam.zoom.x, 1.5), "focus_camera tweens zoom smoothly")
+	await Director.reset_camera(test_cam, cam_host, 0.12)
+	_assert_true(not test_cam.top_level, "reset_camera reattaches camera to parent")
+	_assert_eq(test_cam.zoom, Vector2.ONE, "reset_camera restores 1.0 zoom")
+	_assert_eq(test_cam.position, Vector2.ZERO, "reset_camera restores local offset")
+	cam_host.queue_free()
+	await get_tree().process_frame
+
+	# 7. Verify DialogueBox loads boss, mc, and butterfly portraits.
+	_reset_all()
+	_assert_true(DialogueManager.start_dialogue("prolog_park_butterfly"), "Butterfly dialogue starts cleanly")
+	var dlg_box: DialogueBox = DialogueManager._box
+	_assert_true(dlg_box != null and dlg_box.portrait_frame.visible and dlg_box.portrait_rect.texture != null, "DialogueBox displays butterfly portrait")
+	DialogueManager.close_dialogue()
+	_assert_true(DialogueManager.start_dialogue("prolog_office_accepted"), "Accepted interview dialogue starts cleanly")
+	_assert_true(dlg_box != null and dlg_box.portrait_frame.visible and dlg_box.portrait_rect.texture != null, "DialogueBox displays boss portrait")
+	DialogueManager.close_dialogue()
+
+	# 8. Verify cutscene run animation override does not get reset to idle while input is locked.
+	var kos_anim_test: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_anim_test)
+	await get_tree().process_frame
+	Director.busy = true
+	var cut_player: CharacterBody2D = kos_anim_test.get_node_or_null("CharacterBody2D") as CharacterBody2D
+	var cut_anim: AnimatedSprite2D = kos_anim_test.get_node_or_null("CharacterBody2D/AnimatedSprite2D") as AnimatedSprite2D
+	cut_player.call("set_cutscene_animation", &"run", false)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_assert_eq(cut_anim.animation, &"run", "Cutscene run animation stays active across physics frames without sliding in idle")
+	cut_player.call("clear_cutscene_animation")
+	await get_tree().physics_frame
+	_assert_eq(cut_anim.animation, &"idle", "Clearing cutscene animation restores idle")
+	Director.busy = false
+	kos_anim_test.queue_free()
+	await get_tree().process_frame
+
+func _test_stage1_copet_storyline_and_assets() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. Verify translations, quests, and dialogues for Stage 1 - Copet.
+	_assert_eq(tr("TIMESKIP_2_WEEKS"), "2 Minggu Kemudian...", "Stage 1 timeskip banner translates cleanly")
+	_assert_eq(tr("QUEST_S1_1_TITLE"), "Pulang ke Kos", "Stage 1-1 quest title loaded")
+	_assert_eq(tr("QUEST_S1_2_TITLE"), "Uang Bulanan Hilang", "Stage 1-2 quest title loaded")
+	_assert_eq(tr("QUEST_S1_3_TITLE"), "Tangkap si Copet", "Stage 1-3 quest title loaded")
+	_assert_eq(tr("QUEST_S1_4_TITLE"), "Kembali Lagi ke Taman", "Stage 1-4 quest title loaded")
+	_assert_eq(tr("QUEST_S1_5_TITLE"), "Kejar & Tangkap Copet!", "Stage 1-5 quest title loaded")
+	_assert_eq(tr("QUEST_S1_6_TITLE"), "Makan Malam di Minimarket", "Stage 1-6 quest title loaded")
+	_assert_eq(GameState.get_item_display_name("uang_gaji"), "Amplop Gaji", "Salary item name translates cleanly")
+	_assert_eq(GameState.get_item_display_name("uang_upah"), "Uang Upah", "Reward item name translates cleanly")
+	_assert_eq(GameState.get_item_display_name("makanan_hangat"), "Roti Hangat", "Warm food item name translates cleanly")
+
+	for qid: String in [
+		"stage1_1_pulang_kos",
+		"stage1_2_uang_ilang",
+		"stage1_3_kejar_copet_1",
+		"stage1_4_rewind_lagi",
+		"stage1_5_kejar_copet_2",
+		"stage1_6_beli_makan",
+	]:
+		_assert_true(QuestManager.get_quest_data(qid) != null, "QuestManager loads %s.tres" % qid)
+
+	for dlg_id: String in [
+		"prolog_ending_chat_notif",
+		"stage1_park_payday",
+		"stage1_kos_ibu_nagih",
+		"stage1_park_disguise_intro",
+		"stage1_park_unlock_run",
+		"stage1_park_caught",
+		"stage1_minimarket_ending",
+	]:
+		_assert_true(DialogueManager.has_dialogue(dlg_id), "DialogueManager loads %s" % dlg_id)
+
+	# 2. Verify Stage 1 SpriteFrames and DialogueBox portraits (ibu_kos, copet, korban).
+	var ibu_sf: SpriteFrames = load("res://core/npc/ibu_kos_sprite_frames.tres") as SpriteFrames
+	var copet_sf: SpriteFrames = load("res://core/npc/copet_sprite_frames.tres") as SpriteFrames
+	var korban_sf: SpriteFrames = load("res://core/npc/korban_sprite_frames.tres") as SpriteFrames
+	_assert_true(ibu_sf != null and ibu_sf.get_frame_count(&"idle") == 6, "Ibu Kos SpriteFrames has 6 idle frames")
+	_assert_true(copet_sf != null and copet_sf.get_frame_count(&"run") == 6, "Copet SpriteFrames has 6 run frames")
+	_assert_true(korban_sf != null and korban_sf.get_frame_count(&"walk") == 6, "Korban SpriteFrames has 6 walk frames")
+
+	_assert_true(DialogueManager.start_dialogue("stage1_kos_ibu_nagih"), "Ibu Kos dialogue opens cleanly")
+	var dlg_box: DialogueBox = DialogueManager._box
+	_assert_true(dlg_box != null and dlg_box.portrait_frame.visible and dlg_box.portrait_rect.texture != null, "DialogueBox displays Ibu Kos portrait")
+	DialogueManager.close_dialogue()
+	_assert_true(DialogueManager.start_dialogue("stage1_park_caught"), "Copet dialogue opens cleanly")
+	_assert_true(dlg_box != null and dlg_box.portrait_frame.visible and dlg_box.portrait_rect.texture != null, "DialogueBox displays Copet portrait")
+	DialogueManager.close_dialogue()
+	_assert_true(DialogueManager.start_dialogue("stage1_park_reward"), "Korban dialogue opens cleanly")
+	_assert_true(dlg_box != null and dlg_box.portrait_frame.visible and dlg_box.portrait_rect.texture != null, "DialogueBox displays Korban portrait")
+	DialogueManager.close_dialogue()
+
+	# 3. Verify OfficeWorkspaceScene has Stage 1 continuation button & Director has TimeskipLabel.
+	_assert_true(Director.get_node_or_null("TimeskipLabel") != null, "Director has TimeskipLabel for 2-week timeskip")
+	var ws_sc: Node2D = (load("res://levels/stage_1/office_workspace_scene.tscn") as PackedScene).instantiate() as Node2D
+	_assert_true(ws_sc.get_node_or_null("EndOverlay/EndPanel/Margin/VBox/BtnNextStage") != null, "OfficeWorkspaceScene has BtnNextStage button")
+	ws_sc.queue_free()
+
+	# 4. Verify ParkScene Stage 1 actors (CopetActor, KorbanActor, NewspaperProp).
+	var park_sc: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	_assert_true(park_sc.get_node_or_null("CopetActor/CatchArea") != null, "ParkScene has CopetActor and CatchArea")
+	_assert_true(park_sc.get_node_or_null("KorbanActor") != null, "ParkScene has KorbanActor")
+	_assert_true(park_sc.get_node_or_null("CharacterBody2D/SitSprite/NewspaperProp") != null, "ParkScene has NewspaperProp disguise on SitSprite")
+	park_sc.queue_free()
+
+	# 5. Verify Stage 1 Bedroom Phase 2 & Phase 6 configuration + Run skill unlock.
+	GameState.start_stage_1(2)
+	_assert_true(GameState.is_stage_1_active(), "start_stage_1 activates Stage 1 mode")
+	_assert_eq(GameState.get_stage_1_phase(), 2, "Stage 1 starts at requested phase")
+	_assert_true(not GameState.can_run(), "Run remains locked before Stage 1 Step 5")
+
+	var kos_s1: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_s1)
+	await get_tree().process_frame
+	_assert_true(kos_s1.get_node_or_null("IbuKosActor") != null, "Bedroom has IbuKosActor for Stage 1")
+	var s1_trash_count: int = 0
+	for child: Node in kos_s1.get_children():
+		if child is TrashPile:
+			s1_trash_count += 1
+	_assert_eq(s1_trash_count, 0, "Stage 1 bedroom stays clean with 0 trash piles")
+	var s1_kasur: Interactable = kos_s1.get_node_or_null("Kasur") as Interactable
+	_assert_eq(s1_kasur.required_flag, "stage1_kos_knock_done", "Stage 1 Phase 2 gates bed behind Ibu Kos knock scene")
+	kos_s1.queue_free()
+	await get_tree().process_frame
+
+	# Phase 6: Run unlocked, Street night minimarket highlighted and interactive.
+	GameState.start_stage_1(6)
+	_assert_true(GameState.can_run(), "Stage 1 Phase 6 has Run skill unlocked")
+	_assert_true(GameState.has_item("uang_gaji", 1) and GameState.has_item("uang_upah", 1), "Stage 1 Phase 6 holds salary and reward money")
+	QuestManager.start_quest_by_id("stage1_6_beli_makan")
+	QuestManager.notify_object_interacted("pintu_keluar_minimarket")
+
+	var street_s1: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_s1)
+	await get_tree().process_frame
+	var night_mod: CanvasModulate = street_s1.get_node_or_null("NightModulate") as CanvasModulate
+	var minimarket: RoomExitDoor = street_s1.get_node_or_null("PintuMinimarket") as RoomExitDoor
+	var kantor_door: RoomExitDoor = street_s1.get_node_or_null("PintuKantor") as RoomExitDoor
+	_assert_true(night_mod != null and night_mod.color.b > night_mod.color.r, "Stage 1 Phase 6 applies night blue lighting to StreetScene")
+	_assert_true(minimarket != null and minimarket.custom_marker_check.call(), "PintuMinimarket shows objective marker when heading to buy dinner")
+	_assert_true(kantor_door != null and not bool(kantor_door.custom_gate.call().get("allowed", true)), "PintuKantor blocks entry during Stage 1 night")
+	_assert_true(street_s1.get_node_or_null("Stage1EndOverlay/EndPanel") != null, "StreetScene has Stage1EndOverlay completion panel")
+	street_s1.queue_free()
 	await get_tree().process_frame

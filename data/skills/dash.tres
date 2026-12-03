@@ -11,5 +11,5 @@ input_action = "skill_1"
 duration = 0.16
 cooldown = 2.0
 world_time_scale = 1.0
-unlocked_by_default = true
+unlocked_by_default = false
 tint_color = Color(1, 0.9, 0.25, 0)

@@ -46,7 +46,8 @@ func _process(delta: float) -> void:
 			continue
 		if progress.quest.time_limit_seconds <= 0.0:
 			continue
-		progress.time_remaining = maxf(0.0, progress.time_remaining - delta)
+		var scaled_delta: float = TimeManager.get_quest_timer_delta(delta)
+		progress.time_remaining = maxf(0.0, progress.time_remaining - scaled_delta)
 		quest_timer_updated.emit(qid, progress.time_remaining, progress.quest.time_limit_seconds)
 		if progress.time_remaining <= 0.0:
 			fail_quest(qid, progress.quest.allow_partial_on_timeout)

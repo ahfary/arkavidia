@@ -5,9 +5,10 @@ const TRASH_SCENE: PackedScene = preload("res://core/interaction/trash_pile.tscn
 
 @export var initial_quest_id: String = "level_1_persiapan"
 @export var trash_quest_id: String = "side_bersihin_sampah"
+@export var location_name_key: String = "LOC_KOST"
 @export var intro_lines: Array[String] = []
 @export_range(1, 5, 1) var trash_count: int = 3
-@export var trash_spawn_rect: Rect2 = Rect2(118.0, 260.0, 440.0, 30.0)
+@export var trash_spawn_rect: Rect2 = Rect2(130.0, 276.0, 390.0, 12.0)
 @export var trash_min_spacing: float = 72.0
 
 var _restarting: bool = false
@@ -15,16 +16,20 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	y_sort_enabled = true
+	
 	_rng.randomize()
 
 	if Director.next_spawn != "":
 		var spawn: Node2D = get_node_or_null(Director.next_spawn) as Node2D
 		if spawn != null:
 			$CharacterBody2D.global_position = spawn.global_position
+		Director.next_spawn = ""
 
-	_spawn_random_trash()
+	if trash_quest_id.is_empty() or not QuestManager.is_quest_completed(trash_quest_id):
+		_spawn_random_trash()
 
 	await Director.fade_in()
+	Director.show_location_banner(location_name_key)
 
 	if Director.debug_replay_cutscenes and intro_lines.size() > 0:
 		Director.visited[scene_file_path] = true

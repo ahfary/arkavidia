@@ -11,6 +11,7 @@ signal exit_completed(quest_id: String)
 @export var complete_dialogue_id: String = ""
 @export var done_dialogue_id: String = ""
 @export var next_scene_path: String = ""
+@export var next_spawn_name: String = ""
 
 @onready var marker_label: Label = get_node_or_null("MarkerLabel") as Label
 
@@ -31,7 +32,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if marker_label != null and marker_label.visible:
-		_bob_time += delta * 4.0
+		_bob_time += TimeManager.get_world_delta(delta) * 4.0
 		marker_label.position.y = _marker_base_y + sin(_bob_time) * 2.0
 
 func interact(actor: Node2D) -> void:
@@ -40,9 +41,11 @@ func interact(actor: Node2D) -> void:
 	_busy = true
 	interacted.emit(actor)
 
-	if QuestManager.is_quest_completed(quest_id):
+	if not quest_id.is_empty() and QuestManager.is_quest_completed(quest_id):
 		await _play_dialogue(done_dialogue_id)
 		_busy = false
+		if not next_scene_path.is_empty():
+			Director.change_room(next_scene_path, next_spawn_name)
 		return
 
 	if not _is_ready_to_exit():
@@ -58,7 +61,7 @@ func interact(actor: Node2D) -> void:
 	_busy = false
 
 	if not next_scene_path.is_empty():
-		Director.change_room(next_scene_path, "")
+		Director.change_room(next_scene_path, next_spawn_name)
 
 func is_ready_to_exit() -> bool:
 	return _is_ready_to_exit()
@@ -82,7 +85,7 @@ func _play_dialogue(dialogue_id: String) -> void:
 func _refresh_marker() -> void:
 	if marker_label == null:
 		return
-	if QuestManager.is_quest_completed(quest_id):
+	if quest_id.is_empty() or QuestManager.is_quest_completed(quest_id):
 		marker_label.hide()
 		return
 	if _is_ready_to_exit():

@@ -2,10 +2,55 @@
 
 [ext_resource type="Script" uid="uid://1itw1qc5df6c" path="res://director.gd" id="1_ceo57"]
 [ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="2_font"]
+[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="3_bold"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loc_banner"]
+bg_color = Color(0.08, 0.07, 0.11, 0.56)
+border_width_bottom = 1
+border_color = Color(0.95, 0.85, 0.55, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="Director" type="CanvasLayer"]
 layer = 100
 script = ExtResource("1_ceo57")
+
+[node name="LocationBanner" type="PanelContainer" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -70.0
+offset_top = 62.0
+offset_right = 70.0
+offset_bottom = 84.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_loc_banner")
+
+[node name="Margin" type="MarginContainer" parent="LocationBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 4
+
+[node name="LocationLabel" type="Label" parent="LocationBanner/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.86, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 10
+text = "Kos"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Fade" type="ColorRect" parent="."]
 modulate = Color(1, 1, 1, 0)

@@ -120,12 +120,28 @@ theme_override_font_sizes/font_size = 8
 text = "Tas: -"
 autowrap_mode = 3
 
+[node name="SkillLabel" type="Label" parent="Root/TopRightPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.88, 1, 1)
+theme_override_fonts/font = ExtResource("3_reg")
+theme_override_font_sizes/font_size = 8
+text = "[Q] Fokus: Siap"
+horizontal_alignment = 2
+
+[node name="DashSkillLabel" type="Label" parent="Root/TopRightPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.48, 1)
+theme_override_fonts/font = ExtResource("3_reg")
+theme_override_font_sizes/font_size = 8
+text = "[R] Dash: Siap"
+horizontal_alignment = 2
+
 [node name="RestartHintLabel" type="Label" parent="Root/TopRightPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.72, 0.66, 1)
 theme_override_fonts/font = ExtResource("3_reg")
 theme_override_font_sizes/font_size = 8
-text = "[R] Ulang"
+text = "[F5] Ulang"
 horizontal_alignment = 2
 
 [node name="ToastPanel" type="PanelContainer" parent="Root"]
@@ -177,5 +193,5 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("3_reg")
 theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxFlat_hud")
-text = "[WASD] Gerak   [Shift] Lari   [E] Interaksi   [R] Ulang"
+text = "[WASD] Gerak   [Shift] Lari   [R] Dash   [Q] Fokus   [E] Interaksi   [F5] Ulang"
 horizontal_alignment = 1

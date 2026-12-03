@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/stage_1/park_scene.gd" id="1_park"]
+[ext_resource type="Texture2D" path="res://Background/bg_park_bench (1).png" id="2_bg"]
+[ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_frames"]
+[ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
+[ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="6_hud"]
+[ext_resource type="Script" path="res://core/interaction/edge_portal.gd" id="7_portal"]
+[ext_resource type="PackedScene" path="res://core/npc/passing_npc.tscn" id="8_pnpc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
+size = Vector2(640, 248)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(640, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
+size = Vector2(20, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
+size = Vector2(32, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 14)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
+radius = 30.0
+
+[node name="ParkScene" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_park")
+location_name_key = "LOC_PARK"
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+position = Vector2(0, -20)
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="ParkWalls" type="StaticBody2D" parent="."]
+
+[node name="BackWall" type="CollisionShape2D" parent="ParkWalls"]
+position = Vector2(320, 124)
+shape = SubResource("RectangleShape2D_wall_top")
+
+[node name="BottomWall" type="CollisionShape2D" parent="ParkWalls"]
+position = Vector2(320, 312)
+shape = SubResource("RectangleShape2D_wall_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="ParkWalls"]
+position = Vector2(-10, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="RightWall" type="CollisionShape2D" parent="ParkWalls"]
+position = Vector2(634, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="StreetPortal" type="Area2D" parent="."]
+position = Vector2(14, 278)
+script = ExtResource("7_portal")
+target_scene_path = "res://levels/stage_1/street_scene.tscn"
+target_spawn_name = "SpawnFromPark"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StreetPortal"]
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="SpawnFromStreet" type="Marker2D" parent="."]
+position = Vector2(76, 282)
+
+[node name="PassingNPCs" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="PejalanTaman1" parent="PassingNPCs" instance=ExtResource("8_pnpc")]
+position = Vector2(140, 274)
+walk_speed = 42.0
+patrol_offset = Vector2(380, 0)
+pause_duration = 0.6
+start_progress = 0.35
+
+[node name="PejalanTaman2" parent="PassingNPCs" instance=ExtResource("8_pnpc")]
+position = Vector2(540, 286)
+walk_speed = 48.0
+patrol_offset = Vector2(-360, 0)
+pause_duration = 0.4
+start_progress = 0.25
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(76, 282)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("4_frames")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_player")
+
+[node name="PlayerInteractor" type="Area2D" parent="CharacterBody2D"]
+position = Vector2(0, -10)
+script = ExtResource("5_pinter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/PlayerInteractor"]
+shape = SubResource("CircleShape2D_interactor")
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+limit_left = 0
+limit_top = 0
+limit_right = 640
+limit_bottom = 320
+
+[node name="QuestHUD" parent="." instance=ExtResource("6_hud")]

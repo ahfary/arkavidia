@@ -106,21 +106,23 @@ func _physics_process(delta: float) -> void:
 	if _check_player_contact():
 		return
 
+	var world_delta: float = TimeManager.get_world_delta(delta)
+
 	match _state:
 		State.PATROL:
-			_process_patrol(delta)
+			_process_patrol(world_delta)
 		State.NOTICE:
-			_process_notice(delta)
+			_process_notice(world_delta)
 		State.CHASE:
-			_process_chase(delta)
+			_process_chase(world_delta)
 		State.CHARGING:
-			_process_charging(delta)
+			_process_charging(world_delta)
 		State.ATTACK_COOLDOWN:
-			_process_attack_cooldown(delta)
+			_process_attack_cooldown(world_delta)
 		State.SEARCH:
-			_process_search(delta)
+			_process_search(world_delta)
 
-	_update_facing_visuals(delta)
+	_update_facing_visuals(world_delta)
 
 func get_hp() -> int:
 	return _hp
@@ -214,7 +216,7 @@ func _process_patrol(delta: float) -> void:
 
 	var dir: Vector2 = to_pt.normalized()
 	_facing_direction = dir
-	velocity = dir * patrol_speed
+	velocity = dir * patrol_speed * TimeManager.world_time_scale
 	move_and_slide()
 
 func _process_notice(delta: float) -> void:
@@ -257,7 +259,7 @@ func _process_chase(delta: float) -> void:
 	if to_dest.length() > 4.0:
 		var dir: Vector2 = to_dest.normalized()
 		_facing_direction = dir
-		velocity = dir * chase_speed
+		velocity = dir * chase_speed * TimeManager.world_time_scale
 		move_and_slide()
 	else:
 		velocity = Vector2.ZERO

@@ -6,6 +6,7 @@ signal item_removed(item_id: String, amount: int)
 signal inventory_changed(item_id: String, new_count: int)
 signal flag_changed(flag_name: String, value: Variant)
 signal skill_unlocked(skill_id: String)
+signal run_state_reset()
 
 const TRANSLATIONS_CSV_PATH: String = "res://data/translations/translations.csv"
 const DEFAULT_LOCALE: String = "id"
@@ -150,3 +151,4 @@ func reset_run_state(clear_persistent: bool = false) -> void:
 	if clear_persistent:
 		unlocked_skills.clear()
 		quest_outcomes.clear()
+	run_state_reset.emit()

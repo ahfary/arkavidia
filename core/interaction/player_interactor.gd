@@ -28,6 +28,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var actor: Node2D = get_parent() as Node2D
 		if _current_target.can_interact(actor):
 			get_viewport().set_input_as_handled()
+			if actor != null and actor.has_method("play_interact_animation"):
+				actor.call("play_interact_animation", _current_target.global_position)
 			_current_target.interact(actor)
 
 func get_current_target() -> Interactable:

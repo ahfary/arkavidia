@@ -8,6 +8,8 @@ extends CanvasLayer
 @onready var timer_label: Label = $Root/TimerPanel/Margin/TimerLabel
 @onready var bag_panel: PanelContainer = $Root/TopRightPanel
 @onready var bag_label: Label = $Root/TopRightPanel/Margin/VBox/BagLabel
+@onready var skill_label: Label = get_node_or_null("Root/TopRightPanel/Margin/VBox/SkillLabel") as Label
+@onready var dash_skill_label: Label = get_node_or_null("Root/TopRightPanel/Margin/VBox/DashSkillLabel") as Label
 @onready var restart_hint_label: Label = $Root/TopRightPanel/Margin/VBox/RestartHintLabel
 @onready var controls_hint: Label = $Root/ControlsHint
 @onready var toast_panel: PanelContainer = $Root/ToastPanel
@@ -19,7 +21,7 @@ var _quests_minimized: bool = false
 func _ready() -> void:
 	toast_panel.hide()
 	toast_panel.modulate.a = 0.0
-	restart_hint_label.text = GameState.translate_key("UI_RESTART_HINT", "[R] Ulang")
+	restart_hint_label.text = GameState.translate_key("UI_RESTART_HINT", "[F5] Ulang")
 	_refresh_controls_hint()
 
 	QuestManager.quests_changed.connect(_refresh_quests)
@@ -35,10 +37,12 @@ func _ready() -> void:
 
 	_refresh_quests()
 	_refresh_inventory()
+	_refresh_skill_status()
 
 func _process(_delta: float) -> void:
 	controls_hint.visible = not DialogueManager.is_dialogue_open()
 	_refresh_timer_pause_state()
+	_refresh_skill_status()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if DialogueManager.is_dialogue_open():
@@ -224,7 +228,7 @@ func _on_quest_completed(quest_id: String, outcome: int) -> void:
 func _on_quest_failed(quest_id: String, _outcome: int) -> void:
 	var q: QuestData = QuestManager.get_quest_data(quest_id)
 	var title: String = GameState.translate_key(q.title_key, quest_id) if q != null else quest_id
-	var fmt: String = GameState.translate_key("TOAST_QUEST_FAIL", "Misi Gagal! Tekan [R] untuk ulang (%s)")
+	var fmt: String = GameState.translate_key("TOAST_QUEST_FAIL", "Misi Gagal! Tekan [F5] untuk ulang (%s)")
 	_show_toast(fmt % title, Color(0.65, 0.14, 0.14, 1.0))
 
 func _on_timer_updated(quest_id: String, _remaining: float, _limit: float) -> void:
@@ -243,6 +247,69 @@ func _on_skill_unlocked(_skill_id: String) -> void:
 
 func _refresh_controls_hint() -> void:
 	if GameState.has_skill("dash"):
-		controls_hint.text = GameState.translate_key("UI_COMBAT_CONTROLS", "[WASD] Gerak   [Space] Serang   [Shift/J] Dash   [E] Interaksi   [R] Ulang")
+		controls_hint.text = GameState.translate_key("UI_COMBAT_CONTROLS", "[WASD] Gerak   [Space] Serang   [R] Dash   [Q] Fokus   [E] Interaksi   [F5] Ulang")
 	else:
-		controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak   [Shift] Lari   [E] Interaksi   [R] Ulang")
+		controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak   [Shift] Lari   [R] Dash   [Q] Fokus   [E] Interaksi   [F5] Ulang")
+
+func _refresh_skill_status() -> void:
+	_update_skill_label(
+		skill_label,
+		"hyper_focus",
+		"UI_SKILL_READY",
+		"[Q] Fokus: Siap",
+		"UI_SKILL_ACTIVE",
+		"[Q] Fokus: Aktif (%.1fs)",
+		"UI_SKILL_COOLDOWN",
+		"[Q] Fokus: %.1fs",
+		true,
+		Color(0.45, 0.85, 1.0, 1.0),
+		Color(0.96, 0.9, 0.55, 1.0)
+	)
+	_update_skill_label(
+		dash_skill_label,
+		"dash",
+		"UI_DASH_SKILL_READY",
+		"[R] Dash: Siap",
+		"UI_DASH_SKILL_ACTIVE",
+		"[R] Dash: Aktif",
+		"UI_DASH_SKILL_COOLDOWN",
+		"[R] Dash: %.1fs",
+		false,
+		Color(1.0, 0.92, 0.35, 1.0),
+		Color(1.0, 0.88, 0.48, 1.0)
+	)
+
+func _update_skill_label(
+	lbl: Label,
+	skill_id: String,
+	ready_key: String,
+	ready_fallback: String,
+	active_key: String,
+	active_fallback: String,
+	cd_key: String,
+	cd_fallback: String,
+	show_active_timer: bool,
+	active_color: Color,
+	ready_color: Color
+) -> void:
+	if lbl == null:
+		return
+	if not SkillManager.is_skill_unlocked(skill_id):
+		lbl.hide()
+		return
+	lbl.show()
+	if SkillManager.is_skill_active(skill_id):
+		if show_active_timer:
+			var rem: float = SkillManager.get_active_remaining(skill_id)
+			lbl.text = GameState.translate_key(active_key, active_fallback) % rem
+		else:
+			lbl.text = GameState.translate_key(active_key, active_fallback)
+		lbl.add_theme_color_override("font_color", active_color)
+	else:
+		var cd: float = SkillManager.get_cooldown_remaining(skill_id)
+		if cd > 0.05:
+			lbl.text = GameState.translate_key(cd_key, cd_fallback) % cd
+			lbl.add_theme_color_override("font_color", Color(0.72, 0.74, 0.82, 1.0))
+		else:
+			lbl.text = GameState.translate_key(ready_key, ready_fallback)
+			lbl.add_theme_color_override("font_color", ready_color)

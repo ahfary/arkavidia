@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	if not active:
 		return
 	_update_cone_visual()
-	_evaluate_detection(delta)
+	_evaluate_detection(TimeManager.get_world_delta(delta))
 
 func set_alerted(alerted: bool) -> void:
 	_alerted = alerted

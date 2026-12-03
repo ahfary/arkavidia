@@ -1,21 +1,20 @@
 [gd_scene format=3 uid="uid://b3o1ievatt6ks"]
 
 [ext_resource type="Script" uid="uid://140duma8b3nd" path="res://node_2d.gd" id="1_kdubu"]
-[ext_resource type="Texture2D" uid="uid://b7pimrv21g0ny" path="res://assets/stage_01_kamar_kos_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://c1n42y0x30evc" path="res://Background/stage_01_kamar_kos_bg (1).png" id="2_bg"]
 [ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
-[ext_resource type="Texture2D" uid="uid://d388jfdiyt77v" path="res://assets/character.png" id="4_charsheet"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_frames"]
 [ext_resource type="Script" uid="uid://bsjenu3qpqd7g" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
 [ext_resource type="Script" uid="uid://dobadwljwsyug" path="res://core/interaction/room_exit_door.gd" id="6_door"]
 [ext_resource type="PackedScene" path="res://core/interaction/ground_item.tscn" id="7_gitem"]
 [ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="8_hud"]
 [ext_resource type="Texture2D" uid="uid://dxm6k4qqw0276" path="res://assets/sprites/placeholder_berkas.png" id="9_berkas"]
 [ext_resource type="Texture2D" uid="uid://c1khjsw0a77ib" path="res://assets/sprites/placeholder_kunci.png" id="10_kunci"]
-[ext_resource type="Texture2D" uid="uid://rimf2dpbvaqx" path="res://assets/sprites/placeholder_roti.png" id="11_roti"]
 [ext_resource type="FontFile" uid="uid://jl0o04lk28or" path="res://assets/Silkscreen-Bold.ttf" id="12_bold"]
 [ext_resource type="FontFile" uid="uid://6snttgu03caf" path="res://assets/Silkscreen-Regular.ttf" id="13_reg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
-size = Vector2(640, 240)
+size = Vector2(640, 270)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
 size = Vector2(640, 36)
@@ -24,199 +23,13 @@ size = Vector2(640, 36)
 size = Vector2(16, 320)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_desk"]
-size = Vector2(92, 48)
+size = Vector2(68, 24)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_berkas"]
 radius = 34.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_door"]
-radius = 36.0
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0hol4"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_q6r6c"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(64, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kdubu"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(128, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_d21ai"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(192, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_rj586"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(256, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_4d7sh"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(320, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ir8iy"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(384, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hqns4"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(448, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_x0ka3"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(0, 128, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0h7mo"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(64, 128, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_nr8wp"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(128, 128, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_d2bti"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(192, 128, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ta5nu"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(256, 128, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_flf07"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(320, 128, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_k73cj"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(384, 128, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_rjqkl"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(448, 128, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fs4d3"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(0, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_7vxoj"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(64, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ei405"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(128, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_e8dv2"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(192, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_2nhjh"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(256, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_bjha6"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(320, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_gt76g"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(384, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1fr6y"]
-atlas = ExtResource("4_charsheet")
-region = Rect2(448, 64, 64, 64)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_0hol4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_q6r6c")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_kdubu")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_d21ai")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_rj586")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_4d7sh")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ir8iy")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hqns4")
-}],
-"loop": 1,
-"name": &"idle",
-"speed": 3.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_x0ka3")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_0h7mo")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_nr8wp")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_d2bti")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ta5nu")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_flf07")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_k73cj")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_rjqkl")
-}],
-"loop": 1,
-"name": &"run",
-"speed": 15.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_fs4d3")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_7vxoj")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ei405")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_e8dv2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_2nhjh")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_bjha6")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_gt76g")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_1fr6y")
-}],
-"loop": 1,
-"name": &"walk",
-"speed": 11.0
-}]
+radius = 40.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(16, 14)
@@ -237,51 +50,53 @@ centered = false
 [node name="WindowSunlight" type="Polygon2D" parent="." unique_id=1193557043]
 z_index = -5
 color = Color(1, 0.92, 0.65, 0.08)
-polygon = PackedVector2Array(8, 128, 36, 70, 154, 248, 18, 294)
+polygon = PackedVector2Array(102, 195, 114, 150, 196, 274, 110, 296)
 
 [node name="RoomWalls" type="StaticBody2D" parent="." unique_id=999665639]
 
 [node name="BackWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1783781277]
-position = Vector2(320, 120)
+position = Vector2(320, 135)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="FrontWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1255040941]
-position = Vector2(320, 314)
+position = Vector2(320, 325)
 shape = SubResource("RectangleShape2D_wall_bottom")
 
 [node name="LeftWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1016209469]
-position = Vector2(6, 160)
+position = Vector2(88, 160)
 shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="RightWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1023416845]
-position = Vector2(634, 160)
+position = Vector2(560, 160)
 shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="DeskCollider" type="CollisionShape2D" parent="RoomWalls" unique_id=1627276194]
-position = Vector2(46, 250)
+position = Vector2(134, 276)
 shape = SubResource("RectangleShape2D_desk")
 
 [node name="BerkasLamaran" parent="." unique_id=553369421 instance=ExtResource("7_gitem")]
-position = Vector2(72, 234)
+position = Vector2(130, 266)
 item_id = "berkas_lamaran"
 item_texture = ExtResource("9_berkas")
+flag_on_collect = "collected_berkas_lamaran"
 required_flag = "stage1_cutscene_done"
 
 [node name="CollisionShape2D" parent="BerkasLamaran" index="1"]
 shape = SubResource("CircleShape2D_berkas")
 
 [node name="KunciKost" parent="." unique_id=1588274573 instance=ExtResource("7_gitem")]
-position = Vector2(272, 266)
+position = Vector2(268, 286)
 item_id = "kunci_kost"
 item_texture = ExtResource("10_kunci")
+flag_on_collect = "collected_kunci_kost"
 
 [node name="PintuKamar" type="Area2D" parent="." unique_id=206210670]
-position = Vector2(581, 240)
+position = Vector2(496, 264)
 script = ExtResource("6_door")
+next_scene_path = "res://levels/stage_1/street_scene.tscn"
+next_spawn_name = "SpawnFromBedroom"
 display_name_key = "OBJ_DOOR_NAME"
 prompt_action_key = "PROMPT_OPEN"
-complete_dialogue_id = ""
-next_scene_path = "res://levels/stage_1/street_scene.tscn"
 prompt_offset = Vector2(0, -78)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PintuKamar" unique_id=2030362733]
@@ -318,15 +133,18 @@ theme_override_fonts/font = ExtResource("13_reg")
 theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
 
+[node name="SpawnFromStreet" type="Marker2D" parent="." unique_id=1117474258]
+position = Vector2(496, 294)
+
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=941598335 groups=["player"]]
-position = Vector2(220, 276)
+position = Vector2(220, 294)
 scale = Vector2(1.5, 1.5)
 script = ExtResource("3_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1316633413]
 position = Vector2(0, -30)
 scale = Vector2(1.4, 1.4)
-sprite_frames = SubResource("SpriteFrames_player")
+sprite_frames = ExtResource("4_frames")
 animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1757976598]

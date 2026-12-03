@@ -49,7 +49,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _marker_label != null and _marker_label.visible:
-		_bob_time += delta * 4.0
+		_bob_time += TimeManager.get_world_delta(delta) * 4.0
 		_marker_label.position.y = _marker_base_y + sin(_bob_time) * 2.0
 
 func _on_interacted(_actor: Node2D) -> void:

@@ -14,6 +14,10 @@ func _ready() -> void:
 	_test_object_zone_turnin_and_multi_collect()
 	_test_timer_pause_and_timeout_outcomes()
 	await _test_live_scene_integration()
+	await _test_passing_npcs_and_slow_mo_skill()
+	await _test_dash_instakill_and_cooldown()
+	await _test_music_playlist_and_location_banner()
+	await _test_interact_animation_on_e_press()
 
 	print("=== TEST SUMMARY: %d passed, %d failed ===" % [_passed, _failures.size()])
 	for err: String in _failures:
@@ -315,6 +319,77 @@ func _test_live_scene_integration() -> void:
 
 	var street_packed: PackedScene = load("res://levels/stage_1/street_scene.tscn") as PackedScene
 	_assert_true(street_packed != null, "street_scene.tscn loads cleanly")
+	var park_packed: PackedScene = load("res://levels/stage_1/park_scene.tscn") as PackedScene
+	_assert_true(park_packed != null, "park_scene.tscn loads cleanly")
+
+	# Verify bedroom uses stage_01_kamar_kos_bg (1).png and supports re-entry spawn + re-exit after completion.
+	var bedroom_bg: Sprite2D = scene_root.get_node_or_null("Background") as Sprite2D
+	_assert_true(
+		bedroom_bg != null and bedroom_bg.texture != null and bedroom_bg.texture.resource_path.ends_with("stage_01_kamar_kos_bg (1).png"),
+		"Bedroom uses stage_01_kamar_kos_bg (1).png background"
+	)
+	_assert_true(scene_root.get_node_or_null("SpawnFromStreet") != null, "Bedroom has SpawnFromStreet marker")
+	_assert_eq(pintu.next_spawn_name, "SpawnFromBedroom", "PintuKamar targets SpawnFromBedroom")
+
+	# Verify StreetScene background, re-enter bedroom door, and right-edge park portal.
+	if street_packed != null:
+		var street_root: Node2D = street_packed.instantiate() as Node2D
+		add_child(street_root)
+		await get_tree().process_frame
+		var street_bg: Sprite2D = street_root.get_node_or_null("Background") as Sprite2D
+		_assert_true(
+			street_bg != null and street_bg.texture != null and street_bg.texture.resource_path.ends_with("bg_street_wide (1).png"),
+			"StreetScene uses bg_street_wide (1).png background"
+		)
+		var enter_door: RoomExitDoor = street_root.get_node_or_null("PintuMasukKos") as RoomExitDoor
+		_assert_true(enter_door != null, "StreetScene has PintuMasukKos re-entry door")
+		if enter_door != null:
+			_assert_eq(enter_door.next_scene_path, "res://node_2d.tscn", "PintuMasukKos returns to bedroom scene")
+			_assert_eq(enter_door.next_spawn_name, "SpawnFromStreet", "PintuMasukKos spawns at SpawnFromStreet")
+		var park_portal: EdgePortal = street_root.get_node_or_null("ParkPortal") as EdgePortal
+		_assert_true(park_portal != null, "StreetScene has right-edge ParkPortal")
+		if park_portal != null:
+			_assert_eq(park_portal.target_scene_path, "res://levels/stage_1/park_scene.tscn", "ParkPortal targets park_scene.tscn")
+			_assert_eq(park_portal.target_spawn_name, "SpawnFromStreet", "ParkPortal targets SpawnFromStreet")
+			_assert_true(park_portal.position.x > 1850.0, "ParkPortal sits at right side of street")
+		var spawn_from_park: Marker2D = street_root.get_node_or_null("SpawnFromPark") as Marker2D
+		_assert_true(spawn_from_park != null and spawn_from_park.position.x < 1860.0, "SpawnFromPark is safely left of ParkPortal")
+		var street_passers: Node = street_root.get_node_or_null("PassingNPCs")
+		_assert_true(street_passers != null and street_passers.get_child_count() >= 2, "StreetScene has passing NPCs")
+		street_root.queue_free()
+		await get_tree().process_frame
+
+	# Verify ParkScene background and left-edge return portal to StreetScene.
+	if park_packed != null:
+		var park_root: Node2D = park_packed.instantiate() as Node2D
+		add_child(park_root)
+		await get_tree().process_frame
+		var park_bg: Sprite2D = park_root.get_node_or_null("Background") as Sprite2D
+		_assert_true(
+			park_bg != null and park_bg.texture != null and park_bg.texture.resource_path.ends_with("bg_park_bench (1).png"),
+			"ParkScene uses bg_park_bench (1).png background"
+		)
+		var street_portal: EdgePortal = park_root.get_node_or_null("StreetPortal") as EdgePortal
+		_assert_true(street_portal != null, "ParkScene has left-edge StreetPortal")
+		if street_portal != null:
+			_assert_eq(street_portal.target_scene_path, "res://levels/stage_1/street_scene.tscn", "StreetPortal returns to street_scene.tscn")
+			_assert_eq(street_portal.target_spawn_name, "SpawnFromPark", "StreetPortal targets SpawnFromPark")
+			_assert_true(street_portal.position.x < 40.0, "StreetPortal sits at left side of park")
+		var spawn_from_street: Marker2D = park_root.get_node_or_null("SpawnFromStreet") as Marker2D
+		_assert_true(spawn_from_street != null and spawn_from_street.position.x > 40.0, "SpawnFromStreet is safely right of StreetPortal")
+		var park_passers: Node = park_root.get_node_or_null("PassingNPCs")
+		_assert_true(park_passers != null and park_passers.get_child_count() >= 2, "ParkScene has passing NPCs")
+		park_root.queue_free()
+		await get_tree().process_frame
+
+	# Verify AudioManager plays Backsound 1.wav with adjusted volume.
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://Music/Backsound 1.wav", "AudioManager loads Backsound 1.wav")
+	_assert_true(AudioManager.is_bgm_playing(), "AudioManager plays Backsound 1.wav automatically")
+	_assert_true(AudioManager.get_bgm_volume_db() < 0.0, "AudioManager lowers Backsound 1 volume below 0 dB")
+	var prev_db: float = AudioManager.get_bgm_volume_db()
+	AudioManager.set_bgm_volume_db(-18.0)
+	_assert_eq(AudioManager.get_bgm_volume_db(), -18.0, "AudioManager adjusts BGM volume cleanly")
+	AudioManager.set_bgm_volume_db(prev_db)
 
 	# Verify Y-sorting and post-cutscene unlock for BerkasLamaran and TrashPiles.
 	_assert_true(scene_root.y_sort_enabled, "Stage1KamarKos enables Y-sorting for sprite/trash depth")
@@ -325,6 +400,257 @@ func _test_live_scene_integration() -> void:
 		t.interact(player)
 	await get_tree().create_timer(0.22).timeout
 	_assert_true(QuestManager.is_quest_completed("side_bersihin_sampah"), "Cleaning all 3 TrashPiles completes side_bersihin_sampah quest")
+
+	scene_root.queue_free()
+	await get_tree().process_frame
+
+func _test_passing_npcs_and_slow_mo_skill() -> void:
+	_reset_all()
+	Director.busy = false
+
+	var hyper_focus: SkillData = SkillManager.get_skill_data("hyper_focus")
+	_assert_true(hyper_focus != null, "SkillManager loads hyper_focus.tres")
+	_assert_eq(hyper_focus.input_action, "skill_2", "Hyper-Focus binds to skill_2 (Q)")
+	_assert_true(SkillManager.can_activate_skill("hyper_focus"), "Hyper-Focus is usable right away")
+
+	var pnpc_packed: PackedScene = load("res://core/npc/passing_npc.tscn") as PackedScene
+	_assert_true(pnpc_packed != null, "passing_npc.tscn loads cleanly")
+	var passer: PassingNPC = pnpc_packed.instantiate() as PassingNPC
+	passer.position = Vector2.ZERO
+	passer.walk_speed = 100.0
+	passer.patrol_offset = Vector2(500.0, 0.0)
+	add_child(passer)
+	await get_tree().process_frame
+
+	var x_before_normal: float = passer.position.x
+	passer._process(0.1)
+	var normal_step: float = passer.position.x - x_before_normal
+	_assert_true(is_equal_approx(normal_step, 10.0), "PassingNPC moves at full speed normally (10 px in 0.1s)")
+	_assert_true(is_equal_approx(passer.anim.speed_scale, 1.0), "PassingNPC animates at 1.0x normally")
+
+	# Trigger Slow-Mo via SkillManager (simulating Q press).
+	var activated: bool = SkillManager.activate_skill("hyper_focus")
+	_assert_true(activated, "Hyper-Focus skill activates cleanly")
+	_assert_true(TimeManager.is_slow_mo_active(), "TimeManager reports Slow-Mo active")
+	_assert_eq(TimeManager.world_time_scale, hyper_focus.world_time_scale, "World time scale drops to 0.25")
+	_assert_true(TimeManager.get_tint_rect() != null and TimeManager.get_tint_rect().visible, "Dark blue tint overlay becomes visible")
+
+	var x_before_slow: float = passer.position.x
+	passer._process(0.1)
+	var slow_step: float = passer.position.x - x_before_slow
+	_assert_true(is_equal_approx(slow_step, 2.5), "PassingNPC slows down to 0.25x during Slow-Mo (2.5 px in 0.1s)")
+	_assert_true(is_equal_approx(passer.anim.speed_scale, 0.25), "PassingNPC animation slows to 0.25x")
+
+	# Quest countdown timer also slows down with TimeManager.
+	var q_timed: QuestData = QuestData.new()
+	q_timed.id = "test_slow_timer"
+	q_timed.time_limit_seconds = 10.0
+	var obj: QuestObjective = QuestObjective.new()
+	obj.id = "wait_obj"
+	obj.type = QuestObjective.ObjectiveType.COLLECT_ITEM
+	obj.target_id = "never_item"
+	q_timed.objectives = [obj]
+	QuestManager.start_quest(q_timed)
+	var p_timed: QuestProgress = QuestManager.get_quest_progress("test_slow_timer")
+	QuestManager._process(1.0)
+	_assert_true(is_equal_approx(p_timed.time_remaining, 9.75), "Quest timer drains at 0.25x during Slow-Mo")
+
+	# Wait for tint tween and verify tint color is dark blue (blue > red and blue > green).
+	await get_tree().create_timer(0.25).timeout
+	var tint_col: Color = TimeManager.get_tint_rect().color
+	_assert_true(tint_col.b > tint_col.r and tint_col.b > tint_col.g and tint_col.a > 0.2, "Screen tint is visibly dark blue")
+
+	# Verify Engine.time_scale remains 1.0 so MC, UI, and input are NOT slowed down.
+	_assert_true(is_equal_approx(Engine.time_scale, 1.0), "Engine.time_scale stays 1.0 so MC and UI stay normal speed")
+
+	# Let SkillManager expire Slow-Mo cleanly.
+	SkillManager._process(hyper_focus.duration + 0.1)
+	_assert_true(not TimeManager.is_slow_mo_active(), "Slow-Mo ends after skill duration")
+	_assert_true(is_equal_approx(TimeManager.world_time_scale, 1.0), "World time scale restores to 1.0")
+	_assert_true(not SkillManager.can_activate_skill("hyper_focus"), "Hyper-Focus enters cooldown after ending")
+	_assert_true(SkillManager.get_cooldown_remaining("hyper_focus") > 0.0, "Cooldown timer is positive")
+
+	passer.queue_free()
+	await get_tree().process_frame
+
+func _test_dash_instakill_and_cooldown() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# Verify InputMap maps R to skill_1 (Dash) and not plain restart.
+	var r_event: InputEventKey = InputEventKey.new()
+	r_event.physical_keycode = KEY_R
+	_assert_true(InputMap.event_is_action(r_event, &"skill_1"), "Pressing R triggers skill_1 (Dash)")
+	_assert_true(not InputMap.event_is_action(r_event, &"restart"), "Pressing plain R no longer triggers restart")
+
+	var dash_skill: SkillData = SkillManager.get_skill_data("dash")
+	_assert_true(dash_skill != null, "SkillManager loads dash.tres")
+	_assert_eq(dash_skill.input_action, "skill_1", "Dash binds to skill_1")
+	_assert_true(dash_skill.cooldown >= 1.5, "Dash skill has cooldown configured")
+
+	var arena: Node2D = Node2D.new()
+	add_child(arena)
+
+	var player_script: Script = load("res://character_body_2d.gd") as Script
+	var player: CharacterBody2D = CharacterBody2D.new()
+	player.add_to_group("player")
+	player.position = Vector2.ZERO
+	player.set_script(player_script)
+	var p_col: CollisionShape2D = CollisionShape2D.new()
+	var p_rect: RectangleShape2D = RectangleShape2D.new()
+	p_rect.size = Vector2(14.0, 14.0)
+	p_col.shape = p_rect
+	player.add_child(p_col)
+	arena.add_child(player)
+
+	var thug_scene: PackedScene = load("res://core/enemies/enemy_thug.tscn") as PackedScene
+	var thug: EnemyThug = thug_scene.instantiate() as EnemyThug
+	thug.position = Vector2(36.0, 0.0)
+	thug.initial_facing = Vector2.LEFT
+	arena.add_child(thug)
+
+	await get_tree().physics_frame
+	_assert_true(bool(player.call("can_dash")), "Player can dash immediately without extra unlock")
+
+	var dashed: bool = bool(player.call("start_dash", Vector2.RIGHT))
+	_assert_true(dashed, "Player starts dash cleanly")
+	_assert_true(SkillManager.is_skill_active("dash"), "SkillManager marks dash active during dash")
+	_assert_true(not bool(player.call("can_dash")), "Player cannot dash again while dashing")
+
+	await get_tree().create_timer(0.22).timeout
+	_assert_true(thug.is_defeated(), "Dash deals instakill damage to EnemyThug along path")
+	_assert_eq(thug.get_hp(), 0, "EnemyThug drops to 0 HP on dash hit")
+	_assert_true(not bool(player.call("is_dashing")), "Dash finishes after duration")
+	_assert_true(SkillManager.get_cooldown_remaining("dash") > 1.0, "SkillManager starts Dash cooldown after dash ends")
+	_assert_true(float(player.call("get_dash_cooldown_remaining")) > 1.0, "Player reports positive Dash cooldown")
+	_assert_true(not bool(player.call("can_dash")), "Player cannot dash while on cooldown")
+
+	SkillManager._process(dash_skill.cooldown + 0.1)
+	_assert_eq(SkillManager.get_cooldown_remaining("dash"), 0.0, "Dash cooldown expires cleanly")
+	_assert_true(bool(player.call("can_dash")), "Player can dash again once cooldown ends")
+
+	arena.queue_free()
+	await get_tree().process_frame
+
+	# Verify all playable scenes share the full 8-frame looping player animations.
+	for scene_path: String in [
+		"res://node_2d.tscn",
+		"res://levels/stage_1/street_scene.tscn",
+		"res://levels/stage_1/park_scene.tscn",
+		"res://levels/stage_2/combat_sandbox.tscn",
+	]:
+		var packed_sc: PackedScene = load(scene_path) as PackedScene
+		_assert_true(packed_sc != null, "%s loads for animation check" % scene_path)
+		if packed_sc != null:
+			var inst: Node = packed_sc.instantiate()
+			var anim_sprite: AnimatedSprite2D = inst.get_node_or_null("CharacterBody2D/AnimatedSprite2D") as AnimatedSprite2D
+			_assert_true(anim_sprite != null and anim_sprite.sprite_frames != null, "%s has player SpriteFrames" % scene_path)
+			if anim_sprite != null and anim_sprite.sprite_frames != null:
+				var sf: SpriteFrames = anim_sprite.sprite_frames
+				for anim_name: StringName in [&"idle", &"walk", &"run"]:
+					_assert_eq(sf.get_frame_count(anim_name), 8, "%s %s animation has all 8 frames" % [scene_path, String(anim_name)])
+					_assert_true(sf.get_animation_loop(anim_name), "%s %s animation loops cleanly" % [scene_path, String(anim_name)])
+			inst.queue_free()
+	await get_tree().process_frame
+
+func _test_music_playlist_and_location_banner() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# Verify playlist contains both Backsound 1 and Backsound 2 and loops 1 -> 2 -> 1.
+	var playlist: Array[String] = AudioManager.get_playlist()
+	_assert_eq(playlist.size(), 2, "AudioManager playlist has 2 tracks")
+	_assert_eq(playlist[0], "res://Music/Backsound 1.wav", "Playlist track 1 is Backsound 1.wav")
+	_assert_eq(playlist[1], "res://Music/Backsound 2.wav", "Playlist track 2 is Backsound 2.wav")
+
+	AudioManager.start_playlist(0)
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://Music/Backsound 1.wav", "Playlist starts on Backsound 1.wav")
+	_assert_true(AudioManager.is_bgm_playing(), "Backsound 1 plays")
+
+	AudioManager._on_bgm_finished()
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://Music/Backsound 2.wav", "Finishing track 1 advances to Backsound 2.wav")
+	_assert_true(AudioManager.is_bgm_playing(), "Backsound 2 plays")
+
+	AudioManager._on_bgm_finished()
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://Music/Backsound 1.wav", "Finishing track 2 loops back to Backsound 1.wav")
+
+	# Verify place name translations and scene exports.
+	_assert_eq(tr("LOC_KOST"), "Kos", "LOC_KOST translates to Kos")
+	_assert_eq(tr("LOC_STREET"), "Jalanan", "LOC_STREET translates to Jalanan")
+	_assert_eq(tr("LOC_PARK"), "Taman", "LOC_PARK translates to Taman")
+
+	for pair: Array in [
+		["res://node_2d.tscn", "LOC_KOST"],
+		["res://levels/stage_1/street_scene.tscn", "LOC_STREET"],
+		["res://levels/stage_1/park_scene.tscn", "LOC_PARK"],
+	]:
+		var sc: PackedScene = load(String(pair[0])) as PackedScene
+		var inst: Node = sc.instantiate()
+		_assert_eq(String(inst.get("location_name_key")), String(pair[1]), "%s sets location_name_key=%s" % [pair[0], pair[1]])
+		inst.queue_free()
+
+	# Verify Director location banner fades in smoothly without blocking input.
+	Director.hide_location_banner()
+	Director.show_location_banner("LOC_PARK")
+	var banner: PanelContainer = Director.get_location_banner()
+	var lbl: Label = Director.get_location_label()
+	_assert_true(banner != null and banner.visible, "LocationBanner becomes visible when entering a place")
+	_assert_eq(lbl.text, "Taman", "LocationBanner displays localized place name")
+	_assert_true(not Director.busy, "LocationBanner does not block player movement")
+	await get_tree().create_timer(0.3).timeout
+	_assert_true(banner.modulate.a > 0.3, "LocationBanner fades in alpha")
+	Director.hide_location_banner()
+	_assert_true(not banner.visible, "hide_location_banner resets banner cleanly")
+
+func _test_interact_animation_on_e_press() -> void:
+	_reset_all()
+	Director.busy = false
+
+	var frames: SpriteFrames = load("res://core/player/player_sprite_frames.tres") as SpriteFrames
+	_assert_true(frames != null and frames.has_animation(&"interact"), "player_sprite_frames.tres includes interact animation")
+	if frames != null and frames.has_animation(&"interact"):
+		_assert_eq(frames.get_frame_count(&"interact"), 8, "interact animation has all 8 frames")
+		_assert_true(not frames.get_animation_loop(&"interact"), "interact animation plays once without looping")
+		var tex0: Texture2D = frames.get_frame_texture(&"interact", 0)
+		_assert_true(
+			tex0 is AtlasTexture and (tex0 as AtlasTexture).atlas.resource_path.ends_with("assets/sprites/interact_spritesheet.png"),
+			"interact frames use assets/sprites/interact_spritesheet.png"
+		)
+
+	var packed: PackedScene = load("res://node_2d.tscn") as PackedScene
+	var scene_root: Node2D = packed.instantiate() as Node2D
+	add_child(scene_root)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Director.busy = false
+
+	var player: CharacterBody2D = scene_root.get_node_or_null("CharacterBody2D") as CharacterBody2D
+	var anim: AnimatedSprite2D = scene_root.get_node_or_null("CharacterBody2D/AnimatedSprite2D") as AnimatedSprite2D
+	var interactor: PlayerInteractor = scene_root.get_node_or_null("CharacterBody2D/PlayerInteractor") as PlayerInteractor
+	var kunci: GroundItem = scene_root.get_node_or_null("KunciKost") as GroundItem
+
+	# Move player slightly to the right of KunciKost and simulate pressing E.
+	player.global_position = kunci.global_position + Vector2(14.0, 0.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	_assert_eq(interactor.get_current_target(), kunci, "PlayerInteractor targets KunciKost before E press")
+
+	var e_press: InputEventAction = InputEventAction.new()
+	e_press.action = &"interact"
+	e_press.pressed = true
+	interactor._unhandled_input(e_press)
+
+	_assert_true(bool(player.call("is_interacting")), "Pressing E starts interact animation")
+	_assert_eq(anim.animation, &"interact", "AnimatedSprite2D switches to interact animation")
+	_assert_true(anim.flip_h, "Player faces left toward KunciKost when interacting")
+	_assert_eq(GameState.get_item_count("kunci_kost"), 1, "E press triggers KunciKost collection")
+
+	# Wait for 8-frame interact clip (8 / 20 = 0.40s) to finish cleanly.
+	await get_tree().create_timer(0.48).timeout
+	_assert_true(not bool(player.call("is_interacting")), "Interact state clears after animation completes")
+	_assert_eq(anim.animation, &"idle", "Player returns to idle animation after interact finishes")
 
 	scene_root.queue_free()
 	await get_tree().process_frame

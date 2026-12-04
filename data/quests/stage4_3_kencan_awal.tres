@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_meet_l1"]
+script = ExtResource("2_qobj")
+id = "temui_laura_meja"
+description_key = "OBJ_S4_3_MEET"
+type = 2
+target_id = "meja_laura_l1"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_order_l1"]
+script = ExtResource("2_qobj")
+id = "pesan_kopi"
+description_key = "OBJ_S4_3_ORDER"
+type = 2
+target_id = "kasir_kafe_l1"
+required_count = 1
+prerequisite_ids = Array[String](["temui_laura_meja"])
+
+[sub_resource type="Resource" id="Resource_serve_l1"]
+script = ExtResource("2_qobj")
+id = "antar_kopi"
+description_key = "OBJ_S4_3_SERVE"
+type = 2
+target_id = "sajikan_l1"
+required_count = 1
+prerequisite_ids = Array[String](["pesan_kopi"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage4_3_kencan_awal"
+title_key = "QUEST_S4_3_TITLE"
+description_key = "QUEST_S4_3_DESC"
+stage_tag = "Stage 4-3"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_meet_l1"), SubResource("Resource_order_l1"), SubResource("Resource_serve_l1")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

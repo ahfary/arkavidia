@@ -6,9 +6,15 @@ signal item_removed(item_id: String, amount: int)
 signal inventory_changed(item_id: String, new_count: int)
 signal flag_changed(flag_name: String, value: Variant)
 signal skill_unlocked(skill_id: String)
+signal skill_locked(skill_id: String)
 signal dev_mode_changed(enabled: bool)
 signal outfit_changed(outfit_id: String)
 signal run_state_reset()
+
+enum OutfitState {
+	CASUAL,
+	FORMAL,
+}
 
 const TRANSLATIONS_CSV_PATH: String = "res://data/translations/translations.csv"
 const DEFAULT_LOCALE: String = "id"
@@ -20,16 +26,13 @@ var quest_outcomes: Dictionary = {}
 
 var dialogue_active: bool = false
 var menu_active: bool = false
+var minigame_active: bool = false
 var dev_mode: bool = false
+var _outfit_state: OutfitState = OutfitState.CASUAL
 var current_outfit: String = "casual"
 
 func _ready() -> void:
 	_load_translations_if_needed()
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_dev_mode") and not event.is_echo():
-		get_viewport().set_input_as_handled()
-		toggle_dev_mode()
 
 func _load_translations_if_needed() -> void:
 	var file: FileAccess = FileAccess.open(TRANSLATIONS_CSV_PATH, FileAccess.READ)
@@ -135,10 +138,29 @@ func get_flag(flag_name: String, default_value: Variant = false) -> Variant:
 	return flags.get(flag_name, default_value)
 
 func unlock_skill(skill_id: String) -> void:
-	if skill_id.is_empty() or unlocked_skills.has(skill_id):
+	if skill_id.is_empty():
+		return
+	if skill_id == "run":
+		set_flag("run_unlocked", true)
+	if unlocked_skills.has(skill_id):
 		return
 	unlocked_skills.append(skill_id)
 	skill_unlocked.emit(skill_id)
+
+func lock_skill(skill_id: String) -> void:
+	if skill_id.is_empty():
+		return
+	var removed: bool = false
+	if unlocked_skills.has(skill_id):
+		unlocked_skills.erase(skill_id)
+		removed = true
+	if skill_id == "run" and bool(get_flag("run_unlocked", false)):
+		set_flag("run_unlocked", false)
+		removed = true
+	if skill_id == "hyper_focus" and TimeManager != null and TimeManager.is_slow_mo_active():
+		TimeManager.deactivate_slow_mo()
+	if removed:
+		skill_locked.emit(skill_id)
 
 func has_skill(skill_id: String) -> bool:
 	return unlocked_skills.has(skill_id)
@@ -159,19 +181,26 @@ func toggle_dev_mode() -> bool:
 func can_run() -> bool:
 	return dev_mode or has_skill("run") or bool(get_flag("run_unlocked", false))
 
-func get_outfit() -> String:
-	return current_outfit
+func get_outfit_state() -> OutfitState:
+	return _outfit_state
 
-func set_outfit(outfit_id: String) -> void:
-	var normalized: String = "formal" if outfit_id == "formal" else "casual"
-	if current_outfit == normalized:
+func get_outfit() -> String:
+	return "formal" if _outfit_state == OutfitState.FORMAL else "casual"
+
+func set_outfit_from_wardrobe(outfit_id: String) -> void:
+	var next_state: OutfitState = OutfitState.FORMAL if outfit_id == "formal" else OutfitState.CASUAL
+	if _outfit_state == next_state:
 		return
-	current_outfit = normalized
+	_outfit_state = next_state
+	current_outfit = get_outfit()
 	outfit_changed.emit(current_outfit)
 
+func set_outfit(outfit_id: String) -> void:
+	set_outfit_from_wardrobe(outfit_id)
+
 func toggle_outfit() -> String:
-	set_outfit("formal" if current_outfit == "casual" else "casual")
-	return current_outfit
+	set_outfit_from_wardrobe("formal" if _outfit_state == OutfitState.CASUAL else "casual")
+	return get_outfit()
 
 func record_quest_outcome(quest_id: String, outcome: int) -> void:
 	if quest_id.is_empty():
@@ -186,42 +215,45 @@ func reset_run_state(clear_persistent: bool = false) -> void:
 	flags.clear()
 	dialogue_active = false
 	menu_active = false
-	set_outfit("casual")
+	minigame_active = false
 	if clear_persistent:
+		_outfit_state = OutfitState.CASUAL
+		current_outfit = "casual"
+		outfit_changed.emit(current_outfit)
 		unlocked_skills.clear()
 		quest_outcomes.clear()
 		set_dev_mode(false)
 	run_state_reset.emit()
 
 func start_stage_1(start_phase: int = 1) -> void:
-	reset_run_state(true)
+	reset_run_state(false)
+	unlocked_skills.clear()
+	quest_outcomes.clear()
+	set_dev_mode(false)
 	QuestManager.reset_all_quests()
+	set_flag("stage2_active", false)
+	set_flag("stage3_active", false)
+	set_flag("stage4_active", false)
+	set_flag("stage5_active", false)
 	set_flag("story_chapter", "stage_1")
 	set_flag("stage1_active", true)
 	set_flag("stage1_phase", start_phase)
 	set_flag("stage1_in_past", start_phase == 3 or start_phase == 5)
 	set_flag("in_past", false)
 	if start_phase == 1:
-		set_outfit("formal")
 		add_item("uang_gaji", 1)
-	elif start_phase == 2:
-		set_outfit("casual")
 	elif start_phase == 3:
-		set_outfit("casual")
 		set_flag("stage1_park_intro_done", true)
 		set_flag("stage1_kos_knock_done", true)
 	elif start_phase == 4:
-		set_outfit("casual")
 		set_flag("stage1_park_intro_done", true)
 		set_flag("stage1_kos_knock_done", true)
 		add_item("uang_gaji", 1)
 	elif start_phase == 5:
-		set_outfit("casual")
 		set_flag("stage1_park_intro_done", true)
 		set_flag("stage1_kos_knock_done", true)
 		set_flag("stage1_step4_done", true)
 	elif start_phase == 6:
-		set_outfit("casual")
 		set_flag("stage1_park_intro_done", true)
 		set_flag("stage1_kos_knock_done", true)
 		set_flag("stage1_step4_done", true)
@@ -236,3 +268,167 @@ func is_stage_1_active() -> bool:
 
 func get_stage_1_phase() -> int:
 	return int(get_flag("stage1_phase", 0))
+
+func start_stage_2(start_phase: int = 1, preserve_run: bool = true) -> void:
+	reset_run_state(not preserve_run)
+	QuestManager.reset_all_quests()
+	set_flag("stage1_active", false)
+	set_flag("stage3_active", false)
+	set_flag("stage4_active", false)
+	set_flag("stage5_active", false)
+	set_flag("story_chapter", "stage_2")
+	set_flag("stage2_active", true)
+	set_flag("stage2_phase", start_phase)
+	set_flag("stage2_in_past", start_phase == 4)
+	set_flag("in_past", false)
+	unlock_skill("run")
+	set_flag("run_unlocked", true)
+	if start_phase == 1:
+		add_item("uang_gaji", 1)
+		add_item("uang_upah", 1)
+	elif start_phase == 2:
+		set_flag("stage2_scream_done", true)
+		set_flag("combat_enabled", false)
+	elif start_phase == 3:
+		set_flag("stage2_scream_done", true)
+		set_flag("stage2_fail_done", true)
+		set_flag("combat_enabled", false)
+	elif start_phase == 4:
+		set_flag("stage2_scream_done", true)
+		set_flag("stage2_fail_done", true)
+		set_flag("stage2_prep_done", true)
+		set_flag("combat_enabled", true)
+		add_item("paper_bag", 1)
+		add_item("baseball_bat", 1)
+		unlock_skill("dash")
+	elif start_phase == 5:
+		set_flag("stage2_scream_done", true)
+		set_flag("stage2_fail_done", true)
+		set_flag("stage2_prep_done", true)
+		set_flag("stage2_laura_saved", true)
+		set_flag("combat_enabled", false)
+		unlock_skill("dash")
+
+func is_stage_2_active() -> bool:
+	return bool(get_flag("stage2_active", false))
+
+func get_stage_2_phase() -> int:
+	return int(get_flag("stage2_phase", 0))
+
+func start_stage_3(start_phase: int = 1, start_loop: int = 0) -> void:
+	reset_run_state(false)
+	QuestManager.reset_all_quests()
+	set_flag("stage1_active", false)
+	set_flag("stage2_active", false)
+	set_flag("stage4_active", false)
+	set_flag("stage5_active", false)
+	set_flag("story_chapter", "stage_3")
+	set_flag("stage3_active", true)
+	set_flag("stage3_phase", start_phase)
+	set_flag("stage3_office_loop", start_loop)
+	set_flag("stage3_in_past", start_phase == 4)
+	set_flag("in_past", false)
+	unlock_skill("run")
+	set_flag("run_unlocked", true)
+	unlock_skill("dash")
+	if start_phase == 2:
+		set_flag("stage3_morning_done", true)
+	elif start_phase == 3:
+		set_flag("stage3_morning_done", true)
+		set_flag("stage3_dimas_helped", true)
+	elif start_phase == 4:
+		set_flag("stage3_morning_done", true)
+		set_flag("stage3_dimas_helped", true)
+		set_flag("stage3_s3_rewind_done", true)
+		if start_loop >= 5:
+			unlock_skill("hyper_focus")
+	elif start_phase == 5:
+		set_flag("stage3_morning_done", true)
+		set_flag("stage3_dimas_helped", true)
+		set_flag("stage3_s3_rewind_done", true)
+		set_flag("stage3_office_done", true)
+		unlock_skill("hyper_focus")
+
+func is_stage_3_active() -> bool:
+	return bool(get_flag("stage3_active", false))
+
+func get_stage_3_phase() -> int:
+	return int(get_flag("stage3_phase", 0))
+
+func start_stage_4(start_phase: int = 1, start_cycle: int = 0) -> void:
+	reset_run_state(false)
+	QuestManager.reset_all_quests()
+	set_flag("stage1_active", false)
+	set_flag("stage2_active", false)
+	set_flag("stage3_active", false)
+	set_flag("stage5_active", false)
+	set_flag("story_chapter", "stage_4")
+	set_flag("stage4_active", true)
+	set_flag("stage4_phase", start_phase)
+	set_flag("stage4_in_past", false)
+	set_flag("in_past", false)
+	unlock_skill("run")
+	set_flag("run_unlocked", true)
+	unlock_skill("dash")
+	unlock_skill("hyper_focus")
+	if start_phase == 2:
+		var cycle: int = clampi(start_cycle if start_cycle > 0 else 1, 1, 4)
+		set_flag("stage4_park_done", true)
+		set_flag("stage4_prep_cycle", cycle)
+		set_flag("stage4_kos_cycle_intro_done", false)
+		set_flag("stage4_cafe_loop", 0)
+		if cycle == 4:
+			set_flag("collected_dompet_raka", true)
+			set_flag("collected_kunci_kost", true)
+			set_flag("collected_parfum_raka", false)
+			add_item("dompet_raka", 1)
+			add_item("kunci_kost", 1)
+	elif start_phase >= 3:
+		set_flag("stage4_park_done", true)
+		set_flag("stage4_kos_prep_done", true)
+		set_flag("stage4_prep_cycle", 4)
+		set_flag("stage4_cafe_loop", 1)
+		set_flag("collected_dompet_raka", true)
+		set_flag("collected_kunci_kost", true)
+		set_flag("collected_parfum_raka", false)
+		add_item("dompet_raka", 1)
+		add_item("kunci_kost", 1)
+	else:
+		set_flag("stage4_prep_cycle", 1)
+		set_flag("stage4_cafe_loop", 0)
+
+func is_stage_4_active() -> bool:
+	return bool(get_flag("stage4_active", false))
+
+func get_stage_4_phase() -> int:
+	return int(get_flag("stage4_phase", 0))
+
+func get_stage_4_prep_cycle() -> int:
+	return maxi(1, int(get_flag("stage4_prep_cycle", 1)))
+
+func start_stage_5(start_phase: int = 1, start_storm: int = 0) -> void:
+	reset_run_state(false)
+	QuestManager.reset_all_quests()
+	set_flag("stage1_active", false)
+	set_flag("stage2_active", false)
+	set_flag("stage3_active", false)
+	set_flag("stage4_active", false)
+	set_flag("story_chapter", "stage_5")
+	set_flag("stage5_active", true)
+	set_flag("stage5_phase", start_phase)
+	set_flag("stage5_storm_phase", start_storm if start_storm > 0 else 1)
+	set_flag("in_past", false)
+	unlock_skill("run")
+	set_flag("run_unlocked", true)
+	unlock_skill("dash")
+	unlock_skill("hyper_focus")
+	if start_phase >= 2:
+		set_flag("stage5_storm_done", true)
+	if start_phase >= 3:
+		set_flag("stage5_e2_done", true)
+
+func is_stage_5_active() -> bool:
+	return bool(get_flag("stage5_active", false))
+
+func get_stage_5_phase() -> int:
+	return int(get_flag("stage5_phase", 0))

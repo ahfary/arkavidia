@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_s5_park"]
+script = ExtResource("2_qobj")
+id = "jalan_taman_s5"
+description_key = "OBJ_S5_2_PARK"
+type = 1
+target_id = "taman_s5"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage5_2_ke_taman"
+title_key = "QUEST_S5_2_TITLE"
+description_key = "QUEST_S5_2_DESC"
+stage_tag = "Stage 5-2"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_s5_park")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

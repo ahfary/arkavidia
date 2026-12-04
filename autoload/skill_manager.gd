@@ -80,6 +80,16 @@ func register_skill(skill: SkillData) -> void:
 func get_skill_data(skill_id: String) -> SkillData:
 	return _skills.get(skill_id, null) as SkillData
 
+func get_all_skill_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for k_var: Variant in _skills.keys():
+		ids.append(String(k_var))
+	ids.sort()
+	return ids
+
+func reset_cooldowns() -> void:
+	_cooldown_timers.clear()
+
 func is_skill_unlocked(skill_id: String) -> bool:
 	if GameState != null and GameState.is_dev_mode():
 		return true

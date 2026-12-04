@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_kunci_c3"]
+script = ExtResource("2_qobj")
+id = "ambil_kunci_c3"
+description_key = "OBJ_S4_2_KUNCI"
+type = 0
+target_id = "kunci_kost"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_dompet_c3"]
+script = ExtResource("2_qobj")
+id = "ambil_dompet_c3"
+description_key = "OBJ_S4_2_DOMPET"
+type = 0
+target_id = "dompet_raka"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_keluar_s4_c3"]
+script = ExtResource("2_qobj")
+id = "keluar_kos_s4_c3"
+description_key = "OBJ_S4_2_EXIT"
+type = 2
+target_id = "pintu_keluar_s4"
+required_count = 1
+prerequisite_ids = Array[String](["ambil_kunci_c3", "ambil_dompet_c3"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage4_2_c3_kunci"
+title_key = "QUEST_S4_2_C3_TITLE"
+description_key = "QUEST_S4_2_C3_DESC"
+stage_tag = "Stage 4-2"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_kunci_c3"), SubResource("Resource_dompet_c3"), SubResource("Resource_keluar_s4_c3")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

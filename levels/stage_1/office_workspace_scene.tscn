@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/stage_1/office_workspace_scene.gd" id="1_ws"]
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Background/bg_office_workspace_morning.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_office_workspace_morning.png" id="2_bg"]
 [ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="3_mcsit"]
 [ext_resource type="SpriteFrames" path="res://core/npc/office_npc_frames.tres" id="4_npcs"]
 [ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="5_panel"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="6_bold"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="7_reg"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="6_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="7_reg"]
 [ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="8_btn_norm"]
 [ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="9_btn_act"]
 

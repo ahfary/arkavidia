@@ -28,6 +28,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if GameState.is_stage_1_active():
 			GameState.start_stage_1(1)
 			Director.change_room("res://levels/stage_1/park_scene.tscn", "BenchSpot")
+		elif GameState.is_stage_2_active():
+			GameState.start_stage_2(1)
+			Director.change_room("res://levels/stage_1/street_scene.tscn", "SpawnFromMinimarket")
+		elif GameState.is_stage_3_active():
+			GameState.start_stage_3(1)
+			Director.change_room("res://node_2d.tscn", "BedWakeSpawn")
+		elif GameState.is_stage_4_active():
+			GameState.start_stage_4(1)
+			Director.change_room("res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
+		elif GameState.is_stage_5_active():
+			GameState.start_stage_5(1)
+			Director.change_room("res://levels/stage_5/stage5_storm_scene.tscn", "SpawnEntry")
 		else:
 			GameState.reset_run_state()
 			QuestManager.reset_all_quests()

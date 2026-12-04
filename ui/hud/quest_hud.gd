@@ -32,6 +32,7 @@ func _ready() -> void:
 	QuestManager.quest_timer_updated.connect(_on_timer_updated)
 	GameState.inventory_changed.connect(_on_inventory_changed)
 	GameState.skill_unlocked.connect(_on_skill_unlocked)
+	GameState.skill_locked.connect(_on_skill_locked)
 	GameState.dev_mode_changed.connect(_on_dev_mode_changed)
 	GameState.outfit_changed.connect(_on_outfit_changed)
 	DialogueManager.dialogue_started.connect(_on_dialogue_toggled)
@@ -252,6 +253,20 @@ func _on_skill_unlocked(skill_id: String) -> void:
 			GameState.translate_key("TOAST_RUN_UNLOCKED", "Skill Baru Terbuka: Lari [Shift]!"),
 			Color(0.18, 0.42, 0.62, 1.0)
 		)
+	elif skill_id == "dash":
+		_show_toast(
+			GameState.translate_key("TOAST_DASH_UNLOCKED", "Skill Baru Terbuka: Dash [R] & Serang [Space]!"),
+			Color(0.62, 0.42, 0.14, 1.0)
+		)
+	elif skill_id == "hyper_focus":
+		_show_toast(
+			GameState.translate_key("TOAST_FOCUS_UNLOCKED", "Skill Baru Terbuka: Fokus Tajam [Q]!"),
+			Color(0.24, 0.48, 0.78, 1.0)
+		)
+
+func _on_skill_locked(_skill_id: String) -> void:
+	_refresh_controls_hint()
+	_refresh_skill_status()
 
 func _on_dev_mode_changed(enabled: bool) -> void:
 	_refresh_controls_hint()
@@ -287,7 +302,7 @@ func _refresh_controls_hint() -> void:
 	elif GameState.can_run() or SkillManager.is_skill_unlocked("hyper_focus"):
 		controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak   [Shift] Lari   [Q] Fokus   [E] Interaksi   [F5] Ulang")
 	else:
-		controls_hint.text = GameState.translate_key("UI_BASIC_CONTROLS", "[WASD] Gerak   [E] Interaksi   [F5] Ulang   [P] Dev Mode")
+		controls_hint.text = GameState.translate_key("UI_BASIC_CONTROLS", "[WASD] Gerak   [E] Interaksi   [F5] Ulang   [P] Dev Tool")
 
 func _refresh_skill_status() -> void:
 	_update_skill_label(

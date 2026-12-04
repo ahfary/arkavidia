@@ -1,38 +1,38 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Objek/npcs_street_and_office_spritesheet.png" id="1_npcs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc_office_coworkers_revised.png" id="1_npcs"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m0"]
 atlas = ExtResource("1_npcs")
-region = Rect2(0, 128, 64, 64)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m1"]
 atlas = ExtResource("1_npcs")
-region = Rect2(64, 128, 64, 64)
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m2"]
 atlas = ExtResource("1_npcs")
-region = Rect2(128, 128, 64, 64)
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m3"]
 atlas = ExtResource("1_npcs")
-region = Rect2(192, 128, 64, 64)
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
 atlas = ExtResource("1_npcs")
-region = Rect2(0, 192, 64, 64)
+region = Rect2(0, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f1"]
 atlas = ExtResource("1_npcs")
-region = Rect2(64, 192, 64, 64)
+region = Rect2(64, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f2"]
 atlas = ExtResource("1_npcs")
-region = Rect2(128, 192, 64, 64)
+region = Rect2(128, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f3"]
 atlas = ExtResource("1_npcs")
-region = Rect2(192, 192, 64, 64)
+region = Rect2(192, 64, 64, 64)
 
 [resource]
 animations = [{

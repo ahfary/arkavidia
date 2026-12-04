@@ -54,10 +54,10 @@ func interact(actor: Node2D) -> void:
 			var dlg_id: String = String(gate.get("dialogue_id", ""))
 			var gate_notify_id: String = String(gate.get("notify_id", ""))
 			if not allowed:
-				await _play_dialogue(dlg_id)
+				await DialogueManager.play_and_wait(dlg_id)
 				_busy = false
 				return
-			await _play_dialogue(dlg_id)
+			await DialogueManager.play_and_wait(dlg_id)
 			if not gate_notify_id.is_empty():
 				QuestManager.notify_object_interacted(gate_notify_id)
 			_refresh_marker()
@@ -68,7 +68,7 @@ func interact(actor: Node2D) -> void:
 			return
 
 	if not quest_id.is_empty() and QuestManager.is_quest_completed(quest_id):
-		await _play_dialogue(done_dialogue_id)
+		await DialogueManager.play_and_wait(done_dialogue_id)
 		if not notify_object_id.is_empty():
 			QuestManager.notify_object_interacted(notify_object_id)
 		_refresh_marker()
@@ -78,7 +78,7 @@ func interact(actor: Node2D) -> void:
 		return
 
 	if not _is_ready_to_exit():
-		await _play_dialogue(locked_dialogue_id)
+		await DialogueManager.play_and_wait(locked_dialogue_id)
 		_busy = false
 		return
 
@@ -87,11 +87,11 @@ func interact(actor: Node2D) -> void:
 		if active_gate_var is Dictionary:
 			var active_gate: Dictionary = active_gate_var as Dictionary
 			if not bool(active_gate.get("allowed", true)):
-				await _play_dialogue(String(active_gate.get("dialogue_id", locked_dialogue_id)))
+				await DialogueManager.play_and_wait(String(active_gate.get("dialogue_id", locked_dialogue_id)))
 				_busy = false
 				return
 
-	await _play_dialogue(complete_dialogue_id)
+	await DialogueManager.play_and_wait(complete_dialogue_id)
 	if not npc_target_id.is_empty():
 		QuestManager.notify_npc_talked(npc_target_id)
 	if not notify_object_id.is_empty():
@@ -117,13 +117,6 @@ func _is_ready_to_exit() -> bool:
 	if obj == null:
 		return true
 	return progress.is_objective_unlocked(obj)
-
-func _play_dialogue(dialogue_id: String) -> void:
-	if dialogue_id.is_empty() or not DialogueManager.has_dialogue(dialogue_id):
-		return
-	if DialogueManager.start_dialogue(dialogue_id):
-		while DialogueManager.is_dialogue_open():
-			await DialogueManager.dialogue_finished
 
 func _refresh_marker() -> void:
 	if marker_label == null:

@@ -20,6 +20,12 @@ func _ready() -> void:
 	await _test_interact_animation_on_e_press()
 	await _test_prolog_storyline_assets_and_flow()
 	await _test_stage1_copet_storyline_and_assets()
+	await _test_stage2_laura_storyline_and_combat()
+	await _test_outfit_consistency_and_stage3_office()
+	await _test_stage3_park_bridge_and_stage4_cafe()
+	await _test_stage5_biggest_storm_and_ending()
+	_test_dev_tools_popup_stage_quest_and_skills()
+	_test_dialogue_integrity_and_simple_choices()
 
 	print("=== TEST SUMMARY: %d passed, %d failed ===" % [_passed, _failures.size()])
 	for err: String in _failures:
@@ -360,8 +366,8 @@ func _test_live_scene_integration() -> void:
 		await get_tree().process_frame
 		var street_bg: Sprite2D = street_root.get_node_or_null("Background") as Sprite2D
 		_assert_true(
-			street_bg != null and street_bg.texture != null and street_bg.texture.resource_path.ends_with("bg_street_wide (1).png"),
-			"StreetScene uses bg_street_wide (1).png background"
+			street_bg != null and street_bg.texture != null and street_bg.texture.resource_path.ends_with("assets/backgrounds/bg_street_wide.png"),
+			"StreetScene uses assets/backgrounds/bg_street_wide.png background"
 		)
 		var enter_door: RoomExitDoor = street_root.get_node_or_null("PintuMasukKos") as RoomExitDoor
 		_assert_true(enter_door != null, "StreetScene has PintuMasukKos re-entry door")
@@ -388,8 +394,8 @@ func _test_live_scene_integration() -> void:
 		await get_tree().process_frame
 		var park_bg: Sprite2D = park_root.get_node_or_null("Background") as Sprite2D
 		_assert_true(
-			park_bg != null and park_bg.texture != null and park_bg.texture.resource_path.ends_with("bg_park_bench (1).png"),
-			"ParkScene uses bg_park_bench (1).png background"
+			park_bg != null and park_bg.texture != null and park_bg.texture.resource_path.ends_with("assets/backgrounds/bg_park_bench.png"),
+			"ParkScene uses assets/backgrounds/bg_park_bench.png background"
 		)
 		var street_portal: EdgePortal = park_root.get_node_or_null("StreetPortal") as EdgePortal
 		_assert_true(street_portal != null, "ParkScene has left-edge StreetPortal")
@@ -405,7 +411,7 @@ func _test_live_scene_integration() -> void:
 		await get_tree().process_frame
 
 	# Verify AudioManager plays Backsound 1.wav with adjusted volume.
-	_assert_eq(AudioManager.get_current_bgm_path(), "res://Music/Backsound 1.wav", "AudioManager loads Backsound 1.wav")
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/Backsound 1.wav", "AudioManager loads Backsound 1.wav")
 	_assert_true(AudioManager.is_bgm_playing(), "AudioManager plays Backsound 1.wav automatically")
 	_assert_true(AudioManager.get_bgm_volume_db() < 0.0, "AudioManager lowers Backsound 1 volume below 0 dB")
 	var prev_db: float = AudioManager.get_bgm_volume_db()
@@ -436,15 +442,12 @@ func _test_passing_npcs_and_slow_mo_skill() -> void:
 	_assert_true(not GameState.can_run(), "Run is locked at the beginning of the game")
 	_assert_true(not SkillManager.can_activate_skill("hyper_focus"), "Hyper-Focus is locked at the beginning of the game")
 
-	# Simulate pressing P to enable dev mode.
+	# Verify KEY_P maps to toggle_dev_mode (opening DevTools) and dev mode unlocks skills.
 	var p_key: InputEventKey = InputEventKey.new()
 	p_key.physical_keycode = KEY_P
 	_assert_true(InputMap.event_is_action(p_key, &"toggle_dev_mode"), "Key P maps to toggle_dev_mode")
-	var p_action: InputEventAction = InputEventAction.new()
-	p_action.action = &"toggle_dev_mode"
-	p_action.pressed = true
-	GameState._unhandled_input(p_action)
-	_assert_true(GameState.is_dev_mode(), "Pressing P enables dev mode")
+	GameState.set_dev_mode(true)
+	_assert_true(GameState.is_dev_mode(), "set_dev_mode(true) enables dev mode")
 	_assert_true(GameState.can_run(), "Dev mode unlocks running")
 	_assert_true(SkillManager.can_activate_skill("hyper_focus"), "Dev mode unlocks Hyper-Focus")
 
@@ -462,6 +465,18 @@ func _test_passing_npcs_and_slow_mo_skill() -> void:
 	var normal_step: float = passer.position.x - x_before_normal
 	_assert_true(is_equal_approx(normal_step, 10.0), "PassingNPC moves at full speed normally (10 px in 0.1s)")
 	_assert_true(is_equal_approx(passer.anim.speed_scale, 1.0), "PassingNPC animates at 1.0x normally")
+
+	# PassingNPC must keep walking during cutscenes/dialogue, pausing only for menu_active.
+	Director.busy = true
+	var x_before_cutscene: float = passer.position.x
+	passer._process(0.1)
+	_assert_true(is_equal_approx(passer.position.x - x_before_cutscene, 10.0), "PassingNPC keeps moving during cutscenes when Director.busy is true")
+	Director.busy = false
+	GameState.menu_active = true
+	var x_before_menu: float = passer.position.x
+	passer._process(0.1)
+	_assert_true(is_equal_approx(passer.position.x, x_before_menu), "PassingNPC pauses only when menu_active is true")
+	GameState.menu_active = false
 
 	# Trigger Slow-Mo via SkillManager (simulating Q press).
 	var activated: bool = SkillManager.activate_skill("hyper_focus")
@@ -549,12 +564,16 @@ func _test_dash_instakill_and_cooldown() -> void:
 	GameState.set_dev_mode(true)
 	_assert_true(bool(player.call("can_dash")), "Player can dash when dev mode (P) is enabled")
 
+	_assert_true(dash_skill.duration >= 0.35, "Dash duration is extended for longer range")
+	_assert_true(float(player.get("dash_speed")) < 420.0, "Dash speed is slower and smoother")
+	_assert_true(float(player.get("dash_speed")) * dash_skill.duration > 120.0, "Dash covers over 120px distance")
+
 	var dashed: bool = bool(player.call("start_dash", Vector2.RIGHT))
 	_assert_true(dashed, "Player starts dash cleanly")
 	_assert_true(SkillManager.is_skill_active("dash"), "SkillManager marks dash active during dash")
 	_assert_true(not bool(player.call("can_dash")), "Player cannot dash again while dashing")
 
-	await get_tree().create_timer(0.22).timeout
+	await get_tree().create_timer(dash_skill.duration + 0.08).timeout
 	_assert_true(thug.is_defeated(), "Dash deals instakill damage to EnemyThug along path")
 	_assert_eq(thug.get_hp(), 0, "EnemyThug drops to 0 HP on dash hit")
 	_assert_true(not bool(player.call("is_dashing")), "Dash finishes after duration")
@@ -565,6 +584,32 @@ func _test_dash_instakill_and_cooldown() -> void:
 	SkillManager._process(dash_skill.cooldown + 0.1)
 	_assert_eq(SkillManager.get_cooldown_remaining("dash"), 0.0, "Dash cooldown expires cleanly")
 	_assert_true(bool(player.call("can_dash")), "Player can dash again once cooldown ends")
+
+	# Verify scaled player produces 1:1 global_scale sprite ghosts with distinct linked colors.
+	var ghost_arena: Node2D = Node2D.new()
+	add_child(ghost_arena)
+	var scaled_player: CharacterBody2D = CharacterBody2D.new()
+	scaled_player.scale = Vector2(1.5, 1.5)
+	scaled_player.set_script(player_script)
+	var scaled_anim: AnimatedSprite2D = AnimatedSprite2D.new()
+	scaled_anim.name = "AnimatedSprite2D"
+	scaled_anim.scale = Vector2(1.4, 1.4)
+	scaled_anim.sprite_frames = load("res://core/player/player_sprite_frames.tres") as SpriteFrames
+	scaled_anim.animation = &"run"
+	scaled_player.add_child(scaled_anim)
+	ghost_arena.add_child(scaled_player)
+	await get_tree().process_frame
+	scaled_player.call("_spawn_dash_trail_ghost")
+	scaled_player.call("_spawn_dash_trail_ghost")
+	var ghosts: Array[Sprite2D] = []
+	for child: Node in ghost_arena.get_children():
+		if child is Sprite2D:
+			ghosts.append(child as Sprite2D)
+	_assert_eq(ghosts.size(), 2, "Dash trail spawns Sprite2D ghosts in parent")
+	if ghosts.size() >= 2:
+		_assert_true(ghosts[0].global_scale.is_equal_approx(scaled_anim.global_scale), "Dash afterimage matches 1:1 player global_scale (%s vs %s)" % [str(ghosts[0].global_scale), str(scaled_anim.global_scale)])
+		_assert_true(not ghosts[0].modulate.is_equal_approx(ghosts[1].modulate), "Consecutive dash afterimages cycle linked neon colors")
+	ghost_arena.queue_free()
 
 	arena.queue_free()
 	await get_tree().process_frame
@@ -597,19 +642,19 @@ func _test_music_playlist_and_location_banner() -> void:
 	# Verify playlist contains both Backsound 1 and Backsound 2 and loops 1 -> 2 -> 1.
 	var playlist: Array[String] = AudioManager.get_playlist()
 	_assert_eq(playlist.size(), 2, "AudioManager playlist has 2 tracks")
-	_assert_eq(playlist[0], "res://Music/Backsound 1.wav", "Playlist track 1 is Backsound 1.wav")
-	_assert_eq(playlist[1], "res://Music/Backsound 2.wav", "Playlist track 2 is Backsound 2.wav")
+	_assert_eq(playlist[0], "res://assets/audio/Backsound 1.wav", "Playlist track 1 is Backsound 1.wav")
+	_assert_eq(playlist[1], "res://assets/audio/Backsound 2.wav", "Playlist track 2 is Backsound 2.wav")
 
 	AudioManager.start_playlist(0)
-	_assert_eq(AudioManager.get_current_bgm_path(), "res://Music/Backsound 1.wav", "Playlist starts on Backsound 1.wav")
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/Backsound 1.wav", "Playlist starts on Backsound 1.wav")
 	_assert_true(AudioManager.is_bgm_playing(), "Backsound 1 plays")
 
 	AudioManager._on_bgm_finished()
-	_assert_eq(AudioManager.get_current_bgm_path(), "res://Music/Backsound 2.wav", "Finishing track 1 advances to Backsound 2.wav")
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/Backsound 2.wav", "Finishing track 1 advances to Backsound 2.wav")
 	_assert_true(AudioManager.is_bgm_playing(), "Backsound 2 plays")
 
 	AudioManager._on_bgm_finished()
-	_assert_eq(AudioManager.get_current_bgm_path(), "res://Music/Backsound 1.wav", "Finishing track 2 loops back to Backsound 1.wav")
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/Backsound 1.wav", "Finishing track 2 loops back to Backsound 1.wav")
 
 	# Verify place name translations and scene exports.
 	_assert_eq(tr("LOC_KOST"), "Kos", "LOC_KOST translates to Kos")
@@ -650,8 +695,8 @@ func _test_interact_animation_on_e_press() -> void:
 		_assert_true(not frames.get_animation_loop(&"interact"), "interact animation plays once without looping")
 		var tex0: Texture2D = frames.get_frame_texture(&"interact", 0)
 		_assert_true(
-			tex0 is AtlasTexture and (tex0 as AtlasTexture).atlas.resource_path.ends_with("assets/sprites/interact_spritesheet.png"),
-			"interact frames use assets/sprites/interact_spritesheet.png"
+			tex0 is AtlasTexture and (tex0 as AtlasTexture).atlas.resource_path.ends_with("assets/sprites/characters/interact_spritesheet.png"),
+			"interact frames use assets/sprites/characters/interact_spritesheet.png"
 		)
 
 	var packed: PackedScene = load("res://node_2d.tscn") as PackedScene
@@ -706,14 +751,14 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 
 	# 2. Verify CV uses bottom-right small paper in Objek.png and Trash uses Objek.png.
 	var cv_tex: AtlasTexture = load("res://assets/sprites/cv_paper.tres") as AtlasTexture
-	_assert_true(cv_tex != null and cv_tex.atlas.resource_path.ends_with("Asset Gamevidia/Objek/Objek.png"), "CV uses Asset Gamevidia/Objek/Objek.png")
+	_assert_true(cv_tex != null and cv_tex.atlas.resource_path.ends_with("assets/sprites/props/Objek.png"), "CV uses assets/sprites/props/Objek.png")
 	if cv_tex != null:
 		_assert_eq(cv_tex.region, Rect2(144, 146, 15, 12), "CV crops bottom-right small paper from Objek.png")
 
 	var trash_packed: PackedScene = load("res://core/interaction/trash_pile.tscn") as PackedScene
 	var trash_inst: TrashPile = trash_packed.instantiate() as TrashPile
 	var trash_sprite: Sprite2D = trash_inst.get_node_or_null("Sprite2D") as Sprite2D
-	_assert_true(trash_sprite != null and trash_sprite.texture.resource_path.ends_with("Asset Gamevidia/Objek/Objek.png"), "TrashPile uses Asset Gamevidia/Objek/Objek.png")
+	_assert_true(trash_sprite != null and trash_sprite.texture.resource_path.ends_with("assets/sprites/props/Objek.png"), "TrashPile uses assets/sprites/props/Objek.png")
 	trash_inst.queue_free()
 
 	# 3. Verify CV unlocks after street cutscene while Trash remains locked until park cutscene.
@@ -806,16 +851,19 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 	kos_past.queue_free()
 	await get_tree().process_frame
 
-	# 5. Verify blue-ish effect + screen flash transition for going to past and going back to future.
+	# 5. Verify shader warp + blue-ish effect + screen flash transition for going to past and going back to future.
 	await Director.play_time_travel_surge(true)
+	var warp_rect: ColorRect = Director.get_time_warp_rect()
 	var blue_rect: ColorRect = Director.get_time_blue_rect()
 	var flash_rect: ColorRect = Director.get_time_flash_rect()
+	_assert_true(warp_rect != null and warp_rect.material is ShaderMaterial and warp_rect.visible, "Past transition activates TimeWarpShader material")
 	_assert_true(blue_rect != null and blue_rect.visible and blue_rect.color.b > blue_rect.color.r, "Past transition displays blue-ish overlay")
 	_assert_true(flash_rect != null and flash_rect.visible and flash_rect.modulate.a >= 0.95, "Past transition triggers full screen flash")
 	await Director.fade_in()
-	_assert_true(not blue_rect.visible and not flash_rect.visible, "Time travel overlay clears cleanly after fade_in")
+	_assert_true(not warp_rect.visible and not blue_rect.visible and not flash_rect.visible, "Time travel overlay clears cleanly after fade_in")
 
 	await Director.play_time_travel_surge(false)
+	_assert_true(warp_rect.visible, "Future transition activates TimeWarpShader material")
 	_assert_true(blue_rect.visible and blue_rect.color.b > blue_rect.color.r, "Future transition displays blue-ish overlay")
 	_assert_true(flash_rect.visible and flash_rect.modulate.a >= 0.95, "Future transition triggers full screen flash")
 	await Director.fade_in()
@@ -825,6 +873,8 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 	var street_sc: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
 	_assert_true(street_sc.get_node_or_null("PintuKantor") != null, "StreetScene has PintuKantor office entrance")
 	_assert_true(street_sc.get_node_or_null("SpawnFromOffice") != null, "StreetScene has SpawnFromOffice marker")
+	var street_back_wall: CollisionShape2D = street_sc.get_node_or_null("StreetWalls/BackWall") as CollisionShape2D
+	_assert_true(street_back_wall != null and (street_back_wall.position.y + (street_back_wall.shape as RectangleShape2D).size.y * 0.5) >= 254.0, "StreetScene BackWall keeps player on sidewalk/road away from building fronts")
 	street_sc.queue_free()
 
 	var park_sc: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
@@ -856,7 +906,7 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 	_assert_true(boss_anim != null and boss_anim.sprite_frames != null and boss_anim.sprite_frames.has_animation(&"idle_sit"), "BossSprite has idle_sit animation")
 	if boss_anim != null and boss_anim.sprite_frames != null:
 		var boss_tex: AtlasTexture = boss_anim.sprite_frames.get_frame_texture(&"idle_sit", 0) as AtlasTexture
-		_assert_true(boss_tex != null and boss_tex.atlas.resource_path.ends_with("npc_boss_idle_spritesheet.png"), "BossSprite uses npc_boss_idle_spritesheet.png")
+		_assert_true(boss_tex != null and boss_tex.atlas.resource_path.ends_with("assets/sprites/characters/npc_boss_revised.png"), "BossSprite uses npc_boss_revised.png")
 	boss_sc.queue_free()
 
 	var ws_sc: Node2D = (load("res://levels/stage_1/office_workspace_scene.tscn") as PackedScene).instantiate() as Node2D
@@ -1024,5 +1074,1174 @@ func _test_stage1_copet_storyline_and_assets() -> void:
 	_assert_true(minimarket != null and minimarket.custom_marker_check.call(), "PintuMinimarket shows objective marker when heading to buy dinner")
 	_assert_true(kantor_door != null and not bool(kantor_door.custom_gate.call().get("allowed", true)), "PintuKantor blocks entry during Stage 1 night")
 	_assert_true(street_s1.get_node_or_null("Stage1EndOverlay/EndPanel") != null, "StreetScene has Stage1EndOverlay completion panel")
+	_assert_true(street_s1.get_node_or_null("CopetActor/CatchArea") != null, "StreetScene has CopetActor and CatchArea for street pursuit")
+	_assert_true(street_s1.get_node_or_null("KorbanActor") != null, "StreetScene has KorbanActor for catch-up scene")
 	street_s1.queue_free()
 	await get_tree().process_frame
+
+func _test_dialogue_integrity_and_simple_choices() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. All dialogue blocks must resolve every translation key and next_id reference cleanly.
+	var issues: Array[String] = DialogueManager.validate_all_dialogues()
+	_assert_true(issues.is_empty(), "All dialogue keys and next_id references are valid (%s)" % str(issues))
+
+	# 2. Every choice must be a single simple word and expand into a complete MC line in next_id.
+	var choice_count: int = 0
+	for block_id: String in DialogueManager.get_all_dialogue_ids():
+		var block: Dictionary = DialogueManager.get_dialogue_block(block_id)
+		var lines: Array = block.get("lines", []) as Array if block.get("lines", []) is Array else []
+		for line_var: Variant in lines:
+			if not (line_var is Dictionary):
+				continue
+			var line: Dictionary = line_var as Dictionary
+			var choices: Array = line.get("choices", []) as Array if line.get("choices", []) is Array else []
+			for ch_var: Variant in choices:
+				if not (ch_var is Dictionary):
+					continue
+				choice_count += 1
+				var ch: Dictionary = ch_var as Dictionary
+				var ch_key: String = String(ch.get("text", ""))
+				var ch_text: String = GameState.translate_key(ch_key).strip_edges()
+				_assert_true(not ch_text.is_empty() and not ch_text.contains(" "), "Choice '%s' (%s) is a single simple word" % [ch_text, ch_key])
+				var next_id: String = String(ch.get("next_id", ""))
+				_assert_true(DialogueManager.has_dialogue(next_id), "Choice '%s' points to existing block '%s'" % [ch_key, next_id])
+				if DialogueManager.has_dialogue(next_id):
+					var next_lines: Array = DialogueManager.get_dialogue_block(next_id).get("lines", []) as Array
+					_assert_true(not next_lines.is_empty(), "Choice target '%s' has response lines" % next_id)
+					if not next_lines.is_empty() and next_lines[0] is Dictionary:
+						var first_line: Dictionary = next_lines[0] as Dictionary
+						_assert_eq(String(first_line.get("speaker", "")), "SPEAKER_MC", "Choice target '%s' starts with MC speaking complete line" % next_id)
+						var full_line: String = GameState.translate_key(String(first_line.get("text", "")))
+						_assert_true(full_line.length() > ch_text.length(), "Choice target '%s' expands simple word into complete sentence" % next_id)
+	_assert_true(choice_count >= 4, "Verified all dialogue choices (%d found)" % choice_count)
+
+	# 3. Verify DialogueBox pre_delay displays thinking dots ('.' -> '..' -> '...') before revealing text.
+	var box: DialogueBox = DialogueManager._box
+	_assert_true(box != null, "DialogueBox instance exists")
+	if box != null:
+		box.show_line("Raka", "Sebentar, ya.", "mc", [], 1.0)
+		_assert_eq(box.body_label.text, ".", "DialogueBox starts pre_delay with single thinking dot")
+		box._process(0.45)
+		_assert_eq(box.body_label.text, "..", "DialogueBox advances thinking dots to '..'")
+		box._process(0.30)
+		_assert_eq(box.body_label.text, "...", "DialogueBox advances thinking dots to '...'")
+		box._process(0.25)
+		_assert_eq(box.body_label.text, "Sebentar, ya.", "DialogueBox switches to actual line when pre_delay finishes")
+		box._process(0.10)
+		_assert_true(box.body_label.visible_characters > 0, "DialogueBox starts revealing text after pre_delay elapses")
+		box._finish_typing()
+		_assert_eq(box.body_label.visible_characters, -1, "DialogueBox finishes typing cleanly")
+		box.hide_box()
+
+	# 4. Verify Director emote and camera shake helpers run cleanly without errors.
+	var fx_host: Node2D = Node2D.new()
+	var fx_actor: Node2D = Node2D.new()
+	var fx_cam: Camera2D = Camera2D.new()
+	fx_host.add_child(fx_actor)
+	fx_host.add_child(fx_cam)
+	add_child(fx_host)
+	Director.show_actor_emote(fx_actor, "?", 0.2)
+	Director.shake_camera(fx_cam, 3.0, 0.12)
+	_assert_true(fx_host.get_child_count() >= 3, "Director.show_actor_emote attaches emote label cleanly")
+	_assert_true(fx_cam.has_meta("_shake_tween"), "Director.shake_camera starts camera shake tween")
+	fx_host.queue_free()
+
+func _test_stage2_laura_storyline_and_combat() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. Verify Stage 2 quests, dialogues, and translations.
+	for qid: String in [
+		"stage2_1_periksa_suara",
+		"stage2_2_hadapi_preman",
+		"stage2_3_persiapan",
+		"stage2_4_selamatkan_laura",
+		"stage2_5_istirahat",
+	]:
+		_assert_true(QuestManager.get_quest_data(qid) != null, "QuestManager loads %s.tres" % qid)
+
+	for dlg_id: String in [
+		"stage2_minimarket_scream_1",
+		"stage2_minimarket_scream_2",
+		"stage2_alley_fail_intro",
+		"stage2_alley_fail_defeated",
+		"stage2_alley_fail_after",
+		"stage2_kos_prep_intro",
+		"stage2_kos_got_paperbag_first",
+		"stage2_kos_got_bat_first",
+		"stage2_kos_got_paperbag_last",
+		"stage2_kos_got_bat_last",
+		"stage2_kos_ready_rewind",
+		"stage2_alley_fight_intro",
+		"stage2_alley_boss_cue",
+		"stage2_laura_after_1",
+		"stage2_laura_after_2",
+		"stage2_kos_sleep_outro",
+	]:
+		_assert_true(DialogueManager.has_dialogue(dlg_id), "DialogueManager loads %s" % dlg_id)
+
+	_assert_eq(GameState.get_item_display_name("paper_bag"), "Paper Bag", "Paper bag translates cleanly")
+	_assert_eq(GameState.get_item_display_name("baseball_bat"), "Tongkat Baseball", "Baseball bat translates cleanly")
+	_assert_eq(tr("QUEST_S2_4_TITLE"), "Selamatkan Laura", "Stage 2-4 quest title loaded")
+
+	# 1b. Verify Stage 2 Phase 1 interrupts before food purchase (no makanan_hangat added).
+	GameState.start_stage_2(1)
+	_assert_true(not GameState.has_item("makanan_hangat", 1), "Stage 2 Phase 1 starts before MC buys food")
+
+	# 2. Verify SpriteFrames and DialogueBox portraits for Stage 2.
+	var p_sf: SpriteFrames = load("res://core/player/player_sprite_frames.tres") as SpriteFrames
+	_assert_true(p_sf != null and p_sf.has_animation(&"attack"), "Player SpriteFrames includes attack animation")
+	if p_sf != null and p_sf.has_animation(&"attack"):
+		_assert_eq(p_sf.get_frame_count(&"attack"), 6, "Player attack animation has 6 frames")
+		_assert_true(not p_sf.get_animation_loop(&"attack"), "Player attack animation does not loop")
+
+	for sf_path: String in [
+		"res://core/npc/thug_1_sprite_frames.tres",
+		"res://core/npc/thug_2_sprite_frames.tres",
+		"res://core/npc/thug_3_sprite_frames.tres",
+		"res://core/npc/boss_preman_sprite_frames.tres",
+	]:
+		var thug_sf: SpriteFrames = load(sf_path) as SpriteFrames
+		_assert_true(thug_sf != null and thug_sf.has_animation(&"idle") and thug_sf.has_animation(&"walk") and thug_sf.has_animation(&"attack"), "%s has idle/walk/attack animations" % sf_path)
+
+	var laura_sf: SpriteFrames = load("res://core/npc/laura_sprite_frames.tres") as SpriteFrames
+	_assert_true(laura_sf != null and laura_sf.has_animation(&"idle") and laura_sf.has_animation(&"talk"), "Laura SpriteFrames loads cleanly")
+
+	var dlg_box: DialogueBox = DialogueManager._box
+	for dlg_id: String in ["stage2_laura_after_1", "stage2_alley_fail_intro", "stage2_alley_fight_intro"]:
+		_assert_true(DialogueManager.start_dialogue(dlg_id), "%s starts cleanly" % dlg_id)
+		_assert_true(dlg_box != null and dlg_box.portrait_frame.visible and dlg_box.portrait_rect.texture != null, "DialogueBox renders portrait for %s" % dlg_id)
+		DialogueManager.close_dialogue()
+
+	# 3. Verify arena EnemyThug telegraphs before hitting (never instant-hit) and Boss supports 3 HP.
+	var arena: Node2D = Node2D.new()
+	add_child(arena)
+	var player_script: Script = load("res://character_body_2d.gd") as Script
+	var player: CharacterBody2D = CharacterBody2D.new()
+	player.add_to_group("player")
+	player.position = Vector2(500.0, 0.0)
+	player.set_script(player_script)
+	var p_col: CollisionShape2D = CollisionShape2D.new()
+	var p_rect: RectangleShape2D = RectangleShape2D.new()
+	p_rect.size = Vector2(14.0, 14.0)
+	p_col.shape = p_rect
+	player.add_child(p_col)
+	arena.add_child(player)
+
+	var thug_scene: PackedScene = load("res://core/enemies/enemy_thug.tscn") as PackedScene
+	var boss: EnemyThug = thug_scene.instantiate() as EnemyThug
+	boss.position = Vector2.ZERO
+	boss.combat_arena_mode = true
+	boss.max_hp = 3
+	boss.charge_duration = 0.35
+	boss.hurt_invuln_duration = 0.01
+	boss.attack_range = 40.0
+	boss.attack_hit_radius = 45.0
+	arena.add_child(boss)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	player.position = Vector2(16.0, 0.0)
+	_assert_true(boss._handle_body_contact(player), "Arena thug detects contact cleanly")
+	_assert_eq(boss.get_state(), EnemyThug.State.CHARGING, "Arena thug enters CHARGING telegraph instead of instant hit")
+	_assert_eq(int(player.call("get_hp")), 1, "Player takes 0 instant damage on contact while enemy charges")
+	_assert_true(boss.charge_telegraph != null and boss.charge_telegraph.visible, "ChargeTelegraph is visible during boss wind-up")
+
+	_assert_true(boss.take_dash_hit(player, Vector2.RIGHT), "First hit damages 3-HP boss")
+	_assert_eq(boss.get_hp(), 2, "Boss HP drops 3 -> 2")
+	_assert_true(not boss.is_defeated(), "Boss stays alive at 2 HP")
+	await get_tree().create_timer(0.03).timeout
+	boss.take_dash_hit(player, Vector2.RIGHT)
+	_assert_eq(boss.get_hp(), 1, "Boss HP drops 2 -> 1")
+	await get_tree().create_timer(0.03).timeout
+	boss.take_dash_hit(player, Vector2.RIGHT)
+	_assert_eq(boss.get_hp(), 0, "Boss HP drops 1 -> 0")
+	_assert_true(boss.is_defeated(), "Boss is defeated at 0 HP")
+
+	arena.queue_free()
+	await get_tree().process_frame
+
+	# 4. Verify Stage 2 Alley Scene (Phase 4) loads with wide street placeholder, 5 spaced thugs, 3-HP Boss, and Laura.
+	GameState.start_stage_2(4)
+	var alley_packed: PackedScene = load("res://levels/stage_2/stage2_alley_scene.tscn") as PackedScene
+	_assert_true(alley_packed != null, "stage2_alley_scene.tscn loads cleanly")
+	var alley: Node2D = alley_packed.instantiate() as Node2D
+	add_child(alley)
+	await get_tree().process_frame
+	var alley_bg: Sprite2D = alley.get_node_or_null("Background") as Sprite2D
+	_assert_true(alley_bg != null and alley_bg.texture.resource_path.ends_with("bg_street_wide.png"), "Stage 2 alley uses bg_street_wide.png placeholder")
+	_assert_true(alley.get_node_or_null("LauraActor") != null, "Stage 2 alley has LauraActor")
+	var alley_boss: EnemyThug = alley.get_node_or_null("Enemies/BossPreman") as EnemyThug
+	_assert_true(alley_boss != null and alley_boss.max_hp == 3, "Stage 2 alley has 3-HP BossPreman")
+	var thug_xs: Array[float] = []
+	for t_name: String in ["Thug1", "Thug2", "Thug3", "Thug4", "Thug5"]:
+		var t_node: EnemyThug = alley.get_node_or_null("Enemies/" + t_name) as EnemyThug
+		_assert_true(t_node != null, "Stage 2 alley has " + t_name)
+		if t_node != null:
+			thug_xs.append(t_node.position.x)
+	var min_spacing: float = 9999.0
+	for i: int in range(thug_xs.size() - 1):
+		min_spacing = minf(min_spacing, absf(thug_xs[i + 1] - thug_xs[i]))
+	_assert_true(min_spacing >= 150.0, "Stage 2 thugs are well-spaced (min spacing = %.0f px)" % min_spacing)
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	alley.queue_free()
+	await get_tree().process_frame
+
+	# 5. Verify Kos Phase 3 prep items gate Bed rewind until both collected.
+	GameState.start_stage_2(3)
+	var kos_s2: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_s2)
+	await get_tree().process_frame
+	Director.busy = false
+	var bag_item: GroundItem = kos_s2.get_node_or_null("PaperBagItem") as GroundItem
+	var bat_item: GroundItem = kos_s2.get_node_or_null("BaseballBatItem") as GroundItem
+	var s2_kasur: Interactable = kos_s2.get_node_or_null("Kasur") as Interactable
+	_assert_true(bag_item != null and bag_item.visible and bag_item.can_interact(null), "Stage 2 Phase 3 enables PaperBagItem")
+	_assert_true(bat_item != null and bat_item.visible and bat_item.can_interact(null), "Stage 2 Phase 3 enables BaseballBatItem")
+	_assert_true(s2_kasur != null and not s2_kasur.can_interact(null), "Bed rewind stays locked until both prep items collected")
+
+	# Verify order-aware pickup dialogues for both bat-first and bag-first orders.
+	GameState.remove_item("paper_bag", GameState.get_item_count("paper_bag"))
+	GameState.remove_item("baseball_bat", GameState.get_item_count("baseball_bat"))
+	GameState.add_item("baseball_bat", 1)
+	_assert_eq(kos_s2.call("get_stage2_prep_pickup_dialogue", "baseball_bat"), "stage2_kos_got_bat_first", "Collecting bat first points MC to paper bag")
+	GameState.remove_item("baseball_bat", GameState.get_item_count("baseball_bat"))
+	GameState.add_item("paper_bag", 1)
+	_assert_eq(kos_s2.call("get_stage2_prep_pickup_dialogue", "paper_bag"), "stage2_kos_got_paperbag_first", "Collecting paper bag first points MC to baseball bat")
+	GameState.add_item("baseball_bat", 1)
+	_assert_eq(kos_s2.call("get_stage2_prep_pickup_dialogue", "baseball_bat"), "stage2_kos_got_bat_last", "Collecting bat second marks prep complete")
+	_assert_eq(kos_s2.call("get_stage2_prep_pickup_dialogue", "paper_bag"), "stage2_kos_got_paperbag_last", "Collecting paper bag second marks prep complete")
+
+	kos_s2.call("_on_stage2_prep_item_collected", "baseball_bat", 1)
+	_assert_true(bool(GameState.get_flag("stage2_prep_items_ready", false)), "Collecting both items sets stage2_prep_items_ready")
+	_assert_true(s2_kasur.can_interact(null), "Bed rewind unlocks once both prep items are collected")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_s2.queue_free()
+	await get_tree().process_frame
+
+	# 6. Verify Stage 2 Phase 2 (unwinnable) & Phase 5 (Kos sleep finale) load cleanly.
+	GameState.start_stage_2(2)
+	var alley_p2: Node2D = alley_packed.instantiate() as Node2D
+	add_child(alley_p2)
+	await get_tree().process_frame
+	var thug1_p2: EnemyThug = alley_p2.get_node_or_null("Enemies/Thug1") as EnemyThug
+	var boss_p2: EnemyThug = alley_p2.get_node_or_null("Enemies/BossPreman") as EnemyThug
+	_assert_true(thug1_p2 != null and thug1_p2.is_unbeatable and thug1_p2.visible, "Phase 2 marks Thug1 unbeatable")
+	_assert_true(boss_p2 != null and not boss_p2.visible, "Phase 2 hides BossPreman")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	alley_p2.queue_free()
+	await get_tree().process_frame
+
+	GameState.start_stage_2(5)
+	var kos_p5: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_p5)
+	await get_tree().process_frame
+	var p5_kasur: Interactable = kos_p5.get_node_or_null("Kasur") as Interactable
+	_assert_true(p5_kasur != null and p5_kasur.interactable_id == "kasur_s2_end" and p5_kasur.can_interact(null), "Phase 5 configures bed for Stage 2 sleep finale")
+	_assert_true(kos_p5.get_node_or_null("Stage2EndOverlay/EndPanel") != null, "Kos scene includes Stage2EndOverlay")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_p5.queue_free()
+	await get_tree().process_frame
+
+func _test_outfit_consistency_and_stage3_office() -> void:
+	# 1. Verify persistent OutfitState only changes via wardrobe / full Prolog reset.
+	GameState.reset_run_state(true)
+	QuestManager.reset_all_quests()
+	_assert_eq(GameState.get_outfit_state(), GameState.OutfitState.CASUAL, "Full reset starts in OutfitState.CASUAL")
+	_assert_eq(GameState.get_outfit(), "casual", "Full reset returns casual outfit string")
+
+	GameState.set_outfit_from_wardrobe("formal")
+	_assert_eq(GameState.get_outfit_state(), GameState.OutfitState.FORMAL, "Wardrobe changes OutfitState to FORMAL")
+	_assert_eq(GameState.get_outfit(), "formal", "Outfit string reflects FORMAL")
+
+	GameState.start_stage_1(1)
+	_assert_eq(GameState.get_outfit_state(), GameState.OutfitState.FORMAL, "start_stage_1 preserves wardrobe OutfitState")
+	GameState.start_stage_2(1)
+	_assert_eq(GameState.get_outfit_state(), GameState.OutfitState.FORMAL, "start_stage_2 preserves wardrobe OutfitState")
+	GameState.start_stage_3(1)
+	_assert_eq(GameState.get_outfit_state(), GameState.OutfitState.FORMAL, "start_stage_3 preserves wardrobe OutfitState")
+	GameState.reset_run_state(false)
+	_assert_eq(GameState.get_outfit(), "formal", "Soft run reset preserves wardrobe outfit")
+
+	GameState.set_outfit_from_wardrobe("casual")
+	GameState.start_stage_3(1)
+	_assert_eq(GameState.get_outfit(), "casual", "Stage transitions preserve CASUAL choice too")
+	GameState.reset_run_state(true)
+	_assert_eq(GameState.get_outfit_state(), GameState.OutfitState.CASUAL, "Full Prolog reset restores OutfitState.CASUAL")
+
+	# 2. Verify casual extra SpriteFrames, formal attack frames, and Stage 3 portraits/assets.
+	var casual_extra: SpriteFrames = load("res://core/player/protagonist_casual_extra_frames.tres") as SpriteFrames
+	_assert_true(casual_extra != null, "protagonist_casual_extra_frames.tres loads")
+	if casual_extra != null:
+		for anim_name: StringName in [&"sit", &"hand_action", &"hand_glow"]:
+			_assert_true(casual_extra.has_animation(anim_name), "Casual extra SpriteFrames has %s" % String(anim_name))
+
+	var formal_frames: SpriteFrames = load("res://core/player/protagonist_interview_frames.tres") as SpriteFrames
+	_assert_true(formal_frames != null and formal_frames.has_animation(&"attack"), "Formal outfit SpriteFrames has attack animation")
+	if formal_frames != null and formal_frames.has_animation(&"attack"):
+		_assert_eq(formal_frames.get_frame_count(&"attack"), 6, "Formal attack has 6 frames")
+		_assert_true(not formal_frames.get_animation_loop(&"attack"), "Formal attack does not loop")
+
+	var dlg_box_script: Script = load("res://ui/dialogue_box/dialogue_box.gd") as Script
+	_assert_true(dlg_box_script != null, "dialogue_box.gd loads")
+	if dlg_box_script != null:
+		var atlases: Dictionary = dlg_box_script.get("PORTRAIT_ATLASES") as Dictionary
+		for key: String in ["dimas", "rekan", "atasan"]:
+			_assert_true(atlases.has(key), "Portrait atlas registered for " + key)
+
+	for quest_path: String in [
+		"res://data/quests/stage3_1_hari_kerja.tres",
+		"res://data/quests/stage3_1b_ke_kantor.tres",
+		"res://data/quests/stage3_2a_tugas_sendiri.tres",
+		"res://data/quests/stage3_2_cari_dokumen.tres",
+		"res://data/quests/stage3_4_multitasking.tres",
+		"res://data/quests/stage3_4b_cukup.tres",
+		"res://data/quests/stage3_5_pulang_lelah.tres"
+	]:
+		_assert_true(ResourceLoader.exists(quest_path), "Stage 3 quest exists: " + quest_path)
+
+	# 3. Verify Stage 3 Phase 1 Kos keeps Lemari enabled and syncs ExtraActionSprite outfit.
+	GameState.reset_run_state(true)
+	GameState.set_outfit_from_wardrobe("formal")
+	GameState.start_stage_3(1)
+	var kos_s3_p1: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_s3_p1)
+	await get_tree().process_frame
+	var lemari_p1: Interactable = kos_s3_p1.get_node_or_null("Lemari") as Interactable
+	var extra_p1: AnimatedSprite2D = kos_s3_p1.get_node_or_null("CharacterBody2D/ExtraActionSprite") as AnimatedSprite2D
+	_assert_true(lemari_p1 != null and lemari_p1.enabled, "Stage 3 Phase 1 keeps Lemari enabled")
+	_assert_true(extra_p1 != null and extra_p1.sprite_frames.resource_path.ends_with("protagonist_extra_frames.tres"), "Formal outfit syncs ExtraActionSprite")
+	var gate_formal: Dictionary = kos_s3_p1.call("_evaluate_kos_door_gate") as Dictionary
+	_assert_true(bool(gate_formal.get("allowed", false)), "Kos door allows Stage 3 exit when formal")
+	_assert_eq(gate_formal.get("notify_id", ""), "pintu_keluar_s3", "Kos door notifies pintu_keluar_s3")
+
+	GameState.set_outfit_from_wardrobe("casual")
+	_assert_true(extra_p1 != null and extra_p1.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "Casual outfit syncs ExtraActionSprite")
+	var gate_casual: Dictionary = kos_s3_p1.call("_evaluate_kos_door_gate") as Dictionary
+	_assert_true(not bool(gate_casual.get("allowed", true)), "Kos door blocks Stage 3 exit when casual")
+	_assert_eq(gate_casual.get("dialogue_id", ""), "stage3_kos_morning_casual", "Kos door prompts formal wear when casual")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_s3_p1.queue_free()
+	await get_tree().process_frame
+
+	# 4. Verify Street Stage 3 Phase 1 routes PintuKantor to stage3_office_scene.tscn.
+	GameState.set_outfit_from_wardrobe("formal")
+	GameState.start_stage_3(1)
+	var street_s3: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_s3)
+	await get_tree().process_frame
+	var office_door: RoomExitDoor = street_s3.get_node_or_null("PintuKantor") as RoomExitDoor
+	_assert_true(office_door != null and office_door.next_scene_path == "res://levels/stage_3/stage3_office_scene.tscn", "Stage 3 Street routes PintuKantor to Stage 3 Office")
+	_assert_eq(office_door.next_spawn_name, "SpawnEntry", "Stage 3 Street sets SpawnEntry on PintuKantor")
+	var street_gate: Dictionary = street_s3.call("_evaluate_office_door_gate") as Dictionary
+	_assert_true(bool(street_gate.get("allowed", false)), "PintuKantor gate allows entry in Stage 3 Phase 1")
+	_assert_eq(street_gate.get("notify_id", ""), "pintu_kantor_s3", "PintuKantor notifies pintu_kantor_s3")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_s3.queue_free()
+	await get_tree().process_frame
+
+	# 5. Verify Stage 3 Office Scene uses single office background + loads Phases 2, 3, and 4 cleanly.
+	var s3_script_src: String = FileAccess.get_file_as_string("res://levels/stage_3/stage3_office_scene.gd")
+	_assert_true(not s3_script_src.contains("bg_office_workspace_noon.png") and not s3_script_src.contains("bg_office_workspace_evening.png"), "Stage 3 Office keeps unified office background without swapping to noon/evening art")
+
+	GameState.start_stage_3(2)
+	var office_packed: PackedScene = load("res://levels/stage_3/stage3_office_scene.tscn") as PackedScene
+	_assert_true(office_packed != null, "stage3_office_scene.tscn loads")
+	var office_p2: Node2D = office_packed.instantiate() as Node2D
+	add_child(office_p2)
+	await get_tree().process_frame
+	var office_bg: Sprite2D = office_p2.get_node_or_null("Background") as Sprite2D
+	_assert_true(office_bg != null and office_bg.texture.resource_path.ends_with("bg_office_workspace_morning.png"), "Stage 3 Office uses bg_office_workspace_morning.png")
+	for node_path: String in [
+		"TimeModulate",
+		"DimasActor",
+		"CoworkerActor",
+		"BossActor",
+		"BlueFolderProp",
+		"MessyPapers",
+		"Spots/SpotFilingLeft",
+		"Spots/SpotDimasDesk",
+		"Spots/SpotMCDesk",
+		"Spots/SpotCoworkerDesk",
+		"Spots/SpotCoolerCorner",
+		"OfficeHUD/WorkStatusPanel",
+		"OfficeHUD/NotifStack",
+		"OfficeHUD/FrustrationVignette"
+	]:
+		_assert_true(office_p2.get_node_or_null(node_path) != null, "Stage 3 Office has " + node_path)
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	office_p2.queue_free()
+	await get_tree().process_frame
+
+	GameState.start_stage_3(3)
+	var office_p3: Node2D = office_packed.instantiate() as Node2D
+	add_child(office_p3)
+	await get_tree().process_frame
+	_assert_true(office_p3 != null and GameState.get_stage_3_phase() == 3, "Stage 3 Office Phase 3 (Loop 2) loads cleanly")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	office_p3.queue_free()
+	await get_tree().process_frame
+
+	GameState.start_stage_3(4)
+	_assert_true(not GameState.has_skill("hyper_focus"), "start_stage_3(4) does not unlock Hyper-Focus before final task Attempt 1 timeout")
+	var office_p4: Node2D = office_packed.instantiate() as Node2D
+	add_child(office_p4)
+	await get_tree().process_frame
+	_assert_true(office_p4 != null and office_p4.get_node_or_null("OfficeHUD/WorkStatusPanel") != null, "Stage 3 Office Phase 4 (Loop 3) loads cleanly with HUD")
+	_assert_true(office_p4.get_node_or_null("OfficeHUD/WorkMinigamePanel/Margin/VBox/BarTrack/GreenZone") != null, "Stage 3 Office has timing-bar GreenZone")
+	_assert_true(office_p4.get_node_or_null("OfficeHUD/WorkMinigamePanel/Margin/VBox/BarTrack/Cursor") != null, "Stage 3 Office has timing-bar Cursor")
+
+	# Unit-test the green-zone timing-bar minigame hit/miss and input lock behavior.
+	var mg_hits_seen: Array[int] = [0]
+	var mg_done_seen: Array[bool] = [false]
+	office_p4.call(
+		"open_work_minigame",
+		"Test Task",
+		2,
+		1.0,
+		0.25,
+		func() -> void: mg_hits_seen[0] += 1,
+		func() -> void: mg_done_seen[0] = true
+	)
+	_assert_true(bool(office_p4.call("is_minigame_active")), "Timing-bar minigame activates cleanly")
+	_assert_true(GameState.minigame_active, "Timing-bar minigame sets GameState.minigame_active")
+
+	var zone_start: float = float(office_p4.get("_mg_zone_start"))
+	office_p4.set("_mg_cursor_t", 0.0 if zone_start > 0.1 else 0.99)
+	_assert_true(not bool(office_p4.call("attempt_minigame_hit")), "Timing-bar hit outside green zone returns false")
+	_assert_eq(mg_hits_seen[0], 0, "Miss does not advance work progress")
+
+	office_p4.set("_mg_cursor_t", zone_start + 0.08)
+	_assert_true(bool(office_p4.call("attempt_minigame_hit")), "Timing-bar hit inside green zone returns true")
+	_assert_eq(mg_hits_seen[0], 1, "Green-zone hit increments work progress")
+
+	zone_start = float(office_p4.get("_mg_zone_start"))
+	office_p4.set("_mg_cursor_t", zone_start + 0.08)
+	_assert_true(bool(office_p4.call("attempt_minigame_hit")), "Second green-zone hit completes minigame")
+	_assert_eq(mg_hits_seen[0], 2, "Second hit increments progress to 2")
+	_assert_true(mg_done_seen[0], "Completion callback fires on final green-zone hit")
+	_assert_true(not bool(office_p4.call("is_minigame_active")) and not GameState.minigame_active, "Minigame closes and releases lock on completion")
+
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	office_p4.queue_free()
+	await get_tree().process_frame
+
+	GameState.start_stage_3(4, 4)
+	_assert_true(not GameState.has_skill("hyper_focus"), "start_stage_3(4, 4) Loop 4A keeps Hyper-Focus locked before timeout")
+
+	GameState.start_stage_3(4, 5)
+	_assert_true(GameState.has_skill("hyper_focus"), "start_stage_3(4, 5) unlocks Hyper-Focus for Loop 4B")
+	var office_4b: Node2D = office_packed.instantiate() as Node2D
+	add_child(office_4b)
+	await get_tree().process_frame
+	office_4b.set("_loop", 5)
+	office_4b.set("_resolving_sequence", false)
+	office_4b.set("_dimas_folder_delivered", true)
+	office_4b.set("_rina_helped", false)
+	office_4b.set("_mc_hits", 0)
+	office_4b.call("_check_l4b_all_done")
+	_assert_true(not bool(office_4b.get("_resolving_sequence")), "Loop 4B does not end prematurely after Dimas folder alone")
+	office_4b.set("_rina_helped", true)
+	office_4b.set("_mc_hits", 2)
+	office_4b.call("_check_l4b_all_done")
+	_assert_true(not bool(office_4b.get("_resolving_sequence")), "Loop 4B requires all 3 MC desk hits before aftermath")
+	office_4b.set("_mc_hits", 3)
+	office_4b.call("_check_l4b_all_done")
+	_assert_true(bool(office_4b.get("_resolving_sequence")), "Loop 4B triggers aftermath once Dimas, Rina, and MC desk are all done")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	office_4b.queue_free()
+	await get_tree().process_frame
+
+	GameState.start_stage_3(4, 6)
+	_assert_true(GameState.has_skill("hyper_focus"), "start_stage_3(4, 6) keeps Hyper-Focus unlocked for Loop 5 Enlightenment")
+	var office_5: Node2D = office_packed.instantiate() as Node2D
+	add_child(office_5)
+	await get_tree().process_frame
+	_assert_true(office_5 != null and int(GameState.get_flag("stage3_office_loop", 0)) == 6, "Stage 3 Office Enlightenment Cycle (loop 6) loads cleanly")
+	var boss_s3: Node2D = office_5.get_node_or_null("BossActor") as Node2D
+	_assert_true(boss_s3 != null and boss_s3.position.x >= 560.0, "Stage 3 BossActor spawns on right side facing left")
+	_assert_true(s3_script_src.contains("boss_actor.position = Vector2(604.0, 240.0)"), "Stage 3 _enter_boss_npc enters from right x=604")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	office_5.queue_free()
+	await get_tree().process_frame
+
+	# Verify secondary/cutscene sprite outfit sync across Park, OfficeBoss, and OfficeWorkspace scenes.
+	GameState.reset_run_state(true)
+	GameState.set_outfit_from_wardrobe("casual")
+	GameState.start_stage_1(1)
+	var park_casual: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_casual)
+	await get_tree().process_frame
+	var park_sit: AnimatedSprite2D = park_casual.get_node_or_null("CharacterBody2D/SitSprite") as AnimatedSprite2D
+	_assert_true(park_sit != null and park_sit.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "ParkScene SitSprite syncs casual outfit")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	park_casual.queue_free()
+	await get_tree().process_frame
+
+	GameState.reset_run_state(true)
+	GameState.set_outfit_from_wardrobe("casual")
+	var boss_casual: Node2D = (load("res://levels/stage_1/office_boss_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(boss_casual)
+	await get_tree().process_frame
+	var boss_walk: AnimatedSprite2D = boss_casual.get_node_or_null("MCActor/WalkSprite") as AnimatedSprite2D
+	var boss_sit: AnimatedSprite2D = boss_casual.get_node_or_null("MCActor/SitSprite") as AnimatedSprite2D
+	_assert_true(boss_walk != null and boss_walk.sprite_frames.resource_path.ends_with("player_sprite_frames.tres"), "OfficeBossScene WalkSprite syncs casual outfit")
+	_assert_true(boss_sit != null and boss_sit.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "OfficeBossScene SitSprite syncs casual outfit")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	boss_casual.queue_free()
+	await get_tree().process_frame
+
+	GameState.set_outfit_from_wardrobe("formal")
+	var work_formal: Node2D = (load("res://levels/stage_1/office_workspace_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(work_formal)
+	await get_tree().process_frame
+	var work_sit: AnimatedSprite2D = work_formal.get_node_or_null("MCSit") as AnimatedSprite2D
+	_assert_true(work_sit != null and work_sit.sprite_frames.resource_path.ends_with("protagonist_extra_frames.tres"), "OfficeWorkspaceScene MCSit syncs formal outfit")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	work_formal.queue_free()
+	await get_tree().process_frame
+
+	# 6. Verify Stage 3 ending now routes to street -> park bridge instead of Kos burnout.
+	_assert_true(s3_script_src.contains("stage3_l5_head_to_park") and s3_script_src.contains("\"res://levels/stage_1/street_scene.tscn\", \"SpawnFromOffice\""), "Stage 3 Office ending routes to street_scene.tscn SpawnFromOffice")
+
+	GameState.start_stage_3(5)
+	var street_s3_end: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_s3_end)
+	await get_tree().process_frame
+	var s3_portal: EdgePortal = street_s3_end.get_node_or_null("ParkPortal") as EdgePortal
+	_assert_true(s3_portal != null and s3_portal.target_scene_path == "res://levels/stage_1/park_scene.tscn", "Stage 3 Phase 5 Street opens ParkPortal toward park_scene.tscn")
+	_assert_true(not bool(street_s3_end.call("_should_block_park_portal", null)), "Stage 3 Phase 5 allows walking through ParkPortal")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_s3_end.queue_free()
+	await get_tree().process_frame
+
+	GameState.reset_run_state(true)
+	QuestManager.reset_all_quests()
+
+func _test_stage3_park_bridge_and_stage4_cafe() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. Verify Stage 3->Park quest and all Stage 4 quests & dialogues load cleanly.
+	for qid: String in [
+		"stage3_5_ke_taman",
+		"stage4_1_temui_laura",
+		"stage4_2_persiapan_kencan",
+		"stage4_2_c2_dompet",
+		"stage4_2_c3_kunci",
+		"stage4_2_c4_buru",
+		"stage4_2b_ke_kafe",
+		"stage4_3_kencan_awal",
+	]:
+		_assert_true(QuestManager.get_quest_data(qid) != null, "QuestManager loads %s.tres" % qid)
+	_assert_true(QuestManager.get_quest_data("stage4_1_temui_rina") == null, "Stale stage4_1_temui_rina quest is not loaded")
+	_assert_true(QuestManager.get_quest_data("stage4_4_kencan_sempurna") == null, "Obsolete stage4_4_kencan_sempurna quest is not loaded")
+
+	for dlg_id: String in [
+		"stage3_l5_head_to_park",
+		"stage3_street_to_park",
+		"stage3_street_go_park",
+		"stage4_park_mc_sit",
+		"stage4_park_laura_meet",
+		"stage4_park_laura_talk",
+		"stage4_park_deal",
+		"stage4_c1_kos_intro",
+		"stage4_c1_kos_got_parfum",
+		"stage4_c1_kos_need_parfum",
+		"stage4_s2_c1_forgot_wallet",
+		"stage4_c2_kos_intro",
+		"stage4_c2_kos_got_dompet",
+		"stage4_c2_kos_need_dompet",
+		"stage4_s2_c2_forgot_perfume",
+		"stage4_s2_c2_forgot_key",
+		"stage4_c3_kos_intro",
+		"stage4_c3_kos_got_kunci_first",
+		"stage4_c3_kos_got_dompet_first",
+		"stage4_c3_kos_got_both",
+		"stage4_c3_kos_need_both",
+		"stage4_s2_c3_fall_stain",
+		"stage4_c4_kos_intro",
+		"stage4_street_go_cafe",
+		"stage4_cafe_arrive",
+		"stage4_cafe_laura_joke",
+		"stage4_cafe_almost_rewind",
+		"stage4_cafe_laura_onesock",
+		"stage4_cafe_onesock_after",
+		"stage4_cafe_order",
+		"stage4_cafe_serve_warm",
+		"stage4_cafe_serve_fun",
+		"stage4_cafe_happy_end",
+		"stage4_cafe_honest_end",
+	]:
+		_assert_true(DialogueManager.has_dialogue(dlg_id), "DialogueManager loads %s" % dlg_id)
+
+	# 2. Verify Laura SpriteFrames, portraits, Stage 4 dialogue speakers, and GameState.start_stage_4 outfit preservation.
+	var laura_sf: SpriteFrames = load("res://core/npc/laura_sprite_frames.tres") as SpriteFrames
+	_assert_true(laura_sf != null, "laura_sprite_frames.tres loads cleanly")
+	if laura_sf != null:
+		for anim_name: StringName in [&"idle", &"walk", &"talk", &"sit"]:
+			_assert_true(laura_sf.has_animation(anim_name), "laura_sprite_frames.tres has %s animation" % String(anim_name))
+
+	var dlg_box_script: Script = load("res://ui/dialogue_box/dialogue_box.gd") as Script
+	if dlg_box_script != null:
+		var atlases: Dictionary = dlg_box_script.get("PORTRAIT_ATLASES") as Dictionary
+		for key: String in ["laura", "barista"]:
+			_assert_true(atlases.has(key), "Portrait atlas registered for " + key)
+		_assert_true(not atlases.has("rina"), "Stage-4-only rina portrait atlas removed while rekan stays intact")
+
+	for all_id: String in DialogueManager.get_all_dialogue_ids():
+		if all_id.begins_with("stage4_"):
+			var blk: Dictionary = DialogueManager.get_dialogue_block(all_id)
+			var lines: Array = blk.get("lines", []) as Array
+			for line_var: Variant in lines:
+				if line_var is Dictionary:
+					var line_dict: Dictionary = line_var as Dictionary
+					_assert_true(String(line_dict.get("speaker", "")) != "SPEAKER_RINA", "Stage 4 block %s has no SPEAKER_RINA" % all_id)
+					_assert_true(String(line_dict.get("portrait", "")) != "rina", "Stage 4 block %s has no rina portrait" % all_id)
+
+	for laura_dlg_id: String in [
+		"stage4_park_laura_meet",
+		"stage4_park_laura_talk",
+		"stage4_cafe_laura_joke",
+		"stage4_cafe_laura_onesock",
+		"stage4_cafe_happy_end",
+		"stage4_cafe_honest_end",
+	]:
+		var lblk: Dictionary = DialogueManager.get_dialogue_block(laura_dlg_id)
+		var found_laura: bool = false
+		for line_var: Variant in (lblk.get("lines", []) as Array):
+			if line_var is Dictionary:
+				var ld: Dictionary = line_var as Dictionary
+				if String(ld.get("speaker", "")) == "SPEAKER_LAURA" and String(ld.get("portrait", "")) == "laura":
+					found_laura = true
+					break
+		_assert_true(found_laura, "Stage 4 block %s uses SPEAKER_LAURA and laura portrait" % laura_dlg_id)
+
+	GameState.set_outfit_from_wardrobe("formal")
+	GameState.start_stage_4(1)
+	_assert_true(GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 1, "start_stage_4(1) activates Stage 4 Phase 1")
+	_assert_eq(GameState.get_outfit(), "formal", "start_stage_4 preserves wardrobe OutfitState")
+	_assert_true(GameState.can_run() and GameState.has_skill("dash") and GameState.has_skill("hyper_focus"), "start_stage_4 keeps run, dash, and hyper_focus unlocked")
+
+	# 3. Verify Stage 3 Phase 5 Street -> ParkPortal triggers Stage 4 Phase 1 cleanly.
+	GameState.start_stage_3(5)
+	var street_bridge: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_bridge)
+	await get_tree().process_frame
+	var kafe_door_s3: RoomExitDoor = street_bridge.get_node_or_null("PintuKafe") as RoomExitDoor
+	_assert_true(kafe_door_s3 != null and not kafe_door_s3.enabled, "PintuKafe stays disabled outside Stage 4")
+	street_bridge.call("_on_park_portal_triggered", "res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
+	_assert_true(GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 1, "Crossing ParkPortal in Stage 3 Phase 5 switches directly into Stage 4 Phase 1")
+	_assert_true(not GameState.is_stage_3_active(), "Stage 3 deactivates upon entering Stage 4")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_bridge.queue_free()
+	await get_tree().process_frame
+
+	# 4. Verify ParkScene Stage 4 Phase 1 loads with TimeModulate & LauraActor and skips Prolog butterfly cutscene.
+	GameState.start_stage_4(1)
+	GameState.set_flag("office_rejected_done", true)
+	GameState.set_flag("park_cutscene_done", false)
+	var park_s4: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_s4)
+	await get_tree().process_frame
+	_assert_true(park_s4.get_node_or_null("TimeModulate") != null, "ParkScene has TimeModulate node")
+	_assert_true(park_s4.get_node_or_null("LauraActor/AnimatedSprite2D") != null, "ParkScene has LauraActor")
+	var bfly_node: Node2D = park_s4.get_node_or_null("AngelButterfly") as Node2D
+	_assert_true(bfly_node != null and not bfly_node.visible, "Stage 4 Park does not trigger Prolog butterfly cutscene")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	park_s4.queue_free()
+	await get_tree().process_frame
+
+	# 5. Verify Kos Stage 4 Phase 2 across all 4 rewind prep cycles + Prolog disable check.
+	# Cycle 1: Perfume enabled, Wallet untouched decor, Key hidden.
+	GameState.start_stage_4(2, 1)
+	var kos_c1: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_c1)
+	await get_tree().process_frame
+	Director.busy = false
+	var c1_parfum: GroundItem = kos_c1.get_node_or_null("ParfumItem") as GroundItem
+	var c1_dompet: GroundItem = kos_c1.get_node_or_null("DompetItem") as GroundItem
+	var c1_kunci: GroundItem = kos_c1.get_node_or_null("KunciKost") as GroundItem
+	_assert_true(c1_parfum != null and c1_parfum.visible and c1_parfum.can_interact(null), "Cycle 1 enables ParfumItem")
+	_assert_true(c1_dompet != null and c1_dompet.visible and not c1_dompet.can_interact(null), "Cycle 1 leaves DompetItem visible but non-interactable")
+	_assert_true(c1_kunci != null and not c1_kunci.visible and not c1_kunci.can_interact(null), "Cycle 1 hides KunciKost")
+	_assert_true(not bool((kos_c1.call("_evaluate_kos_door_gate") as Dictionary).get("allowed", true)), "Cycle 1 blocks exit before Parfum collected")
+	GameState.add_item("parfum_raka", 1)
+	_assert_eq(kos_c1.call("get_stage4_prep_pickup_dialogue", "parfum_raka"), "stage4_c1_kos_got_parfum", "Cycle 1 plays got-parfum dialogue")
+	_assert_true(bool((kos_c1.call("_evaluate_kos_door_gate") as Dictionary).get("allowed", false)), "Cycle 1 allows exit after Parfum collected")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_c1.queue_free()
+	await get_tree().process_frame
+
+	# Cycle 2: Wallet enabled, Perfume & Key visible decor (left behind).
+	GameState.start_stage_4(2, 2)
+	var kos_c2: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_c2)
+	await get_tree().process_frame
+	Director.busy = false
+	var c2_parfum: GroundItem = kos_c2.get_node_or_null("ParfumItem") as GroundItem
+	var c2_dompet: GroundItem = kos_c2.get_node_or_null("DompetItem") as GroundItem
+	var c2_kunci: GroundItem = kos_c2.get_node_or_null("KunciKost") as GroundItem
+	_assert_true(c2_dompet != null and c2_dompet.visible and c2_dompet.can_interact(null), "Cycle 2 enables DompetItem")
+	_assert_true(c2_parfum != null and c2_parfum.visible and not c2_parfum.can_interact(null), "Cycle 2 keeps ParfumItem untouched decor")
+	_assert_true(c2_kunci != null and c2_kunci.visible and not c2_kunci.can_interact(null), "Cycle 2 leaves KunciKost non-interactable decor")
+	_assert_true(not bool((kos_c2.call("_evaluate_kos_door_gate") as Dictionary).get("allowed", true)), "Cycle 2 blocks exit before Dompet collected")
+	GameState.add_item("dompet_raka", 1)
+	_assert_eq(kos_c2.call("get_stage4_prep_pickup_dialogue", "dompet_raka"), "stage4_c2_kos_got_dompet", "Cycle 2 plays got-dompet dialogue")
+	_assert_true(bool((kos_c2.call("_evaluate_kos_door_gate") as Dictionary).get("allowed", false)), "Cycle 2 allows exit after Dompet collected")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_c2.queue_free()
+	await get_tree().process_frame
+
+	# Cycle 3: Both KunciKost & DompetItem enabled, Parfum untouched decor.
+	GameState.start_stage_4(2, 3)
+	var kos_c3: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_c3)
+	await get_tree().process_frame
+	Director.busy = false
+	var c3_parfum: GroundItem = kos_c3.get_node_or_null("ParfumItem") as GroundItem
+	var c3_dompet: GroundItem = kos_c3.get_node_or_null("DompetItem") as GroundItem
+	var c3_kunci: GroundItem = kos_c3.get_node_or_null("KunciKost") as GroundItem
+	_assert_true(c3_dompet != null and c3_dompet.visible and c3_dompet.can_interact(null), "Cycle 3 enables DompetItem")
+	_assert_true(c3_kunci != null and c3_kunci.visible and c3_kunci.can_interact(null), "Cycle 3 enables KunciKost")
+	_assert_true(c3_parfum != null and c3_parfum.visible and not c3_parfum.can_interact(null), "Cycle 3 leaves ParfumItem non-interactable")
+	_assert_true(not bool((kos_c3.call("_evaluate_kos_door_gate") as Dictionary).get("allowed", true)), "Cycle 3 blocks exit before Kunci and Dompet collected")
+	GameState.add_item("kunci_kost", 1)
+	_assert_eq(kos_c3.call("get_stage4_prep_pickup_dialogue", "kunci_kost"), "stage4_c3_kos_got_kunci_first", "Cycle 3 prompts dompet after kunci")
+	_assert_true(not bool((kos_c3.call("_evaluate_kos_door_gate") as Dictionary).get("allowed", true)), "Cycle 3 still blocks exit with only kunci")
+	GameState.add_item("dompet_raka", 1)
+	_assert_eq(kos_c3.call("get_stage4_prep_pickup_dialogue", "dompet_raka"), "stage4_c3_kos_got_both", "Cycle 3 marks both collected")
+	var c3_gate: Dictionary = kos_c3.call("_evaluate_kos_door_gate") as Dictionary
+	_assert_true(bool(c3_gate.get("allowed", false)) and c3_gate.get("notify_id", "") == "pintu_keluar_s4", "Cycle 3 allows exit once both collected")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_c3.queue_free()
+	await get_tree().process_frame
+
+	# Cycle 4: Wallet & Key already in pocket, no perfume, door immediately open.
+	GameState.start_stage_4(2, 4)
+	var kos_c4: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_c4)
+	await get_tree().process_frame
+	Director.busy = false
+	_assert_true(GameState.has_item("dompet_raka", 1) and GameState.has_item("kunci_kost", 1) and not GameState.has_item("parfum_raka", 1), "Cycle 4 starts with wallet & key in pocket and no perfume")
+	var c4_gate: Dictionary = kos_c4.call("_evaluate_kos_door_gate") as Dictionary
+	_assert_true(bool(c4_gate.get("allowed", false)) and c4_gate.get("notify_id", "") == "pintu_keluar_s4", "Cycle 4 allows immediate Kos exit")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_c4.queue_free()
+	await get_tree().process_frame
+
+	# Verify Prolog disables Stage 4 DompetItem and ParfumItem cleanly.
+	_reset_all()
+	var kos_prolog: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_prolog)
+	await get_tree().process_frame
+	var dompet_prolog: GroundItem = kos_prolog.get_node_or_null("DompetItem") as GroundItem
+	var parfum_prolog: GroundItem = kos_prolog.get_node_or_null("ParfumItem") as GroundItem
+	_assert_true(dompet_prolog != null and not dompet_prolog.can_interact(null) and not dompet_prolog.visible, "DompetItem stays disabled and hidden in Prolog")
+	_assert_true(parfum_prolog != null and not parfum_prolog.can_interact(null) and not parfum_prolog.visible, "ParfumItem stays disabled and hidden in Prolog")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_prolog.queue_free()
+	await get_tree().process_frame
+
+	# 6. Verify Street Stage 4 Phase 2 PuddleHazard, rewind props, and PintuKafe Cycle 4 gating.
+	GameState.start_stage_4(2, 1)
+	var street_c1: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_c1)
+	await get_tree().process_frame
+	for s_node: String in [
+		"PuddleHazard",
+		"CharacterBody2D/ExtraActionSprite",
+		"CharacterBody2D/HandGlowLight",
+		"CharacterBody2D/ShirtStainProp",
+	]:
+		_assert_true(street_c1.get_node_or_null(s_node) != null, "Street has " + s_node)
+	var puddle_c1: Node2D = street_c1.get_node_or_null("PuddleHazard") as Node2D
+	_assert_true(puddle_c1 != null and not puddle_c1.visible, "PuddleHazard stays hidden in Cycle 1")
+	_assert_true(not bool((street_c1.call("_evaluate_cafe_door_gate") as Dictionary).get("allowed", true)), "PintuKafe blocks entry before Cycle 4")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_c1.queue_free()
+	await get_tree().process_frame
+
+	GameState.start_stage_4(2, 4)
+	var street_c4: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_c4)
+	await get_tree().process_frame
+	var puddle_c4: Node2D = street_c4.get_node_or_null("PuddleHazard") as Node2D
+	_assert_true(puddle_c4 != null and puddle_c4.visible, "PuddleHazard is visible in Cycles 3-4")
+	var kafe_door: RoomExitDoor = street_c4.get_node_or_null("PintuKafe") as RoomExitDoor
+	_assert_true(kafe_door != null and kafe_door.enabled, "Stage 4 Phase 2 Street enables PintuKafe")
+	if kafe_door != null:
+		_assert_eq(kafe_door.next_scene_path, "res://levels/stage_4/stage4_cafe_scene.tscn", "PintuKafe routes to stage4_cafe_scene.tscn")
+		_assert_eq(kafe_door.next_spawn_name, "SpawnDoor", "PintuKafe sets SpawnDoor spawn point")
+	var kafe_gate: Dictionary = street_c4.call("_evaluate_cafe_door_gate") as Dictionary
+	_assert_true(bool(kafe_gate.get("allowed", false)), "PintuKafe gate allows entry in Cycle 4")
+	_assert_eq(kafe_gate.get("notify_id", ""), "pintu_kafe", "PintuKafe notifies pintu_kafe")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_c4.queue_free()
+	await get_tree().process_frame
+
+	# 7. Verify Stage 4 Cafe Date scene loads with MessyHairProp, syncs outfits, and runs steady-tray minigame.
+	var cafe_packed: PackedScene = load("res://levels/stage_4/stage4_cafe_scene.tscn") as PackedScene
+	_assert_true(cafe_packed != null, "stage4_cafe_scene.tscn loads cleanly")
+	GameState.set_outfit_from_wardrobe("casual")
+	GameState.start_stage_4(3)
+	var cafe_s4: Node2D = cafe_packed.instantiate() as Node2D
+	add_child(cafe_s4)
+	await get_tree().process_frame
+	for node_path: String in [
+		"TimeModulate",
+		"LauraActor/AnimatedSprite2D",
+		"BaristaActor",
+		"TableOrderProps",
+		"CharacterBody2D/MessyHairProp",
+		"CharacterBody2D/SitSprite",
+		"CharacterBody2D/ExtraActionSprite",
+		"CharacterBody2D/TrayProp",
+		"Spots/SpotLauraTable",
+		"Spots/SpotCounter",
+		"CafeHUD/StatusPanel",
+		"CafeHUD/TrayMinigamePanel/Margin/VBox/BarTrack/GreenZone",
+		"CafeHUD/TrayMinigamePanel/Margin/VBox/BarTrack/Cursor",
+		"Stage4EndOverlay/EndPanel",
+	]:
+		_assert_true(cafe_s4.get_node_or_null(node_path) != null, "Stage 4 Cafe has " + node_path)
+	var messy_hair: Node2D = cafe_s4.get_node_or_null("CharacterBody2D/MessyHairProp") as Node2D
+	_assert_true(messy_hair != null and messy_hair.visible, "MessyHairProp is visible on arrival at cafe")
+	_assert_true(cafe_s4.get_node_or_null("SpillMark") == null, "Legacy SpillMark removed from cafe scene")
+
+	var cafe_sit_casual: AnimatedSprite2D = cafe_s4.get_node_or_null("CharacterBody2D/SitSprite") as AnimatedSprite2D
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "Cafe SitSprite syncs casual outfit")
+	GameState.set_outfit_from_wardrobe("formal")
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_extra_frames.tres"), "Cafe SitSprite updates dynamically to formal outfit")
+
+	var tray_hits: Array[int] = [0]
+	var tray_done: Array[bool] = [false]
+	cafe_s4.call(
+		"open_tray_minigame",
+		"Test Tray",
+		2,
+		1.0,
+		0.25,
+		func() -> void: tray_hits[0] += 1,
+		func() -> void: tray_done[0] = true
+	)
+	_assert_true(bool(cafe_s4.call("is_minigame_active")) and GameState.minigame_active, "Tray minigame activates and locks world interaction")
+	var t_zone: float = float(cafe_s4.get("_mg_zone_start"))
+	cafe_s4.set("_mg_cursor_t", 0.0 if t_zone > 0.1 else 0.99)
+	_assert_true(not bool(cafe_s4.call("attempt_tray_hit")), "Tray hit outside green zone returns false")
+	_assert_eq(tray_hits[0], 0, "Miss does not advance tray hits")
+	cafe_s4.set("_mg_cursor_t", t_zone + 0.08)
+	_assert_true(bool(cafe_s4.call("attempt_tray_hit")), "Tray hit inside green zone returns true")
+	_assert_eq(tray_hits[0], 1, "First tray hit increments progress")
+	t_zone = float(cafe_s4.get("_mg_zone_start"))
+	cafe_s4.set("_mg_cursor_t", t_zone + 0.08)
+	_assert_true(bool(cafe_s4.call("attempt_tray_hit")), "Second tray hit completes tray minigame")
+	_assert_true(tray_done[0], "Tray completion callback fires")
+	_assert_true(not bool(cafe_s4.call("is_minigame_active")) and not GameState.minigame_active, "Tray minigame closes and releases lock")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	cafe_s4.queue_free()
+	await get_tree().process_frame
+
+	GameState.reset_run_state(true)
+	QuestManager.reset_all_quests()
+
+func _test_stage5_biggest_storm_and_ending() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. Verify Stage 5 quests, dialogues, portrait atlas, and state helpers.
+	for qid: String in [
+		"stage5_1_badai_kantor",
+		"stage5_1b_pilah_tugas",
+		"stage5_2_ke_taman",
+		"stage5_3_datang_apa_adanya",
+	]:
+		_assert_true(QuestManager.get_quest_data(qid) != null, "QuestManager loads %s.tres" % qid)
+
+	for dlg_id: String in [
+		"stage5_bs1_intro",
+		"stage5_bs2_escalation_1",
+		"stage5_bs2_overload",
+		"stage5_bs3_try_fast",
+		"stage5_bs3_stop",
+		"stage5_bs3_laura_memory",
+		"stage5_bs3_realize",
+		"stage5_bs4_calm_start",
+		"stage5_bs4_admin_done",
+		"stage5_bs4_boundary",
+		"stage5_bs5_boss_check",
+		"stage5_e1_laura_msg",
+		"stage5_street_go_park",
+		"stage5_e2_messy_check",
+		"stage5_e2_cancel_rewind",
+		"stage5_e2_walk_back_tempt",
+		"stage5_e2_cancel_manual",
+		"stage5_e2_ya_udahlah",
+		"stage5_e3_meet_laura",
+		"stage5_e3_casual_talk",
+	]:
+		_assert_true(DialogueManager.has_dialogue(dlg_id), "DialogueManager loads %s" % dlg_id)
+
+	var dlg_box_script: Script = load("res://ui/dialogue_box/dialogue_box.gd") as Script
+	if dlg_box_script != null:
+		var atlases: Dictionary = dlg_box_script.get("PORTRAIT_ATLASES") as Dictionary
+		_assert_true(atlases.has("rekan_b"), "Portrait atlas registered for rekan_b")
+
+	GameState.set_outfit_from_wardrobe("formal")
+	GameState.start_stage_5(1, 2)
+	_assert_true(GameState.is_stage_5_active() and GameState.get_stage_5_phase() == 1, "start_stage_5 activates Stage 5 Phase 1")
+	_assert_eq(int(GameState.get_flag("stage5_storm_phase", 0)), 2, "start_stage_5 sets storm phase")
+	_assert_eq(GameState.get_outfit(), "formal", "start_stage_5 preserves wardrobe OutfitState")
+	_assert_true(GameState.can_run() and GameState.has_skill("dash") and GameState.has_skill("hyper_focus"), "start_stage_5 keeps run, dash, and hyper_focus unlocked")
+
+	# 2. Verify Stage 5 Biggest Storm scene nodes, right-side Boss, outfit sync, timing bar & triage UI.
+	var storm_packed: PackedScene = load("res://levels/stage_5/stage5_storm_scene.tscn") as PackedScene
+	_assert_true(storm_packed != null, "stage5_storm_scene.tscn loads cleanly")
+	GameState.set_outfit_from_wardrobe("casual")
+	GameState.start_stage_5(1, 1)
+	var storm_s5: Node2D = storm_packed.instantiate() as Node2D
+	add_child(storm_s5)
+	await get_tree().process_frame
+	for node_path: String in [
+		"TimeModulate",
+		"DimasActor",
+		"CoworkerActor",
+		"RekanBActor",
+		"BossActor",
+		"Spots/SpotAdminDesk",
+		"Spots/SpotDimasDesk",
+		"Spots/SpotMCDesk",
+		"Spots/SpotRinaDesk",
+		"Spots/SpotRekanBDesk",
+		"StormHUD/WorkStatusPanel",
+		"StormHUD/TaskListPanel",
+		"StormHUD/WorkMinigamePanel",
+		"StormHUD/LauraMemoryOverlay",
+		"StormHUD/TriageOverlay",
+	]:
+		_assert_true(storm_s5.get_node_or_null(node_path) != null, "Stage 5 Storm has " + node_path)
+
+	var boss_s5: Node2D = storm_s5.get_node_or_null("BossActor") as Node2D
+	_assert_true(boss_s5 != null and boss_s5.position.x >= 560.0, "Stage 5 BossActor spawns on right side facing left")
+
+	var extra_s5: AnimatedSprite2D = storm_s5.get_node_or_null("CharacterBody2D/ExtraActionSprite") as AnimatedSprite2D
+	_assert_true(extra_s5 != null and extra_s5.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "Stage 5 Storm ExtraActionSprite syncs casual outfit")
+	GameState.set_outfit_from_wardrobe("formal")
+	_assert_true(extra_s5 != null and extra_s5.sprite_frames.resource_path.ends_with("protagonist_extra_frames.tres"), "Stage 5 Storm ExtraActionSprite syncs formal outfit")
+
+	var mg_hits: Array[int] = [0]
+	var mg_done: Array[bool] = [false]
+	storm_s5.call(
+		"open_work_minigame",
+		"Test Core",
+		1,
+		1.0,
+		0.25,
+		func() -> void: mg_hits[0] += 1,
+		func() -> void: mg_done[0] = true
+	)
+	_assert_true(bool(storm_s5.call("is_minigame_active")) and GameState.minigame_active, "Stage 5 work minigame activates cleanly")
+	var mg_z: float = float(storm_s5.get("_mg_zone_start"))
+	storm_s5.set("_mg_cursor_t", 0.0 if mg_z > 0.1 else 0.99)
+	_assert_true(not bool(storm_s5.call("attempt_minigame_hit")), "Stage 5 work minigame miss returns false")
+	storm_s5.set("_mg_cursor_t", mg_z + 0.08)
+	_assert_true(bool(storm_s5.call("attempt_minigame_hit")) and mg_done[0], "Stage 5 work minigame hit completes")
+
+	storm_s5.call("open_triage_ui")
+	_assert_true(bool(storm_s5.call("is_triage_active")) and GameState.menu_active, "TriageOverlay opens cleanly and locks movement")
+	_assert_true(not bool(storm_s5.call("toggle_triage_item", 0)), "Triage UI blocks crossing off MC core task")
+	_assert_true(not bool(storm_s5.call("is_triage_ready")), "Triage not ready before all 3 extra requests crossed off")
+	_assert_true(bool(storm_s5.call("toggle_triage_item", 3)), "Triage allows crossing off extra request 1")
+	_assert_true(bool(storm_s5.call("toggle_triage_item", 4)), "Triage allows crossing off extra request 2")
+	_assert_true(bool(storm_s5.call("toggle_triage_item", 5)), "Triage allows crossing off extra request 3")
+	_assert_true(bool(storm_s5.call("is_triage_ready")), "Triage ready once all 3 extra requests crossed off")
+	_assert_true(bool(storm_s5.call("confirm_triage")), "Confirm triage succeeds when ready")
+	_assert_true(not bool(storm_s5.call("is_triage_active")) and not GameState.menu_active, "Confirm triage closes overlay and unlocks movement")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	storm_s5.queue_free()
+	await get_tree().process_frame
+
+	GameState.start_stage_5(1, 3)
+	var storm_p3: Node2D = storm_packed.instantiate() as Node2D
+	add_child(storm_p3)
+	await get_tree().process_frame
+	_assert_eq(int(storm_p3.get("_storm_phase")), 3, "Stage 5 Storm phase 3 starts directly in calm mode")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	storm_p3.queue_free()
+	await get_tree().process_frame
+
+	# 3. Verify Stage 5 Phase 2 Street dusk walk (E2) & unblocked ParkPortal -> Phase 3.
+	GameState.start_stage_5(2)
+	var street_s5: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_s5)
+	await get_tree().process_frame
+	_assert_true(street_s5.get_node_or_null("SpawnStage5Walk") != null, "StreetScene has SpawnStage5Walk marker")
+	_assert_true(not bool(street_s5.call("_should_block_park_portal", null)), "Stage 5 Phase 2 allows walking through ParkPortal")
+	street_s5.call("_on_park_portal_triggered", "res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
+	_assert_eq(GameState.get_stage_5_phase(), 3, "Crossing ParkPortal in Stage 5 Phase 2 advances to Phase 3")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_s5.queue_free()
+	await get_tree().process_frame
+
+	# 4. Verify Stage 5 Phase 3 Park Ending (E3/E4) pre-seats Laura, has Stage5EndOverlay, and skips Prolog butterfly.
+	GameState.start_stage_5(3)
+	GameState.set_flag("office_rejected_done", true)
+	GameState.set_flag("park_cutscene_done", false)
+	var park_s5: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_s5)
+	await get_tree().process_frame
+	var laura_s5: Node2D = park_s5.get_node_or_null("LauraActor") as Node2D
+	_assert_true(laura_s5 != null and laura_s5.visible, "Stage 5 Park pre-seats visible LauraActor on bench")
+	_assert_true(park_s5.get_node_or_null("Stage5EndOverlay/EndPanel") != null, "ParkScene has Stage5EndOverlay/EndPanel")
+	var blackout_s5: ColorRect = park_s5.get_node_or_null("Stage5EndOverlay/BlackoutRect") as ColorRect
+	_assert_true(blackout_s5 != null and not blackout_s5.visible, "ParkScene has hidden Stage5EndOverlay/BlackoutRect")
+	var bfly_s5: Node2D = park_s5.get_node_or_null("AngelButterfly") as Node2D
+	_assert_true(bfly_s5 != null and not bfly_s5.visible, "Stage 5 Park skips Prolog butterfly cutscene")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	park_s5.queue_free()
+	await get_tree().process_frame
+
+	GameState.reset_run_state(true)
+	QuestManager.reset_all_quests()
+
+func _test_dev_tools_popup_stage_quest_and_skills() -> void:
+	_reset_all()
+	Director.busy = false
+	DevTools.close_menu()
+
+	_assert_true(DevTools != null, "DevTools autoload is registered")
+	_assert_true(not DevTools.is_menu_open(), "DevTools popup starts closed")
+	var panel: PanelContainer = DevTools.get_node_or_null("DevToolsRoot/DevPanel") as PanelContainer
+	_assert_true(panel != null, "DevTools builds DevPanel UI")
+	if panel != null:
+		var panel_size: Vector2 = Vector2(panel.offset_right - panel.offset_left, panel.offset_bottom - panel.offset_top)
+		_assert_true(panel_size.x <= 520.0 and panel_size.y <= 270.0, "DevPanel fits cleanly in 640x320 viewport")
+
+	# Pressing P opens DevTools and sets menu_active; pressing P again closes it.
+	var p_action: InputEventAction = InputEventAction.new()
+	p_action.action = &"toggle_dev_mode"
+	p_action.pressed = true
+	DevTools._input(p_action)
+	_assert_true(DevTools.is_menu_open(), "Pressing P opens DevTools popup")
+	_assert_true(GameState.menu_active, "Opening DevTools sets GameState.menu_active")
+
+	DevTools._input(p_action)
+	_assert_true(not DevTools.is_menu_open(), "Pressing P again closes DevTools popup")
+	_assert_true(not GameState.menu_active, "Closing DevTools restores GameState.menu_active")
+
+	# Pressing Esc (pause) while open also closes DevTools.
+	DevTools.open_menu()
+	_assert_true(DevTools.is_menu_open(), "DevTools open_menu opens popup")
+	var esc_action: InputEventAction = InputEventAction.new()
+	esc_action.action = &"pause"
+	esc_action.pressed = true
+	DevTools._input(esc_action)
+	_assert_true(not DevTools.is_menu_open(), "Pressing Esc closes DevTools popup")
+
+	# Stage Selector presets exist with valid scenes across Prolog and Stages 1-3.
+	var presets: Array[Dictionary] = DevTools.get_stage_presets()
+	_assert_true(presets.size() >= 12, "DevTools defines full stage selector presets")
+	var found_stages: Dictionary = {}
+	for preset: Dictionary in presets:
+		var spath: String = String(preset.get("scene", ""))
+		_assert_true(ResourceLoader.exists(spath), "Stage preset scene exists: " + spath)
+		var pid: String = String(preset.get("id", ""))
+		if pid.begins_with("prolog"):
+			found_stages["prolog"] = true
+		elif pid.begins_with("stage1"):
+			found_stages["stage1"] = true
+		elif pid.begins_with("stage2"):
+			found_stages["stage2"] = true
+		elif pid.begins_with("stage3"):
+			found_stages["stage3"] = true
+		elif pid.begins_with("stage4"):
+			found_stages["stage4"] = true
+		elif pid.begins_with("stage5"):
+			found_stages["stage5"] = true
+	for chapter: String in ["prolog", "stage1", "stage2", "stage3", "stage4", "stage5"]:
+		_assert_true(found_stages.has(chapter), "Stage selector includes " + chapter)
+
+	var s3_5_preset: Dictionary = DevTools.call("_find_preset", "stage3_5") as Dictionary
+	_assert_eq(s3_5_preset.get("scene", ""), "res://levels/stage_1/street_scene.tscn", "DevTools stage3_5 preset points to Street -> Park bridge")
+
+	DevTools.call("_apply_stage_preset", DevTools.call("_find_preset", "stage3_2"))
+	_assert_true(GameState.is_stage_3_active() and GameState.get_stage_3_phase() == 2, "Stage preset stage3_2 activates Stage 3 Phase 2")
+	DevTools.call("_apply_stage_preset", DevTools.call("_find_preset", "stage5_1b"))
+	_assert_true(GameState.is_stage_5_active() and int(GameState.get_flag("stage5_storm_phase", 0)) == 3, "Stage preset stage5_1b activates Stage 5 storm calm phase")
+	_reset_all()
+
+	# Quest Selector lists all quests and force-starts / restarts them.
+	DevTools.open_menu()
+	var catalog_ids: Array[String] = QuestManager.get_catalog_ids()
+	_assert_true(catalog_ids.size() >= 20, "QuestManager catalog lists all game quests")
+	var dropdown: OptionButton = DevTools.get_node_or_null("DevToolsRoot/DevPanel").find_child("QuestDropdown", true, false) as OptionButton
+	_assert_true(dropdown != null and dropdown.item_count == catalog_ids.size(), "QuestDropdown lists every catalog quest")
+
+	_assert_true(DevTools.select_quest("stage3_2_cari_dokumen", true), "DevTools select_quest starts stage3_2_cari_dokumen")
+	_assert_true(QuestManager.is_quest_active("stage3_2_cari_dokumen"), "stage3_2_cari_dokumen is active")
+	_assert_true(DevTools.select_quest("stage1_3_kejar_copet_1", false), "DevTools select_quest starts second quest without clearing")
+	_assert_true(QuestManager.is_quest_active("stage3_2_cari_dokumen") and QuestManager.is_quest_active("stage1_3_kejar_copet_1"), "Both selected quests remain active")
+	QuestManager.notify_object_interacted("copet_stage1")
+	_assert_true(QuestManager.is_quest_completed("stage1_3_kejar_copet_1"), "Test setup completed stage1_3_kejar_copet_1")
+	_assert_true(DevTools.select_quest("stage1_3_kejar_copet_1", false), "DevTools force-restarts previously completed quest")
+	_assert_true(QuestManager.is_quest_active("stage1_3_kejar_copet_1"), "Restarted quest is active again")
+
+	# Skill unlock / lock toggles work individually and in bulk.
+	_reset_all()
+	_assert_true(not GameState.can_run(), "Run starts locked")
+	_assert_true(not SkillManager.is_skill_unlocked("dash"), "Dash starts locked")
+	_assert_true(not SkillManager.is_skill_unlocked("hyper_focus"), "Hyper-Focus starts locked")
+
+	DevTools.set_skill_unlocked("run", true)
+	_assert_true(GameState.can_run() and GameState.has_skill("run"), "DevTools unlocks run")
+	DevTools.set_skill_unlocked("run", false)
+	_assert_true(not GameState.can_run() and not GameState.has_skill("run"), "DevTools locks run")
+
+	DevTools.set_skill_unlocked("dash", true)
+	_assert_true(SkillManager.is_skill_unlocked("dash") and GameState.has_skill("dash"), "DevTools unlocks dash")
+	DevTools.set_skill_unlocked("dash", false)
+	_assert_true(not SkillManager.is_skill_unlocked("dash") and not GameState.has_skill("dash"), "DevTools locks dash")
+
+	DevTools.set_skill_unlocked("hyper_focus", true)
+	_assert_true(SkillManager.is_skill_unlocked("hyper_focus") and GameState.has_skill("hyper_focus"), "DevTools unlocks hyper_focus")
+	DevTools.set_skill_unlocked("hyper_focus", false)
+	_assert_true(not SkillManager.is_skill_unlocked("hyper_focus") and not GameState.has_skill("hyper_focus"), "DevTools locks hyper_focus")
+
+	DevTools.unlock_all_skills()
+	_assert_true(GameState.can_run() and GameState.has_skill("dash") and GameState.has_skill("hyper_focus"), "unlock_all_skills unlocks all skills")
+	DevTools.lock_all_skills()
+	_assert_true(not GameState.can_run() and not GameState.has_skill("dash") and not GameState.has_skill("hyper_focus"), "lock_all_skills locks all skills")
+
+	DevTools.close_menu()
+	_reset_all()

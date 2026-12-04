@@ -51,6 +51,15 @@ func register_dialogue_dict(data: Dictionary) -> void:
 func has_dialogue(dialogue_id: String) -> bool:
 	return _dialogues.has(dialogue_id)
 
+func get_all_dialogue_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for k: Variant in _dialogues.keys():
+		ids.append(String(k))
+	return ids
+
+func get_dialogue_block(block_id: String) -> Dictionary:
+	return _dialogues.get(block_id, {}) as Dictionary
+
 func is_dialogue_open() -> bool:
 	return _is_open
 
@@ -65,6 +74,49 @@ func start_dialogue(dialogue_id: String) -> bool:
 	dialogue_started.emit(dialogue_id)
 	_enter_block(dialogue_id)
 	return true
+
+func play_and_wait(dialogue_id: String) -> void:
+	if dialogue_id.is_empty() or not has_dialogue(dialogue_id):
+		return
+	if start_dialogue(dialogue_id):
+		while is_dialogue_open():
+			await dialogue_finished
+
+func validate_all_dialogues() -> Array[String]:
+	var issues: Array[String] = []
+	for block_id: String in get_all_dialogue_ids():
+		var block: Dictionary = get_dialogue_block(block_id)
+		var next_block: String = String(block.get("next_id", ""))
+		if not next_block.is_empty() and not has_dialogue(next_block):
+			issues.append("%s: missing next_id '%s'" % [block_id, next_block])
+		var lines_var: Variant = block.get("lines", [])
+		if not (lines_var is Array):
+			issues.append("%s: lines is not an Array" % block_id)
+			continue
+		var lines: Array = lines_var as Array
+		for i: int in range(lines.size()):
+			var line_var: Variant = lines[i]
+			if not (line_var is Dictionary):
+				continue
+			var line: Dictionary = line_var as Dictionary
+			for field: String in ["speaker", "text"]:
+				var key: String = String(line.get(field, ""))
+				if not key.is_empty() and GameState.translate_key(key) == key:
+					issues.append("%s[%d].%s: missing translation '%s'" % [block_id, i, field, key])
+			var choices_var: Variant = line.get("choices", [])
+			if choices_var is Array:
+				var choices: Array = choices_var as Array
+				for j: int in range(choices.size()):
+					if not (choices[j] is Dictionary):
+						continue
+					var ch: Dictionary = choices[j] as Dictionary
+					var ch_key: String = String(ch.get("text", ""))
+					if not ch_key.is_empty() and GameState.translate_key(ch_key) == ch_key:
+						issues.append("%s[%d].choices[%d]: missing translation '%s'" % [block_id, i, j, ch_key])
+					var ch_next: String = String(ch.get("next_id", ""))
+					if not ch_next.is_empty() and not has_dialogue(ch_next):
+						issues.append("%s[%d].choices[%d]: missing next_id '%s'" % [block_id, i, j, ch_next])
+	return issues
 
 func close_dialogue() -> void:
 	if not _is_open:
@@ -128,6 +180,7 @@ func _show_current_line() -> void:
 	var speaker: String = GameState.translate_key(String(line.get("speaker", "")))
 	var text: String = GameState.translate_key(String(line.get("text", "")))
 	var portrait_id: String = String(line.get("portrait", ""))
+	var pre_delay: float = float(line.get("delay", 0.0))
 	var raw_choices: Array = line.get("choices", []) as Array if line.get("choices", []) is Array else []
 	var choices_display: Array[String] = []
 	for choice_var: Variant in raw_choices:
@@ -136,7 +189,7 @@ func _show_current_line() -> void:
 			choices_display.append(GameState.translate_key(String(choice_dict.get("text", ""))))
 
 	if _box != null:
-		_box.show_line(speaker, text, portrait_id, choices_display)
+		_box.show_line(speaker, text, portrait_id, choices_display, pre_delay)
 
 func _on_advance_requested() -> void:
 	if not _is_open:
@@ -185,3 +238,21 @@ func _execute_events(events_var: Variant) -> void:
 				QuestManager.notify_object_interacted(String(ev.get("interactable_id", "")))
 			"complete_quest":
 				QuestManager.complete_quest(String(ev.get("quest_id", "")))
+			"emote":
+				var target: Node2D = _resolve_emote_target(String(ev.get("target", "player")))
+				if target != null:
+					Director.show_actor_emote(target, String(ev.get("symbol", "!")), float(ev.get("duration", 1.6)))
+			"camera_shake":
+				var cam: Camera2D = get_viewport().get_camera_2d()
+				if cam != null:
+					Director.shake_camera(cam, float(ev.get("intensity", 3.0)), float(ev.get("duration", 0.22)))
+
+func _resolve_emote_target(target_id: String) -> Node2D:
+	if target_id.is_empty() or target_id == "player":
+		var players: Array[Node] = get_tree().get_nodes_in_group("player")
+		if not players.is_empty() and players[0] is Node2D:
+			return players[0] as Node2D
+		var current_sc: Node = get_tree().current_scene
+		if current_sc != null:
+			return current_sc.get_node_or_null("MCActor") as Node2D
+	return null

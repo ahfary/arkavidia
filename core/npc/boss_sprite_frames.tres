@@ -1,6 +1,6 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Objek/npc_boss_idle_spritesheet.png" id="1_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc_boss_revised.png" id="1_boss"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_stand_0"]
 atlas = ExtResource("1_boss")

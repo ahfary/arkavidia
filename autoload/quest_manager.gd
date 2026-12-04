@@ -76,12 +76,43 @@ func register_quest(quest: QuestData) -> void:
 func get_quest_data(quest_id: String) -> QuestData:
 	return _quest_catalog.get(quest_id, null) as QuestData
 
+func get_catalog_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for qid_var: Variant in _quest_catalog.keys():
+		ids.append(String(qid_var))
+	ids.sort()
+	return ids
+
+func force_start_quest(quest_id: String, clear_others: bool = false) -> bool:
+	var quest: QuestData = get_quest_data(quest_id)
+	if quest == null:
+		push_warning("QuestManager: Unknown quest id '%s'" % quest_id)
+		return false
+	if clear_others:
+		reset_all_quests()
+	else:
+		active_quests.erase(quest_id)
+		completed_quests.erase(quest_id)
+		failed_quests.erase(quest_id)
+	var started: bool = start_quest(quest)
+	if started:
+		focused_quest_id = quest.id
+		quests_changed.emit()
+	return started
+
 func start_quest_by_id(quest_id: String) -> bool:
 	var quest: QuestData = get_quest_data(quest_id)
 	if quest == null:
 		push_warning("QuestManager: Unknown quest id '%s'" % quest_id)
 		return false
 	return start_quest(quest)
+
+func start_quest_if_not_started(quest_id: String) -> bool:
+	if quest_id.is_empty():
+		return false
+	if get_quest_status(quest_id) != QuestProgress.Status.NOT_STARTED:
+		return false
+	return start_quest_by_id(quest_id)
 
 func start_quest(quest: QuestData) -> bool:
 	if quest == null or quest.id.is_empty():

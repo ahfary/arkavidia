@@ -31,7 +31,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if anim == null:
 		return
-	if GameState.is_input_locked():
+	if GameState.menu_active:
 		anim.speed_scale = 0.0
 		return
 

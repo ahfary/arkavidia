@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 		marker_label.position.y = _marker_base_y + sin(_bob_time) * 2.0
 
 func can_interact(actor: Node2D) -> bool:
-	if _cleaned or bool(GameState.get_flag("in_past", false)):
+	if _cleaned or bool(GameState.get_flag("in_past", false)) or GameState.is_stage_3_active():
 		return false
 	return super.can_interact(actor)
 

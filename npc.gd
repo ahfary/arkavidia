@@ -60,10 +60,7 @@ func _on_interacted(_actor: Node2D) -> void:
 	var context: Dictionary = QuestManager.begin_npc_interaction(npc_id)
 	var dialogue_id: String = _resolve_dialogue_id()
 
-	if not dialogue_id.is_empty() and DialogueManager.has_dialogue(dialogue_id):
-		if DialogueManager.start_dialogue(dialogue_id):
-			while DialogueManager.is_dialogue_open():
-				await DialogueManager.dialogue_finished
+	await DialogueManager.play_and_wait(dialogue_id)
 
 	QuestManager.finish_npc_interaction(npc_id, context)
 	_talking = false

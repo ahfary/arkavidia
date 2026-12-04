@@ -15,22 +15,34 @@ signal died()
 @export var attack_range: float = 28.0
 @export var attack_radius: float = 22.0
 @export var attack_cooldown: float = 0.32
+@export var attack_hit_y_offset: float = -8.0
+@export var post_dash_attack_window: float = 0.65
 @export var attack_slash_color: Color = Color(1.0, 0.94, 0.45, 0.9)
 @export_group("Dash Skill")
-@export var dash_speed: float = 520.0
-@export var dash_duration: float = 0.80
+@export var dash_speed: float = 360.0
+@export var dash_duration: float = 0.38
 @export var dash_cooldown: float = 2.0
 @export var dash_hit_radius: float = 24.0
 @export var dash_hit_forward_offset: float = 8.0
+@export var dash_deals_damage: bool = true
 @export var require_dash_skill: bool = true
 @export var dash_skill_id: String = "dash"
-@export var dash_trail_color: Color = Color(1.0, 0.9, 0.25, 0.78)
-@export var dash_trail_interval: float = 0.03
+@export var dash_trail_color: Color = Color(0.18, 0.96, 1.0, 0.85)
+@export var dash_trail_interval: float = 0.045
+@export var dash_trail_fade_duration: float = 0.34
 
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
 const CASUAL_OUTFIT_FRAMES: SpriteFrames = preload("res://core/player/player_sprite_frames.tres")
 const FORMAL_OUTFIT_FRAMES: SpriteFrames = preload("res://core/player/protagonist_interview_frames.tres")
+const DASH_GHOST_PALETTE: Array[Color] = [
+	Color(0.18, 0.96, 1.00, 0.85),
+	Color(0.24, 1.00, 0.62, 0.85),
+	Color(0.96, 1.00, 0.22, 0.85),
+	Color(1.00, 0.36, 0.74, 0.85),
+	Color(0.68, 0.34, 1.00, 0.85),
+	Color(0.25, 0.62, 1.00, 0.85),
+]
 
 var _hp: int = 1
 var _last_facing_direction: Vector2 = Vector2.RIGHT
@@ -41,7 +53,11 @@ var _dash_cooldown_timer: float = 0.0
 var _active_dash_cooldown: float = 2.0
 var _dash_hit_ids: Array[int] = []
 var _attack_cooldown_timer: float = 0.0
+var _is_attacking: bool = false
+var _attack_anim_timer: float = 0.0
+var _post_dash_timer: float = 0.0
 var _trail_timer: float = 0.0
+var _dash_ghost_index: int = 0
 var _is_interacting: bool = false
 var _interact_timer: float = 0.0
 var _cutscene_anim_override: StringName = &""
@@ -58,7 +74,7 @@ func _ready() -> void:
 		_apply_outfit_frames(GameState.get_outfit())
 
 func _physics_process(delta: float) -> void:
-	if _hp <= 0 or GameState.is_input_locked():
+	if _hp <= 0 or GameState.is_input_locked() or GameState.minigame_active:
 		if _is_dashing:
 			_end_dash()
 		velocity = Vector2.ZERO
@@ -80,6 +96,12 @@ func _physics_process(delta: float) -> void:
 		_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 	if _attack_cooldown_timer > 0.0:
 		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
+	if _post_dash_timer > 0.0:
+		_post_dash_timer = maxf(0.0, _post_dash_timer - delta)
+	if _is_attacking:
+		_attack_anim_timer = maxf(0.0, _attack_anim_timer - delta)
+		if _attack_anim_timer <= 0.0:
+			_is_attacking = false
 
 	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if direction == Vector2.ZERO:
@@ -211,12 +233,26 @@ func start_attack(direction: Vector2 = Vector2.ZERO) -> bool:
 	var atk_dir: Vector2 = (direction if direction != Vector2.ZERO else _last_facing_direction).normalized()
 	_last_facing_direction = atk_dir
 	_attack_cooldown_timer = attack_cooldown
+	var is_post_dash: bool = _post_dash_timer > 0.0
+	_post_dash_timer = 0.0
 
-	if anim != null and atk_dir.x != 0.0:
-		anim.flip_h = atk_dir.x < 0.0
+	if anim != null:
+		if atk_dir.x != 0.0:
+			anim.flip_h = atk_dir.x < 0.0
+		if anim.sprite_frames != null and anim.sprite_frames.has_animation(&"attack"):
+			_is_attacking = true
+			_attack_anim_timer = 0.28
+			anim.frame = 0
+			anim.play(&"attack")
+
+	if is_post_dash:
+		var prev_vel: Vector2 = velocity
+		velocity = atk_dir * 165.0
+		move_and_slide()
+		velocity = prev_vel
 
 	_spawn_slash_effect(atk_dir)
-	_hit_enemies_in_attack_area(atk_dir)
+	_hit_enemies_in_attack_area(atk_dir, 8.0 if is_post_dash else 0.0)
 	attack_started.emit(atk_dir)
 	return true
 
@@ -239,17 +275,19 @@ func start_dash(direction: Vector2 = Vector2.ZERO) -> bool:
 
 	_dash_timer = active_dur
 	_trail_timer = 0.0
+	_dash_ghost_index = 0
 	_dash_hit_ids.clear()
 
 	if anim != null:
 		if _dash_direction.x != 0.0:
 			anim.flip_h = _dash_direction.x < 0.0
 		anim.play("run")
-		anim.modulate = Color(1.0, 0.96, 0.65, 1.0)
+		anim.modulate = Color(0.88, 0.98, 1.0, 1.0)
 
 	_spawn_slash_effect(_dash_direction)
 	_spawn_dash_trail_ghost()
-	_hit_enemies_in_dash_path()
+	if dash_deals_damage:
+		_hit_enemies_in_dash_path()
 	dash_started.emit(_dash_direction)
 	return true
 
@@ -260,10 +298,12 @@ func _process_dash(delta: float) -> void:
 		_spawn_dash_trail_ghost()
 		_trail_timer = dash_trail_interval
 
-	_hit_enemies_in_dash_path()
+	if dash_deals_damage:
+		_hit_enemies_in_dash_path()
 	velocity = _dash_direction * dash_speed
 	move_and_slide()
-	_hit_enemies_in_dash_path()
+	if dash_deals_damage:
+		_hit_enemies_in_dash_path()
 
 	if _dash_timer <= 0.0:
 		_end_dash()
@@ -273,6 +313,7 @@ func _end_dash() -> void:
 		return
 	_is_dashing = false
 	_dash_timer = 0.0
+	_post_dash_timer = post_dash_attack_window
 	_dash_cooldown_timer = _active_dash_cooldown
 	if SkillManager != null:
 		SkillManager.end_external_skill(dash_skill_id, _active_dash_cooldown)
@@ -280,13 +321,13 @@ func _end_dash() -> void:
 		anim.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	dash_finished.emit()
 
-func _hit_enemies_in_attack_area(atk_dir: Vector2) -> void:
+func _hit_enemies_in_attack_area(atk_dir: Vector2, bonus_radius: float = 0.0) -> void:
 	var hit_ids: Array[int] = []
-	var center: Vector2 = global_position + Vector2(0.0, -8.0) + atk_dir * (attack_range * 0.65)
-	_hit_enemies_in_circle(center, attack_radius, atk_dir, hit_ids)
+	var center: Vector2 = global_position + Vector2(0.0, attack_hit_y_offset) + atk_dir * (attack_range * 0.65)
+	_hit_enemies_in_circle(center, attack_radius + bonus_radius, atk_dir, hit_ids)
 
 func _hit_enemies_in_dash_path() -> void:
-	var center: Vector2 = global_position + Vector2(0.0, -8.0) + _dash_direction * dash_hit_forward_offset
+	var center: Vector2 = global_position + Vector2(0.0, attack_hit_y_offset) + _dash_direction * dash_hit_forward_offset
 	_hit_enemies_in_circle(center, dash_hit_radius, _dash_direction, _dash_hit_ids)
 
 func _hit_enemies_in_circle(world_center: Vector2, radius: float, hit_dir: Vector2, seen_ids: Array[int]) -> void:
@@ -336,6 +377,10 @@ func _on_run_state_reset() -> void:
 	_is_dashing = false
 	_dash_timer = 0.0
 	_dash_cooldown_timer = 0.0
+	_post_dash_timer = 0.0
+	_is_attacking = false
+	_attack_anim_timer = 0.0
+	_dash_ghost_index = 0
 	_dash_hit_ids.clear()
 	_is_interacting = false
 	_interact_timer = 0.0
@@ -348,9 +393,15 @@ func _cancel_interact() -> void:
 	_interact_timer = 0.0
 
 func _on_animation_finished() -> void:
-	if anim != null and anim.animation == &"interact":
+	if anim == null:
+		return
+	if anim.animation == &"interact":
 		_is_interacting = false
 		_interact_timer = 0.0
+		anim.play(&"idle")
+	elif anim.animation == &"attack":
+		_is_attacking = false
+		_attack_anim_timer = 0.0
 		anim.play(&"idle")
 
 func _resolve_enemy_target(target: Node) -> Node2D:
@@ -376,7 +427,7 @@ func _spawn_slash_effect(atk_dir: Vector2) -> void:
 		Vector2(14.0, 0.0),
 	])
 	slash.color = attack_slash_color
-	slash.global_position = global_position + Vector2(0.0, -8.0)
+	slash.global_position = global_position + Vector2(0.0, attack_hit_y_offset)
 	slash.rotation = atk_dir.angle()
 	slash.z_index = z_index + 2
 	host.add_child(slash)
@@ -390,16 +441,24 @@ func _spawn_dash_trail_ghost() -> void:
 	var host: Node = get_parent()
 	if host == null:
 		return
+	var ghost_color: Color = DASH_GHOST_PALETTE[_dash_ghost_index % DASH_GHOST_PALETTE.size()]
+	_dash_ghost_index += 1
+
 	var ghost: Node2D = null
+	var target_world_pos: Vector2 = global_position
+	var target_world_scale: Vector2 = global_scale
 	if anim != null and anim.sprite_frames != null and anim.sprite_frames.has_animation(anim.animation):
 		var tex: Texture2D = anim.sprite_frames.get_frame_texture(anim.animation, anim.frame)
 		if tex != null:
 			var sprite_ghost: Sprite2D = Sprite2D.new()
 			sprite_ghost.texture = tex
 			sprite_ghost.flip_h = anim.flip_h
-			sprite_ghost.global_position = anim.global_position
-			sprite_ghost.modulate = dash_trail_color
+			sprite_ghost.centered = anim.centered
+			sprite_ghost.offset = anim.offset
+			sprite_ghost.modulate = ghost_color
 			sprite_ghost.z_index = z_index - 1
+			target_world_pos = anim.global_position
+			target_world_scale = anim.global_scale
 			ghost = sprite_ghost
 
 	if ghost == null:
@@ -410,18 +469,23 @@ func _spawn_dash_trail_ghost() -> void:
 			Vector2(6.0, 2.0),
 			Vector2(-6.0, 2.0),
 		])
-		poly.color = dash_trail_color
-		poly.global_position = global_position
+		poly.color = ghost_color
 		poly.z_index = z_index - 1
+		target_world_pos = global_position
+		target_world_scale = global_scale
 		ghost = poly
 
 	host.add_child(ghost)
+	ghost.global_position = target_world_pos
+	ghost.global_scale = target_world_scale
 	var tween: Tween = ghost.create_tween()
-	tween.tween_property(ghost, "modulate:a", 0.0, 0.18)
+	tween.tween_property(ghost, "modulate:a", 0.0, dash_trail_fade_duration)
 	tween.tween_callback(ghost.queue_free)
 
 func _update_animation(direction: Vector2, running: bool) -> void:
 	if anim == null:
+		return
+	if _is_attacking and anim.animation == &"attack":
 		return
 	var target_anim: StringName = &"idle"
 	if direction != Vector2.ZERO:

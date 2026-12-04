@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/hud/quest_hud.gd" id="1_hud"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="2_bold"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="3_reg"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="3_reg"]
 [ext_resource type="Texture2D" path="res://assets/ui/controls_hint_bar_9patch.png" id="4_hud_tex"]
 [ext_resource type="Texture2D" path="res://assets/ui/callout_tag_9patch.png" id="5_toast_tex"]
 

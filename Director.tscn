@@ -1,8 +1,18 @@
 [gd_scene format=3 uid="uid://bfpcyse0jdhqu"]
 
 [ext_resource type="Script" uid="uid://1itw1qc5df6c" path="res://director.gd" id="1_ceo57"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="2_font"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="3_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="2_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="3_bold"]
+[ext_resource type="Shader" path="res://assets/shaders/time_travel_warp.gdshader" id="4_warp"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_time_warp"]
+shader = ExtResource("4_warp")
+shader_parameter/progress = 0.0
+shader_parameter/direction = 1.0
+shader_parameter/chromatic_strength = 0.018
+shader_parameter/swirl_strength = 1.15
+shader_parameter/tint_color = Color(0.14, 0.56, 1, 1)
+shader_parameter/vignette_strength = 0.72
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loc_banner"]
 bg_color = Color(0.08, 0.07, 0.11, 0.56)
@@ -77,6 +87,16 @@ theme_override_font_sizes/font_size = 14
 text = "2 Minggu Kemudian..."
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="TimeWarpShader" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_time_warp")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="TimeBlueTint" type="ColorRect" parent="."]
 visible = false

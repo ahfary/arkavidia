@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_s5_report"]
+script = ExtResource("2_qobj")
+id = "s5_laporan_inti"
+description_key = "OBJ_S5_1B_REPORT"
+type = 2
+target_id = "s5_meja_raka_calm"
+required_count = 2
+
+[sub_resource type="Resource" id="Resource_s5_admin"]
+script = ExtResource("2_qobj")
+id = "s5_kirim_berkas"
+description_key = "OBJ_S5_1B_ADMIN"
+type = 2
+target_id = "s5_admin_calm"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_s5_boundary"]
+script = ExtResource("2_qobj")
+id = "s5_batas_sehat"
+description_key = "OBJ_S5_1B_BOUNDARY"
+type = 2
+target_id = "s5_rekan_boundary"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage5_1b_pilah_tugas"
+title_key = "QUEST_S5_1B_TITLE"
+description_key = "QUEST_S5_1B_DESC"
+stage_tag = "Stage 5-1"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_s5_report"), SubResource("Resource_s5_admin"), SubResource("Resource_s5_boundary")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

@@ -10,6 +10,11 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_S1_1_PAYDAY_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_1_PAYDAY_3"
       }
     ]
   },
@@ -18,7 +23,10 @@
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
-        "text": "DLG_S1_1_WEIRD_1"
+        "text": "DLG_S1_1_WEIRD_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
       },
       {
         "speaker": "SPEAKER_MC",
@@ -49,19 +57,27 @@
         "text": "DLG_S1_2_MC_1"
       },
       {
-        "speaker": "SPEAKER_MC",
-        "portrait": "mc_worried",
-        "text": "DLG_S1_2_MC_2"
-      },
-      {
         "speaker": "SPEAKER_IBU_KOS",
         "portrait": "ibu_kos",
         "text": "DLG_S1_2_IBU_2"
       },
       {
         "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_2_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
-        "text": "DLG_S1_2_MC_3"
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_3",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
       },
       {
         "speaker": "SPEAKER_IBU_KOS",
@@ -72,6 +88,52 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
         "text": "DLG_S1_2_MC_4"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_5"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_6"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "delay": 1.0,
+        "text": "DLG_S1_2_IBU_6"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_2_MC_7"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_7"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_8"
       }
     ]
   },
@@ -103,12 +165,33 @@
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
-        "text": "DLG_S1_2_HUNGRY_2"
+        "text": "DLG_S1_2_HUNGRY_2",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_HUNGRY_3",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
       },
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
-        "text": "DLG_S1_2_HUNGRY_3"
+        "text": "DLG_S1_2_HUNGRY_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_2_HUNGRY_5"
       }
     ]
   },
@@ -123,11 +206,24 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_S1_3_DISGUISE_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_3_DISGUISE_3"
       }
     ]
   },
   "stage1_park_copet_other": {
     "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_3_MC_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
+      },
       {
         "speaker": "SPEAKER_KORBAN",
         "portrait": "korban",
@@ -136,7 +232,7 @@
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
-        "text": "DLG_S1_3_MC_1"
+        "text": "DLG_S1_3_MC_2"
       }
     ]
   },
@@ -146,6 +242,11 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
         "text": "DLG_S1_3_FAIL_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_3_FAIL_2"
       }
     ]
   },
@@ -158,13 +259,23 @@
       },
       {
         "speaker": "SPEAKER_MC",
-        "portrait": "mc_worried",
+        "portrait": "mc",
         "text": "DLG_S1_4_INTRO_2"
       },
       {
         "speaker": "SPEAKER_MC",
-        "portrait": "mc",
+        "portrait": "mc_worried",
         "text": "DLG_S1_4_INTRO_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_4_INTRO_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_4_INTRO_5"
       }
     ]
   },
@@ -180,14 +291,19 @@
   "stage1_park_chase_2_start": {
     "lines": [
       {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_START_1"
+      },
+      {
         "speaker": "SPEAKER_KORBAN",
         "portrait": "korban",
-        "text": "DLG_S1_5_START_1"
+        "text": "DLG_S1_5_START_2"
       },
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
-        "text": "DLG_S1_5_START_2"
+        "text": "DLG_S1_5_START_3"
       }
     ]
   },
@@ -196,12 +312,20 @@
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
-        "text": "DLG_S1_5_RUN_1"
+        "text": "DLG_S1_5_RUN_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
       },
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_S1_5_RUN_2"
+      },
+      {
+        "speaker": "",
+        "portrait": "",
+        "text": "DLG_S1_5_TUTORIAL_SPRINT"
       }
     ]
   },
@@ -216,6 +340,16 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_S1_5_CAUGHT_2"
+      },
+      {
+        "speaker": "SPEAKER_COPET",
+        "portrait": "copet",
+        "text": "DLG_S1_5_CAUGHT_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_CAUGHT_4"
       }
     ]
   },
@@ -227,6 +361,11 @@
         "text": "DLG_S1_5_REWARD_1"
       },
       {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_1"
+      },
+      {
         "speaker": "SPEAKER_KORBAN",
         "portrait": "korban",
         "text": "DLG_S1_5_REWARD_2"
@@ -234,12 +373,52 @@
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
         "text": "DLG_S1_5_REWARD_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_3"
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_5_REWARD_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_4"
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_5_REWARD_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_5"
       }
     ]
   },
   "stage1_kos_step6_intro": {
     "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
@@ -249,6 +428,11 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_S1_6_INTRO_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_6_INTRO_3"
       }
     ]
   },

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/stage_1/park_scene.gd" id="1_park"]
-[ext_resource type="Texture2D" path="res://Background/bg_park_bench (1).png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_park_bench.png" id="2_bg"]
 [ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
 [ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_frames"]
 [ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
@@ -10,10 +10,15 @@
 [ext_resource type="PackedScene" path="res://core/npc/passing_npc.tscn" id="8_pnpc"]
 [ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="9_extra"]
 [ext_resource type="SpriteFrames" path="res://core/npc/butterfly_sprite_frames.tres" id="10_bfly"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="11_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="11_bold"]
 [ext_resource type="SpriteFrames" path="res://core/npc/copet_sprite_frames.tres" id="12_copet"]
 [ext_resource type="SpriteFrames" path="res://core/npc/korban_sprite_frames.tres" id="13_korban"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cv_paper.tres" id="14_paper"]
+[ext_resource type="SpriteFrames" path="res://core/npc/laura_sprite_frames.tres" id="15_laura"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="16_reg"]
+[ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="17_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="18_btn_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="19_btn_a"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(640, 248)
@@ -36,6 +41,39 @@ radius = 30.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_catch"]
 radius = 24.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s5_card"]
+texture = ExtResource("17_panel")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s5_btn_n"]
+texture = ExtResource("18_btn_n")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s5_btn_a"]
+texture = ExtResource("19_btn_a")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
 [node name="ParkScene" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_park")
@@ -46,6 +84,9 @@ z_index = -10
 position = Vector2(0, -20)
 texture = ExtResource("2_bg")
 centered = false
+
+[node name="TimeModulate" type="CanvasModulate" parent="."]
+color = Color(1, 1, 1, 1)
 
 [node name="ParkWalls" type="StaticBody2D" parent="."]
 
@@ -118,6 +159,18 @@ position = Vector2(540, 282)
 position = Vector2(0, -45)
 scale = Vector2(2.1, 2.1)
 sprite_frames = ExtResource("13_korban")
+animation = &"idle"
+flip_h = true
+
+[node name="LauraActor" type="Node2D" parent="."]
+visible = false
+z_index = 2
+position = Vector2(560, 282)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="LauraActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("15_laura")
 animation = &"idle"
 flip_h = true
 
@@ -215,3 +268,96 @@ limit_right = 640
 limit_bottom = 320
 
 [node name="QuestHUD" parent="." instance=ExtResource("6_hud")]
+
+[node name="Stage5EndOverlay" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="BlackoutRect" type="ColorRect" parent="Stage5EndOverlay"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="EndPanel" type="PanelContainer" parent="Stage5EndOverlay"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -172.0
+offset_top = -102.0
+offset_right = 172.0
+offset_bottom = 102.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_s5_card")
+
+[node name="Margin" type="MarginContainer" parent="Stage5EndOverlay/EndPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Stage5EndOverlay/EndPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.19, 0.07, 1)
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "Tamat — Datang Apa Adanya"
+horizontal_alignment = 1
+
+[node name="DescLabel" type="Label" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.12, 0.09, 1)
+theme_override_fonts/font = ExtResource("16_reg")
+theme_override_font_sizes/font_size = 8
+text = "Raka memilih berhenti mengulang waktu demi kesempurnaan. Hari ini tetap berantakan, tetapi ia tetap datang menemui Laura apa adanya."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnReplayStage5" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("16_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s5_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s5_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s5_btn_a")
+text = "[1] Mainkan Ulang Stage 5"
+
+[node name="BtnReplayStage4" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("16_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s5_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s5_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s5_btn_a")
+text = "[2] Mainkan Ulang Stage 4"
+
+[node name="BtnBackProlog" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("16_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s5_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s5_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s5_btn_a")
+text = "[3] Mainkan Ulang dari Prolog"

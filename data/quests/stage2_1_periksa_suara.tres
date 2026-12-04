@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_gang_s2"]
+script = ExtResource("2_qobj")
+id = "periksa_gang_s2"
+description_key = "OBJ_S2_1_ALLEY"
+type = 4
+target_id = "gang_s2"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage2_1_periksa_suara"
+title_key = "QUEST_S2_1_TITLE"
+description_key = "QUEST_S2_1_DESC"
+stage_tag = "Stage 2-1"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_gang_s2")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

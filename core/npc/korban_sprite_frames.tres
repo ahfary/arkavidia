@@ -1,30 +1,30 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Objek/npcs_street_and_office_spritesheet.png" id="1_npcs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc_street_pedestrians.png" id="1_npcs"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k0"]
 atlas = ExtResource("1_npcs")
-region = Rect2(0, 64, 64, 64)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k1"]
 atlas = ExtResource("1_npcs")
-region = Rect2(64, 64, 64, 64)
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k2"]
 atlas = ExtResource("1_npcs")
-region = Rect2(128, 64, 64, 64)
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k3"]
 atlas = ExtResource("1_npcs")
-region = Rect2(192, 64, 64, 64)
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k4"]
 atlas = ExtResource("1_npcs")
-region = Rect2(256, 64, 64, 64)
+region = Rect2(256, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k5"]
 atlas = ExtResource("1_npcs")
-region = Rect2(320, 64, 64, 64)
+region = Rect2(320, 0, 64, 64)
 
 [resource]
 animations = [{

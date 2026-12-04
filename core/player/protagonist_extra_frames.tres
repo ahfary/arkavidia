@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://csrj4hdo612rl"]
 
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Objek/protagonist_extra_actions_spritesheet.png" id="1_extra"]
+[ext_resource type="Texture2D" uid="uid://b3e8gym6cjak0" path="res://assets/sprites/characters/protagonist_extra_actions_spritesheet.png" id="1_extra"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_raise_0"]
 atlas = ExtResource("1_extra")
@@ -71,7 +71,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_raise_5")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hand_action",
 "speed": 6.0
 }, {
@@ -88,7 +88,7 @@ animations = [{
 "duration": 1.4,
 "texture": SubResource("AtlasTexture_raise_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"hand_glow",
 "speed": 5.0
 }, {
@@ -111,7 +111,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_sit_5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"sit",
 "speed": 4.0
 }]

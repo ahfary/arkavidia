@@ -1,6 +1,9 @@
 # OfficeWorkspaceScene: future epilogue after returning from the past, showing MC hired at the office workspace.
 extends Node2D
 
+const FORMAL_SIT_FRAMES: SpriteFrames = preload("res://core/player/protagonist_extra_frames.tres")
+const CASUAL_SIT_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_extra_frames.tres")
+
 @export var location_name_key: String = "LOC_OFFICE_WORK"
 
 @onready var mc_sit: AnimatedSprite2D = $MCSit
@@ -20,6 +23,7 @@ func _ready() -> void:
 	if end_panel != null:
 		end_panel.hide()
 	if mc_sit != null:
+		mc_sit.sprite_frames = FORMAL_SIT_FRAMES if GameState.get_outfit() == "formal" else CASUAL_SIT_FRAMES
 		mc_sit.play("sit")
 	if coworker_1 != null:
 		coworker_1.play("sit_male")
@@ -45,17 +49,14 @@ func _ready() -> void:
 	if camera != null:
 		await Director.focus_camera(camera, Vector2(268.0, 214.0), Vector2(1.62, 1.62), 0.95)
 
-	await _play_dialogue("prolog_ending_future")
+	await DialogueManager.play_and_wait("prolog_ending_future")
 
 	if camera != null:
 		await Director.reset_camera(camera, null, 0.85)
 
-	await _play_dialogue("prolog_ending_chat_notif")
-
+	await get_tree().create_timer(0.5).timeout
 	Director.busy = false
-	_choice_ready = true
-	if end_panel != null:
-		end_panel.show()
+	await _start_stage_1()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _choice_ready or _transitioning:
@@ -88,10 +89,3 @@ func _replay_prolog() -> void:
 	GameState.reset_run_state(true)
 	QuestManager.reset_all_quests()
 	Director.change_room("res://node_2d.tscn", "")
-
-func _play_dialogue(dialogue_id: String) -> void:
-	if dialogue_id.is_empty() or not DialogueManager.has_dialogue(dialogue_id):
-		return
-	if DialogueManager.start_dialogue(dialogue_id):
-		while DialogueManager.is_dialogue_open():
-			await DialogueManager.dialogue_finished

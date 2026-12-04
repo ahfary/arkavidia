@@ -27,7 +27,9 @@ func _process(delta: float) -> void:
 func interact(actor: Node2D) -> void:
 	if not can_interact(actor):
 		return
-	var new_outfit: String = GameState.toggle_outfit()
+	var next_outfit: String = "formal" if GameState.get_outfit() == "casual" else "casual"
+	GameState.set_outfit_from_wardrobe(next_outfit)
+	var new_outfit: String = GameState.get_outfit()
 	_sync_prompt_key()
 	refresh_prompt()
 	interacted.emit(actor)

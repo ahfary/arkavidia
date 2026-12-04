@@ -8,13 +8,35 @@
       },
       {
         "speaker": "SPEAKER_MC",
-        "portrait": "mc_worried",
+        "portrait": "mc",
         "text": "DLG_P2_STREET_2"
       },
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
-        "text": "DLG_P2_STREET_3"
+        "text": "DLG_P2_STREET_3",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_4",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"},
+          {"type": "camera_shake", "intensity": 2.5, "duration": 0.2}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_6"
       }
     ]
   },
@@ -90,7 +112,7 @@
       },
       {
         "speaker": "SPEAKER_MC",
-        "portrait": "mc_worried",
+        "portrait": "mc",
         "text": "DLG_P4_MC_1"
       },
       {
@@ -100,8 +122,74 @@
       },
       {
         "speaker": "SPEAKER_MC",
-        "portrait": "mc_worried",
+        "portrait": "mc",
         "text": "DLG_P4_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_3"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "delay": 1.0,
+        "text": "DLG_P4_BOSS_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_MC_3"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_MC_4"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_6"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_MC_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "delay": 1.0,
+        "text": "DLG_P4_MC_6"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_7"
+      }
+    ]
+  },
+  "prolog_office_rejected_after": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_AFTER_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_AFTER_2"
       }
     ]
   },
@@ -116,6 +204,17 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
         "text": "DLG_P5_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "delay": 1.0,
+        "text": "DLG_P5_MC_4"
       }
     ]
   },
@@ -124,16 +223,73 @@
       {
         "speaker": "SPEAKER_BUTTERFLY",
         "portrait": "butterfly",
-        "text": "DLG_P5_BFLY_1"
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_SPOT",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
       },
       {
         "speaker": "SPEAKER_BUTTERFLY",
         "portrait": "butterfly",
-        "text": "DLG_P5_BFLY_2",
+        "text": "DLG_P5_BFLY_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_SHOCK_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"},
+          {"type": "camera_shake", "intensity": 3.0, "duration": 0.22}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_SHOCK_2"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "delay": 1.0,
+        "text": "DLG_P5_BFLY_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_TIRED"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_3"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_4",
         "choices": [
           {
             "text": "CHOICE_P5_YES",
             "next_id": "prolog_park_butterfly_grant"
+          },
+          {
+            "text": "CHOICE_P5_UNSURE",
+            "next_id": "prolog_park_butterfly_unsure"
           }
         ]
       }
@@ -145,11 +301,78 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_P5_MC_YES"
+      }
+    ],
+    "next_id": "prolog_park_butterfly_grant_body"
+  },
+  "prolog_park_butterfly_unsure": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_UNSURE"
+      }
+    ],
+    "next_id": "prolog_park_butterfly_grant_body"
+  },
+  "prolog_park_butterfly_grant_body": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_5"
       },
       {
         "speaker": "SPEAKER_BUTTERFLY",
         "portrait": "butterfly",
-        "text": "DLG_P5_BFLY_3"
+        "text": "DLG_P5_BFLY_6"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P5_MC_WHAT"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_7"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_HUH",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_8"
+      }
+    ]
+  },
+  "prolog_park_butterfly_after": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_AFTER_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_AFTER_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_AFTER_3"
       }
     ]
   },
@@ -158,7 +381,22 @@
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
-        "text": "DLG_P6_CLEAN_INTRO"
+        "text": "DLG_P6_CLEAN_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P6_CLEAN_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P6_CLEAN_3"
       }
     ]
   },
@@ -173,6 +411,11 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_P7_SLEEP_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P7_SLEEP_3"
       }
     ]
   },
@@ -180,8 +423,20 @@
     "lines": [
       {
         "speaker": "SPEAKER_MC",
-        "portrait": "mc",
-        "text": "DLG_P7_GLOW_1"
+        "portrait": "mc_worried",
+        "text": "DLG_P7_GLOW_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P7_GLOW_2",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"},
+          {"type": "camera_shake", "intensity": 2.8, "duration": 0.22}
+        ]
       }
     ]
   },
@@ -190,7 +445,10 @@
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",
-        "text": "DLG_P8_WAKE_1"
+        "text": "DLG_P8_WAKE_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
       },
       {
         "speaker": "SPEAKER_MC",
@@ -199,8 +457,27 @@
       },
       {
         "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P8_WAKE_3",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"},
+          {"type": "camera_shake", "intensity": 2.5, "duration": 0.2}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
         "portrait": "mc",
-        "text": "DLG_P8_WAKE_3"
+        "text": "DLG_P8_WAKE_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P8_WAKE_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P8_WAKE_6"
       }
     ]
   },
@@ -219,12 +496,28 @@
       {
         "speaker": "SPEAKER_BOSS",
         "portrait": "boss",
+        "delay": 1.0,
         "text": "DLG_P9_BOSS_2"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P9_BOSS_3"
       },
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_P9_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P9_BOSS_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P9_MC_3"
       }
     ]
   },
@@ -248,6 +541,16 @@
         "speaker": "SPEAKER_MC",
         "portrait": "mc",
         "text": "DLG_END_FUTURE_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_END_FUTURE_3"
       }
     ]
   },

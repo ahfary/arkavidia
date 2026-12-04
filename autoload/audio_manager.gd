@@ -4,13 +4,13 @@ extends Node
 signal track_changed(track_path: String, playlist_index: int)
 
 const DEFAULT_PLAYLIST: Array[String] = [
-	"res://Music/Backsound 1.wav",
-	"res://Music/Backsound 2.wav",
+	"res://assets/audio/Backsound 1.wav",
+	"res://assets/audio/Backsound 2.wav",
 ]
 
 @export var bgm_playlist: Array[String] = [
-	"res://Music/Backsound 1.wav",
-	"res://Music/Backsound 2.wav",
+	"res://assets/audio/Backsound 1.wav",
+	"res://assets/audio/Backsound 2.wav",
 ]
 @export_range(-60.0, 6.0, 0.5) var bgm_volume_db: float = -12.0
 @export var autoplay_bgm: bool = true

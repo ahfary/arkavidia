@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_bag"]
+script = ExtResource("2_qobj")
+id = "ambil_paper_bag"
+description_key = "OBJ_S2_3_BAG"
+type = 0
+target_id = "paper_bag"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_bat"]
+script = ExtResource("2_qobj")
+id = "ambil_bat"
+description_key = "OBJ_S2_3_BAT"
+type = 0
+target_id = "baseball_bat"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_rewind"]
+script = ExtResource("2_qobj")
+id = "rewind_s2"
+description_key = "OBJ_S2_3_REWIND"
+type = 2
+target_id = "kasur"
+required_count = 1
+prerequisite_ids = Array[String](["ambil_paper_bag", "ambil_bat"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage2_3_persiapan"
+title_key = "QUEST_S2_3_TITLE"
+description_key = "QUEST_S2_3_DESC"
+stage_tag = "Stage 2-3"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_bag"), SubResource("Resource_bat"), SubResource("Resource_rewind")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

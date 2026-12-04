@@ -1,0 +1,300 @@
+{
+  "stage2_minimarket_scream_1": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_1_MC_EAT"
+      },
+      {
+        "speaker": "",
+        "portrait": "",
+        "text": "DLG_S2_1_SCREAM_OFF",
+        "events": [
+          {"type": "camera_shake", "intensity": 3.5, "duration": 0.28},
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_1_MC_HEAR"
+      }
+    ]
+  },
+  "stage2_minimarket_scream_2": {
+    "lines": [
+      {
+        "speaker": "",
+        "portrait": "",
+        "text": "DLG_S2_1_SCREAM_2",
+        "events": [
+          {"type": "camera_shake", "intensity": 2.8, "duration": 0.24}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_1_MC_ALLEY"
+      }
+    ]
+  },
+  "stage2_street_check_alley": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_1_CHECK_ALLEY"
+      }
+    ]
+  },
+  "stage2_alley_fail_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S2_2_LAURA_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_2_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_PREMAN",
+        "portrait": "preman",
+        "text": "DLG_S2_2_PREMAN_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_2_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_PREMAN",
+        "portrait": "preman",
+        "text": "DLG_S2_2_PREMAN_2"
+      }
+    ]
+  },
+  "stage2_alley_fail_defeated": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_PREMAN",
+        "portrait": "preman",
+        "text": "DLG_S2_2_PREMAN_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_2_MC_HIT"
+      }
+    ]
+  },
+  "stage2_alley_fail_after": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_2_MC_CHECK"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_ELLIPSIS"
+      }
+    ]
+  },
+  "stage2_kos_prep_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_3_INTRO_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_3_INTRO_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_3_INTRO_3"
+      }
+    ]
+  },
+  "stage2_kos_got_paperbag_first": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_3_BAG_FIRST"
+      }
+    ]
+  },
+  "stage2_kos_got_bat_first": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_3_BAT_FIRST"
+      }
+    ]
+  },
+  "stage2_kos_got_paperbag_last": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_3_BAG_LAST"
+      }
+    ]
+  },
+  "stage2_kos_got_bat_last": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_3_BAT_LAST"
+      }
+    ]
+  },
+  "stage2_kos_need_prep": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_3_NEED_PREP"
+      }
+    ]
+  },
+  "stage2_kos_ready_rewind": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_3_READY"
+      }
+    ]
+  },
+  "stage2_alley_fight_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BOSS_PREMAN",
+        "portrait": "boss_preman",
+        "text": "DLG_S2_4_BOSS_INTRO_1"
+      },
+      {
+        "speaker": "SPEAKER_BOSS_PREMAN",
+        "portrait": "boss_preman",
+        "text": "DLG_S2_4_BOSS_INTRO_2"
+      },
+      {
+        "speaker": "",
+        "portrait": "",
+        "text": "DLG_S2_4_TUTORIAL"
+      }
+    ]
+  },
+  "stage2_alley_boss_cue": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BOSS_PREMAN",
+        "portrait": "boss_preman",
+        "text": "DLG_S2_4_BOSS_CUE"
+      }
+    ]
+  },
+  "stage2_laura_after_1": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_4_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "delay": 0.7,
+        "text": "DLG_S2_4_LAURA_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_4_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S2_4_LAURA_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_4_MC_3"
+      }
+    ]
+  },
+  "stage2_laura_after_2": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_4_MC_4"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "delay": 0.6,
+        "text": "DLG_S2_4_LAURA_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_4_MC_5"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S2_4_LAURA_4"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "delay": 0.5,
+        "text": "DLG_S2_4_LAURA_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "delay": 0.8,
+        "text": "DLG_S2_4_MC_6"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S2_4_LAURA_6"
+      }
+    ]
+  },
+  "stage2_kos_sleep_outro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_5_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_5_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S2_5_MC_3"
+      }
+    ]
+  }
+}

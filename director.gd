@@ -4,9 +4,13 @@ extends CanvasLayer
 var debug_replay_cutscenes: bool = false
 
 const BAR_SIZE: float = 90.0
+const EMOTE_FONT: FontFile = preload("res://assets/fonts/Silkscreen-Bold.ttf")
+const EMOTE_HEAD_OFFSET: float = -112.0
+const EMOTE_FADE_TIME: float = 0.45
 
 @onready var fade: ColorRect = $Fade
 @onready var timeskip_label: Label = get_node_or_null("TimeskipLabel") as Label
+@onready var time_warp_shader: ColorRect = get_node_or_null("TimeWarpShader") as ColorRect
 @onready var time_blue_tint: ColorRect = get_node_or_null("TimeBlueTint") as ColorRect
 @onready var time_particles: Control = get_node_or_null("TimeParticles") as Control
 @onready var time_flash: ColorRect = get_node_or_null("TimeFlash") as ColorRect
@@ -92,6 +96,17 @@ func play_time_travel_surge(going_to_past: bool = true) -> void:
 	_ensure_time_overlays()
 	_clear_time_particles()
 
+	var active_cam: Camera2D = get_viewport().get_camera_2d()
+	if active_cam != null:
+		shake_camera(active_cam, 3.2, 0.65)
+
+	if time_warp_shader != null:
+		var mat: ShaderMaterial = time_warp_shader.material as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("direction", 1.0 if going_to_past else -1.0)
+			mat.set_shader_parameter("tint_color", Color(0.14, 0.56, 1.0, 1.0) if going_to_past else Color(0.28, 0.78, 1.0, 1.0))
+			mat.set_shader_parameter("progress", 0.0)
+		time_warp_shader.show()
 	if time_blue_tint != null:
 		time_blue_tint.color = Color(0.12, 0.48, 1.0, 1.0) if going_to_past else Color(0.24, 0.72, 1.0, 1.0)
 		time_blue_tint.modulate.a = 0.0
@@ -103,6 +118,10 @@ func play_time_travel_surge(going_to_past: bool = true) -> void:
 		time_flash.color = Color(0.84, 0.96, 1.0, 1.0)
 		time_flash.modulate.a = 0.0
 		time_flash.show()
+
+	var t_warp: Tween = create_tween() if time_warp_shader != null and time_warp_shader.material is ShaderMaterial else null
+	if t_warp != null:
+		t_warp.tween_property(time_warp_shader.material, "shader_parameter/progress", 1.0, 0.78).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	var t_blue: Tween = create_tween()
 	if time_blue_tint != null:
@@ -124,6 +143,15 @@ func fade_in() -> void:
 		_time_travel_flash_active = false
 		_ensure_time_overlays()
 		fade.modulate.a = 0.0
+		var active_cam: Camera2D = get_viewport().get_camera_2d()
+		if active_cam != null:
+			shake_camera(active_cam, 2.0, 0.25)
+		if time_warp_shader != null:
+			var mat: ShaderMaterial = time_warp_shader.material as ShaderMaterial
+			if mat != null:
+				mat.set_shader_parameter("direction", 1.0 if _time_travel_going_past else -1.0)
+				mat.set_shader_parameter("progress", 0.85)
+			time_warp_shader.show()
 		if time_blue_tint != null:
 			time_blue_tint.show()
 			time_blue_tint.modulate.a = 0.52
@@ -131,6 +159,8 @@ func fade_in() -> void:
 			time_flash.show()
 			time_flash.modulate.a = 1.0
 		var t: Tween = create_tween().set_parallel()
+		if time_warp_shader != null and time_warp_shader.material is ShaderMaterial:
+			t.tween_property(time_warp_shader.material, "shader_parameter/progress", 0.0, 0.72).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		if time_flash != null:
 			t.tween_property(time_flash, "modulate:a", 0.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		if time_blue_tint != null:
@@ -144,7 +174,10 @@ func fade_in() -> void:
 	await t_fade.finished
 
 func is_time_travel_active() -> bool:
-	return _time_travel_flash_active or (time_blue_tint != null and time_blue_tint.visible) or (time_flash != null and time_flash.visible)
+	return _time_travel_flash_active or (time_warp_shader != null and time_warp_shader.visible) or (time_blue_tint != null and time_blue_tint.visible) or (time_flash != null and time_flash.visible)
+
+func get_time_warp_rect() -> ColorRect:
+	return time_warp_shader
 
 func get_time_blue_rect() -> ColorRect:
 	return time_blue_tint
@@ -292,6 +325,106 @@ func _kill_camera_tween(camera: Camera2D) -> void:
 		prev_tw.kill()
 	camera.remove_meta("_cam_tween")
 
+func show_actor_emote(actor: Node2D, symbol: String, duration: float = 1.6) -> void:
+	if actor == null or not is_instance_valid(actor):
+		return
+	var host: Node = actor.get_parent() if actor.get_parent() != null else actor
+	if actor.has_meta("_emote_anchor"):
+		var old_anchor: Node = actor.get_meta("_emote_anchor") as Node
+		if old_anchor != null and is_instance_valid(old_anchor):
+			old_anchor.queue_free()
+		actor.remove_meta("_emote_anchor")
+
+	var anchor := Node2D.new()
+	anchor.name = "EmoteAnchor"
+	anchor.z_index = 20
+	anchor.process_mode = Node.PROCESS_MODE_ALWAYS
+	host.add_child(anchor)
+	anchor.global_position = actor.global_position + Vector2(0.0, EMOTE_HEAD_OFFSET)
+	actor.set_meta("_emote_anchor", anchor)
+
+	var accent: Color = Color(0.68, 0.92, 1.0, 1.0) if symbol == "?" else Color(1.0, 0.88, 0.28, 1.0)
+	var badge := PanelContainer.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.10, 0.08, 0.14, 0.92)
+	style.border_color = accent
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 5
+	style.content_margin_right = 5
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	badge.add_theme_stylebox_override("panel", style)
+
+	var emote := Label.new()
+	emote.text = symbol
+	emote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	emote.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	emote.add_theme_font_override("font", EMOTE_FONT)
+	emote.add_theme_font_size_override("font_size", 13)
+	emote.add_theme_color_override("font_color", accent)
+	emote.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+	emote.add_theme_constant_override("shadow_offset_x", 1)
+	emote.add_theme_constant_override("shadow_offset_y", 1)
+	badge.add_child(emote)
+
+	anchor.add_child(badge)
+	badge.reset_size()
+	badge.pivot_offset = badge.size * 0.5
+	badge.position = -badge.size * 0.5
+	var base_y: float = badge.position.y
+	badge.scale = Vector2(0.3, 0.3)
+	badge.modulate.a = 0.0
+
+	var hold: float = maxf(duration, 0.2)
+	var total: float = 0.26 + hold + EMOTE_FADE_TIME
+
+	var follow_tw: Tween = anchor.create_tween()
+	follow_tw.tween_method(_follow_emote_anchor.bind(anchor, actor), 0.0, 1.0, total)
+
+	var tw: Tween = anchor.create_tween()
+	tw.tween_property(badge, "modulate:a", 1.0, 0.14)
+	tw.parallel().tween_property(badge, "scale", Vector2(1.25, 1.25), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(badge, "position:y", base_y - 6.0, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(badge, "scale", Vector2.ONE, 0.1)
+	tw.tween_property(badge, "position:y", base_y - 9.0, hold * 0.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(badge, "position:y", base_y - 6.0, hold * 0.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(badge, "modulate:a", 0.0, EMOTE_FADE_TIME)
+	tw.parallel().tween_property(badge, "position:y", base_y - 14.0, EMOTE_FADE_TIME)
+	tw.tween_callback(_free_emote_anchor.bind(anchor, actor))
+
+func _follow_emote_anchor(_t: float, anchor: Node2D, actor: Node2D) -> void:
+	if is_instance_valid(anchor) and is_instance_valid(actor):
+		anchor.global_position = actor.global_position + Vector2(0.0, EMOTE_HEAD_OFFSET)
+
+func _free_emote_anchor(anchor: Node2D, actor: Node2D) -> void:
+	if is_instance_valid(actor) and actor.has_meta("_emote_anchor") and actor.get_meta("_emote_anchor") == anchor:
+		actor.remove_meta("_emote_anchor")
+	if is_instance_valid(anchor):
+		anchor.queue_free()
+
+func shake_camera(camera: Camera2D, intensity: float = 3.0, duration: float = 0.22) -> void:
+	if camera == null or not is_instance_valid(camera):
+		return
+	if camera.has_meta("_shake_tween"):
+		var prev: Tween = camera.get_meta("_shake_tween") as Tween
+		if prev != null and prev.is_valid():
+			prev.kill()
+		camera.remove_meta("_shake_tween")
+	camera.offset = Vector2.ZERO
+	var steps: int = 6
+	var step_dur: float = maxf(0.02, duration / float(steps))
+	var tw: Tween = camera.create_tween()
+	for i: int in range(steps):
+		var decay: float = 1.0 - (float(i) / float(steps))
+		var dir_x: float = 1.0 if i % 2 == 0 else -1.0
+		var dir_y: float = -0.6 if i % 3 == 0 else 0.6
+		var shake_offset := Vector2(dir_x * intensity * decay, dir_y * intensity * decay)
+		tw.tween_property(camera, "offset", shake_offset, step_dur)
+	tw.tween_property(camera, "offset", Vector2.ZERO, step_dur * 0.5)
+	camera.set_meta("_shake_tween", tw)
+
 func _wait_for_interact() -> void:
 	await get_tree().process_frame
 	while not (
@@ -302,6 +435,8 @@ func _wait_for_interact() -> void:
 		await get_tree().process_frame
 
 func _ensure_time_overlays() -> void:
+	if time_warp_shader == null:
+		time_warp_shader = get_node_or_null("TimeWarpShader") as ColorRect
 	if time_blue_tint == null:
 		time_blue_tint = get_node_or_null("TimeBlueTint") as ColorRect
 	if time_particles == null:
@@ -311,6 +446,11 @@ func _ensure_time_overlays() -> void:
 
 func _reset_time_travel_overlays() -> void:
 	_clear_time_particles()
+	if time_warp_shader != null:
+		var mat: ShaderMaterial = time_warp_shader.material as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("progress", 0.0)
+		time_warp_shader.hide()
 	if time_blue_tint != null:
 		time_blue_tint.modulate.a = 0.0
 		time_blue_tint.hide()

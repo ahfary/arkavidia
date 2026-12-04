@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://core/interaction/trash_pile.gd" id="1_trash"]
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Objek/Objek.png" id="2_sampah"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="3_bold"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="4_reg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/Objek.png" id="2_sampah"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="3_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="4_reg"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_trash"]
 radius = 24.0

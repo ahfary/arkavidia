@@ -24,6 +24,7 @@ QuestManager="*res://autoload/quest_manager.gd"
 SkillManager="*res://autoload/skill_manager.gd"
 DialogueManager="*res://autoload/dialogue_manager.gd"
 AudioManager="*res://autoload/audio_manager.gd"
+DevTools="*res://autoload/dev_tools.gd"
 
 [display]
 

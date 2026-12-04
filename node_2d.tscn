@@ -1,21 +1,25 @@
 [gd_scene format=3 uid="uid://b3o1ievatt6ks"]
 
 [ext_resource type="Script" uid="uid://140duma8b3nd" path="res://node_2d.gd" id="1_kdubu"]
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Background/Background PNG/bg_kamar_kos.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://b0h7wtjmkt1kj" path="res://assets/backgrounds/bg_kamar_kos.png" id="2_bg"]
 [ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
-[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" uid="uid://dxwpt5jjenyhe" path="res://core/player/player_sprite_frames.tres" id="4_frames"]
 [ext_resource type="Script" uid="uid://bsjenu3qpqd7g" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
 [ext_resource type="Script" uid="uid://dobadwljwsyug" path="res://core/interaction/room_exit_door.gd" id="6_door"]
 [ext_resource type="PackedScene" path="res://core/interaction/ground_item.tscn" id="7_gitem"]
 [ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="8_hud"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cv_paper.tres" id="9_berkas"]
 [ext_resource type="Texture2D" path="res://assets/sprites/kunci_objek.tres" id="10_kunci"]
-[ext_resource type="Script" path="res://core/interaction/bed_interactable.gd" id="11_bed"]
-[ext_resource type="FontFile" uid="uid://jl0o04lk28or" path="res://assets/Silkscreen-Bold.ttf" id="12_bold"]
-[ext_resource type="FontFile" uid="uid://6snttgu03caf" path="res://assets/Silkscreen-Regular.ttf" id="13_reg"]
-[ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="14_extra"]
-[ext_resource type="Script" path="res://core/interaction/wardrobe_interactable.gd" id="15_wardrobe"]
-[ext_resource type="SpriteFrames" path="res://core/npc/ibu_kos_sprite_frames.tres" id="16_ibukos"]
+[ext_resource type="Script" uid="uid://bhpbgmm7taf5j" path="res://core/interaction/bed_interactable.gd" id="11_bed"]
+[ext_resource type="FontFile" uid="uid://jl0o04lk28or" path="res://assets/fonts/Silkscreen-Bold.ttf" id="12_bold"]
+[ext_resource type="FontFile" uid="uid://6snttgu03caf" path="res://assets/fonts/Silkscreen-Regular.ttf" id="13_reg"]
+[ext_resource type="SpriteFrames" uid="uid://csrj4hdo612rl" path="res://core/player/protagonist_extra_frames.tres" id="14_extra"]
+[ext_resource type="Script" uid="uid://i1bpphw72vlu" path="res://core/interaction/wardrobe_interactable.gd" id="15_wardrobe"]
+[ext_resource type="SpriteFrames" uid="uid://c34p5mr7e7hek" path="res://core/npc/ibu_kos_sprite_frames.tres" id="16_ibukos"]
+[ext_resource type="Texture2D" uid="uid://m63dw7ko4g2i" path="res://assets/ui/dialogue_panel_9patch.png" id="17_panel"]
+[ext_resource type="Texture2D" uid="uid://br830xeenjda4" path="res://assets/ui/choice_button_normal_9patch.png" id="18_btn_n"]
+[ext_resource type="Texture2D" uid="uid://d23ij18tsnj4v" path="res://assets/ui/choice_button_active_9patch.png" id="19_btn_a"]
+[ext_resource type="Texture2D" uid="uid://bawfebciws5ya" path="res://assets/sprites/props/amplop_coklat.png" id="20_wallet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(640, 270)
@@ -50,12 +54,44 @@ size = Vector2(16, 14)
 [sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
 radius = 30.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s2_card"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+texture = ExtResource("17_panel")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s2_btn_n"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+texture = ExtResource("18_btn_n")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s2_btn_a"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+texture = ExtResource("19_btn_a")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+
 [node name="Stage1KamarKos" type="Node2D" unique_id=1459546919]
 y_sort_enabled = true
 script = ExtResource("1_kdubu")
 
-[node name="NightModulate" type="CanvasModulate" parent="."]
-color = Color(1, 1, 1, 1)
+[node name="NightModulate" type="CanvasModulate" parent="." unique_id=1749027496]
 
 [node name="Background" type="Sprite2D" parent="." unique_id=746087364]
 z_index = -10
@@ -108,7 +144,73 @@ item_id = "kunci_kost"
 item_texture = ExtResource("10_kunci")
 flag_on_collect = "collected_kunci_kost"
 
-[node name="Kasur" type="Area2D" parent="."]
+[node name="PaperBagItem" parent="." unique_id=1297607098 instance=ExtResource("7_gitem")]
+visible = false
+position = Vector2(162, 244)
+item_id = "paper_bag"
+flag_on_collect = "collected_paper_bag"
+display_name_key = "OBJ_PAPER_BAG"
+prompt_offset = Vector2(0, -34)
+enabled = false
+
+[node name="CollisionShape2D" parent="PaperBagItem" index="1"]
+position = Vector2(0, 22)
+shape = SubResource("CircleShape2D_berkas")
+
+[node name="BagVisual" type="Polygon2D" parent="PaperBagItem" unique_id=783587710]
+z_index = 2
+color = Color(0.74, 0.54, 0.32, 1)
+polygon = PackedVector2Array(-7, -10, 7, -10, 8, 4, -8, 4)
+
+[node name="BagFold" type="Polygon2D" parent="PaperBagItem/BagVisual" unique_id=559015650]
+color = Color(0.56, 0.39, 0.22, 1)
+polygon = PackedVector2Array(-7, -10, 7, -10, 6, -6, -6, -6)
+
+[node name="BaseballBatItem" parent="." unique_id=2083551042 instance=ExtResource("7_gitem")]
+visible = false
+position = Vector2(362, 286)
+item_id = "baseball_bat"
+flag_on_collect = "collected_baseball_bat"
+display_name_key = "OBJ_BASEBALL_BAT"
+enabled = false
+
+[node name="BatVisual" type="Polygon2D" parent="BaseballBatItem" unique_id=1944378490]
+z_index = 2
+color = Color(0.76, 0.52, 0.28, 1)
+polygon = PackedVector2Array(-14, 3, -12, 5, 13, -7, 10, -10)
+
+[node name="DompetItem" parent="." unique_id=622652761 instance=ExtResource("7_gitem")]
+visible = false
+position = Vector2(158, 242)
+item_id = "dompet_raka"
+item_texture = ExtResource("20_wallet")
+flag_on_collect = "collected_dompet_raka"
+display_name_key = "OBJ_DOMPET_RAKA"
+prompt_offset = Vector2(0, -34)
+enabled = false
+
+[node name="CollisionShape2D" parent="DompetItem" index="1"]
+position = Vector2(0, 22)
+shape = SubResource("CircleShape2D_berkas")
+
+[node name="ParfumItem" parent="." unique_id=957452382 instance=ExtResource("7_gitem")]
+visible = false
+position = Vector2(352, 286)
+item_id = "parfum_raka"
+flag_on_collect = "collected_parfum_raka"
+display_name_key = "OBJ_PARFUM_RAKA"
+enabled = false
+
+[node name="PerfumeBottle" type="Polygon2D" parent="ParfumItem" unique_id=1979791565]
+z_index = 2
+color = Color(0.45, 0.78, 0.96, 0.92)
+polygon = PackedVector2Array(-5, -8, 5, -8, 6, 4, -6, 4)
+
+[node name="PerfumeCap" type="Polygon2D" parent="ParfumItem/PerfumeBottle" unique_id=1934721023]
+color = Color(0.88, 0.74, 0.32, 1)
+polygon = PackedVector2Array(-3, -13, 3, -13, 3, -8, -3, -8)
+
+[node name="Kasur" type="Area2D" parent="." unique_id=449143379]
 position = Vector2(264, 272)
 script = ExtResource("11_bed")
 interactable_id = "kasur"
@@ -118,10 +220,10 @@ required_flag = "room_cleaned_done"
 notify_quest_on_interact = true
 prompt_offset = Vector2(0, -48)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Kasur"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Kasur" unique_id=90046199]
 shape = SubResource("CircleShape2D_bed")
 
-[node name="MarkerLabel" type="Label" parent="Kasur"]
+[node name="MarkerLabel" type="Label" parent="Kasur" unique_id=1022060801]
 visible = false
 z_index = 10
 offset_left = -12.0
@@ -137,7 +239,7 @@ theme_override_font_sizes/font_size = 10
 text = "!"
 horizontal_alignment = 1
 
-[node name="PromptLabel" type="Label" parent="Kasur"]
+[node name="PromptLabel" type="Label" parent="Kasur" unique_id=1839834693]
 visible = false
 z_index = 12
 offset_left = -75.0
@@ -152,7 +254,7 @@ theme_override_fonts/font = ExtResource("13_reg")
 theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
 
-[node name="Lemari" type="Area2D" parent="."]
+[node name="Lemari" type="Area2D" parent="." unique_id=1601266758]
 position = Vector2(404, 272)
 script = ExtResource("15_wardrobe")
 interactable_id = "lemari"
@@ -160,10 +262,10 @@ display_name_key = "OBJ_WARDROBE_NAME"
 prompt_action_key = "PROMPT_WEAR_FORMAL"
 prompt_offset = Vector2(0, -68)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Lemari"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lemari" unique_id=72296276]
 shape = SubResource("CircleShape2D_wardrobe")
 
-[node name="MarkerLabel" type="Label" parent="Lemari"]
+[node name="MarkerLabel" type="Label" parent="Lemari" unique_id=1224354020]
 visible = false
 z_index = 10
 offset_left = -12.0
@@ -179,7 +281,7 @@ theme_override_font_sizes/font_size = 10
 text = "!"
 horizontal_alignment = 1
 
-[node name="PromptLabel" type="Label" parent="Lemari"]
+[node name="PromptLabel" type="Label" parent="Lemari" unique_id=656638744]
 visible = false
 z_index = 12
 offset_left = -75.0
@@ -240,15 +342,15 @@ horizontal_alignment = 1
 [node name="SpawnFromStreet" type="Marker2D" parent="." unique_id=1117474258]
 position = Vector2(496, 294)
 
-[node name="BedWakeSpawn" type="Marker2D" parent="."]
+[node name="BedWakeSpawn" type="Marker2D" parent="." unique_id=1795751737]
 position = Vector2(264, 290)
 
-[node name="IbuKosActor" type="Node2D" parent="."]
+[node name="IbuKosActor" type="Node2D" parent="." unique_id=864622996]
 visible = false
 z_index = 2
 position = Vector2(468, 290)
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="IbuKosActor"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="IbuKosActor" unique_id=2534740]
 position = Vector2(0, -45)
 scale = Vector2(2.1, 2.1)
 sprite_frames = ExtResource("16_ibukos")
@@ -266,14 +368,14 @@ scale = Vector2(1.4, 1.4)
 sprite_frames = ExtResource("4_frames")
 animation = &"idle"
 
-[node name="ExtraActionSprite" type="AnimatedSprite2D" parent="CharacterBody2D"]
+[node name="ExtraActionSprite" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=309604680]
 visible = false
 position = Vector2(0, -30)
 scale = Vector2(1.4, 1.4)
 sprite_frames = ExtResource("14_extra")
 animation = &"hand_glow"
 
-[node name="HandGlowLight" type="Polygon2D" parent="CharacterBody2D"]
+[node name="HandGlowLight" type="Polygon2D" parent="CharacterBody2D" unique_id=951548853]
 visible = false
 position = Vector2(10, -28)
 color = Color(0.45, 0.85, 1, 0.45)
@@ -298,4 +400,171 @@ limit_bottom = 320
 
 [node name="QuestHUD" parent="." unique_id=484778852 instance=ExtResource("8_hud")]
 
+[node name="Stage2EndOverlay" type="CanvasLayer" parent="." unique_id=940288001]
+layer = 30
+
+[node name="EndPanel" type="PanelContainer" parent="Stage2EndOverlay" unique_id=1143422163]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -78.0
+offset_right = 180.0
+offset_bottom = 78.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_s2_card")
+
+[node name="Margin" type="MarginContainer" parent="Stage2EndOverlay/EndPanel" unique_id=392564227]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="Stage2EndOverlay/EndPanel/Margin" unique_id=1524639725]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TitleLabel" type="Label" parent="Stage2EndOverlay/EndPanel/Margin/VBox" unique_id=1736018959]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.19, 0.07, 1)
+theme_override_fonts/font = ExtResource("12_bold")
+theme_override_font_sizes/font_size = 10
+text = "Stage 2 Selesai — Laura Selamat!"
+horizontal_alignment = 1
+
+[node name="DescLabel" type="Label" parent="Stage2EndOverlay/EndPanel/Margin/VBox" unique_id=335532638]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.12, 0.09, 1)
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+text = "Raka berhasil menyelamatkan Laura dan membuka skill Dash [R] serta Serang [Space]."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnReplayStage2" type="Button" parent="Stage2EndOverlay/EndPanel/Margin/VBox" unique_id=982503988]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s2_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s2_btn_a")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s2_btn_a")
+text = "[1] Mainkan Ulang Stage 2"
+
+[node name="BtnReplayStage1" type="Button" parent="Stage2EndOverlay/EndPanel/Margin/VBox" unique_id=164861371]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s2_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s2_btn_a")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s2_btn_a")
+text = "[2] Mainkan Ulang Stage 1"
+
+[node name="BtnBackProlog" type="Button" parent="Stage2EndOverlay/EndPanel/Margin/VBox" unique_id=1273794961]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s2_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s2_btn_a")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s2_btn_a")
+text = "[3] Mainkan Ulang dari Prolog"
+
+[node name="Stage3EndOverlay" type="CanvasLayer" parent="." unique_id=1989242030]
+layer = 30
+
+[node name="EndPanel" type="PanelContainer" parent="Stage3EndOverlay" unique_id=1557271274]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -165.0
+offset_top = -102.0
+offset_right = 165.0
+offset_bottom = 102.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_s2_card")
+
+[node name="Margin" type="MarginContainer" parent="Stage3EndOverlay/EndPanel" unique_id=788716186]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Stage3EndOverlay/EndPanel/Margin" unique_id=143905238]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="TitleLabel" type="Label" parent="Stage3EndOverlay/EndPanel/Margin/VBox" unique_id=435368207]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.14, 0.08, 1)
+theme_override_fonts/font = ExtResource("12_bold")
+theme_override_font_sizes/font_size = 11
+text = "Stage 3 Selesai"
+horizontal_alignment = 1
+
+[node name="DescLabel" type="Label" parent="Stage3EndOverlay/EndPanel/Margin/VBox" unique_id=1513328940]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.24, 0.18, 1)
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+text = "Di tengah tumpukan kerja dan stres kantor, kemampuan Hyper-Focus mulai muncul meski tubuh kelelahan."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnReplayStage3" type="Button" parent="Stage3EndOverlay/EndPanel/Margin/VBox" unique_id=523618646]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s2_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s2_btn_a")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s2_btn_a")
+text = "[1] Mainkan Ulang Stage 3"
+
+[node name="BtnReplayStage2" type="Button" parent="Stage3EndOverlay/EndPanel/Margin/VBox" unique_id=441899685]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s2_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s2_btn_a")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s2_btn_a")
+text = "[2] Mainkan Ulang Stage 2"
+
+[node name="BtnBackProlog" type="Button" parent="Stage3EndOverlay/EndPanel/Margin/VBox" unique_id=1020432147]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("13_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s2_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s2_btn_a")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s2_btn_a")
+text = "[3] Mainkan Ulang dari Prolog"
+
 [editable path="BerkasLamaran"]
+[editable path="PaperBagItem"]
+[editable path="DompetItem"]

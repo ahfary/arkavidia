@@ -1,6 +1,6 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Objek/entity_angel_butterfly_spritesheet.png" id="1_bfly"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/entity_angel_butterfly_spritesheet.png" id="1_bfly"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
 atlas = ExtResource("1_bfly")

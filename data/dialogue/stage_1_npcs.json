@@ -41,6 +41,11 @@
   "pak_budi_accepted": {
     "lines": [
       {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_MC_BUDI_ACCEPT"
+      },
+      {
         "speaker": "SPEAKER_PAK_BUDI",
         "portrait": "pak_budi",
         "text": "DLG_BUDI_ACCEPTED"
@@ -49,6 +54,11 @@
   },
   "pak_budi_declined": {
     "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_MC_BUDI_DECLINE"
+      },
       {
         "speaker": "SPEAKER_PAK_BUDI",
         "portrait": "pak_budi",
@@ -136,6 +146,11 @@
   },
   "raka_door_locked": {
     "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
       {
         "speaker": "SPEAKER_MC",
         "portrait": "mc_worried",

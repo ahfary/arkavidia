@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://c34p5mr7e7hek"]
 
-[ext_resource type="Texture2D" path="res://Asset Gamevidia/Objek/npc_ibu_kos_idle_spritesheet.png" id="1_ibu"]
+[ext_resource type="Texture2D" uid="uid://dtvpncsm563s8" path="res://assets/sprites/characters/npc_ibu_kos_idle_spritesheet.png" id="1_ibu"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_i0"]
 atlas = ExtResource("1_ibu")
@@ -47,7 +47,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_i5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 4.0
 }]

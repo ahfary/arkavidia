@@ -13,7 +13,7 @@ func _ready() -> void:
 	area_exited.connect(_on_area_exited)
 
 func _physics_process(_delta: float) -> void:
-	if GameState.is_input_locked():
+	if GameState.is_input_locked() or GameState.minigame_active:
 		_cooldown_frames = 2
 		_set_current_target(null)
 		return
@@ -22,7 +22,7 @@ func _physics_process(_delta: float) -> void:
 	_update_nearest_target()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _cooldown_frames > 0 or GameState.is_input_locked():
+	if _cooldown_frames > 0 or GameState.is_input_locked() or GameState.minigame_active:
 		return
 	if event.is_action_pressed("interact") and is_instance_valid(_current_target):
 		var actor: Node2D = get_parent() as Node2D

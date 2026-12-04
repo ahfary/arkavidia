@@ -7,8 +7,8 @@
 [ext_resource type="PackedScene" path="res://core/enemies/enemy_thug.tscn" id="5_thug"]
 [ext_resource type="PackedScene" path="res://core/npc/npc.tscn" id="6_npc"]
 [ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="7_hud"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontregular" path="res://assets/Silkscreen-Regular.ttf" id="8_reg"]
-[ext_resource type="FontFile" uid="uid://c0pixelfontbold" path="res://assets/Silkscreen-Bold.ttf" id="9_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="8_reg"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="9_bold"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(16, 16)

@@ -1,6 +1,11 @@
 # OfficeBossScene: plays Step 4 late-rejection cutscene and the Ending accepted cutscene using bg_office_boss and npc_boss_idle_spritesheet.
 extends Node2D
 
+const CASUAL_WALK_FRAMES: SpriteFrames = preload("res://core/player/player_sprite_frames.tres")
+const FORMAL_WALK_FRAMES: SpriteFrames = preload("res://core/player/protagonist_interview_frames.tres")
+const CASUAL_SIT_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_extra_frames.tres")
+const FORMAL_SIT_FRAMES: SpriteFrames = preload("res://core/player/protagonist_extra_frames.tres")
+
 @export var location_name_key: String = "LOC_OFFICE"
 
 @onready var mc_walk: AnimatedSprite2D = $MCActor/WalkSprite
@@ -16,6 +21,7 @@ extends Node2D
 
 func _ready() -> void:
 	y_sort_enabled = true
+	_sync_mc_outfit()
 	if boss_sprite != null:
 		boss_sprite.play("idle_sit")
 	if desk_cv != null:
@@ -40,16 +46,16 @@ func _play_rejected_cutscene() -> void:
 	if camera != null:
 		await Director.focus_camera(camera, Vector2(356.0, 216.0), Vector2(1.52, 1.52), 0.55)
 
-	await _play_dialogue("prolog_office_rejected")
+	await DialogueManager.play_and_wait("prolog_office_rejected")
 
 	if camera != null:
 		await Director.focus_camera(camera, Vector2(242.0, 226.0), Vector2(1.76, 1.76), 0.45)
 		await get_tree().create_timer(0.25).timeout
 		Director.start_camera_tween(camera, Vector2(180.0, 195.0), Vector2(1.18, 1.18), 1.15)
 	await _walk_mc_to_door()
+	await DialogueManager.play_and_wait("prolog_office_rejected_after")
 	GameState.set_flag("office_rejected_done", true)
-	if QuestManager.get_quest_status("prolog_5_ke_taman") == QuestProgress.Status.NOT_STARTED:
-		QuestManager.start_quest_by_id("prolog_5_ke_taman")
+	QuestManager.start_quest_if_not_started("prolog_5_ke_taman")
 
 	Director.busy = false
 	Director.change_room("res://levels/stage_1/street_scene.tscn", "SpawnFromOffice")
@@ -65,7 +71,7 @@ func _play_accepted_ending_cutscene() -> void:
 	if camera != null:
 		await Director.focus_camera(camera, Vector2(356.0, 216.0), Vector2(1.52, 1.52), 0.55)
 
-	await _play_dialogue("prolog_office_accepted")
+	await DialogueManager.play_and_wait("prolog_office_accepted")
 	GameState.set_flag("ending_accepted_done", true)
 	if QuestManager.is_quest_active("prolog_9_kantor_past"):
 		QuestManager.notify_object_interacted("pintu_kantor")
@@ -115,9 +121,9 @@ func _walk_mc_to_door() -> void:
 	await tw.finished
 	mc_walk.play("idle")
 
-func _play_dialogue(dialogue_id: String) -> void:
-	if dialogue_id.is_empty() or not DialogueManager.has_dialogue(dialogue_id):
-		return
-	if DialogueManager.start_dialogue(dialogue_id):
-		while DialogueManager.is_dialogue_open():
-			await DialogueManager.dialogue_finished
+func _sync_mc_outfit() -> void:
+	var is_formal: bool = GameState.get_outfit() == "formal"
+	if mc_walk != null:
+		mc_walk.sprite_frames = FORMAL_WALK_FRAMES if is_formal else CASUAL_WALK_FRAMES
+	if mc_sit != null:
+		mc_sit.sprite_frames = FORMAL_SIT_FRAMES if is_formal else CASUAL_SIT_FRAMES

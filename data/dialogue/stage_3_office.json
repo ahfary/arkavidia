@@ -1,0 +1,380 @@
+{
+  "stage3_kos_morning_casual": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_1_CASUAL"
+      }
+    ]
+  },
+  "stage3_kos_morning_formal": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_1_FORMAL"
+      }
+    ]
+  },
+  "stage3_street_go_office": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_1_GO_OFFICE"
+      }
+    ]
+  },
+  "stage3_l1_arrive": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L1_ARRIVE"
+      }
+    ]
+  },
+  "stage3_l1_boss_paycut": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L1_WORK_DONE"
+      },
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S3_L1_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S3_L1_DIMAS_1"
+      },
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S3_L1_BOSS_2"
+      }
+    ]
+  },
+  "stage3_l1_rewind": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L1_MC_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L1_MC_2"
+      }
+    ]
+  },
+  "stage3_l2_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L2_START"
+      }
+    ]
+  },
+  "stage3_s2_search_empty": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_2_EMPTY"
+      }
+    ]
+  },
+  "stage3_s2_found_folder": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_2_FOUND"
+      }
+    ]
+  },
+  "stage3_l2_got_folder": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L2_GOT_FOLDER"
+      }
+    ]
+  },
+  "stage3_l2_dimas_helped": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S3_L2_DIMAS_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L2_MC_1"
+      }
+    ]
+  },
+  "stage3_l2_boss_angry_mc": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S3_L2_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L2_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L2_MC_3"
+      }
+    ]
+  },
+  "stage3_l3_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L3_START"
+      }
+    ]
+  },
+  "stage3_l3_boss_no_bonus": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S3_L3_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S3_L3_BOSS_2"
+      }
+    ]
+  },
+  "stage3_l3_rina_confess": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L3_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_S3_L3_RINA_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L3_MC_2"
+      }
+    ]
+  },
+  "stage3_l4_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L4_START"
+      }
+    ]
+  },
+  "stage3_l4a_timeout_unlock_focus": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L4A_TIMEOUT_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L4A_TIMEOUT_2"
+      },
+      {
+        "speaker": "",
+        "portrait": "",
+        "text": "DLG_S3_L4_FOCUS_TUTORIAL"
+      }
+    ]
+  },
+  "stage3_l4b_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L4B_START"
+      }
+    ]
+  },
+  "stage3_l4b_retry": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L4B_RETRY"
+      }
+    ]
+  },
+  "stage3_l4_wrong_doc": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S3_L4_WRONG_DIMAS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L4_WRONG_MC"
+      }
+    ]
+  },
+  "stage3_l4_rina_worse": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_S3_L4_RINA_WORSE"
+      }
+    ]
+  },
+  "stage3_l4_frustration_1": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L4_FRUST_1"
+      }
+    ]
+  },
+  "stage3_l4_frustration_2": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L4_FRUST_2"
+      }
+    ]
+  },
+  "stage3_l4_snap_reality": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "delay": 0.9,
+        "text": "DLG_S3_L4_SNAP_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L4_SNAP_2"
+      }
+    ]
+  },
+  "stage3_l5_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L5_START"
+      }
+    ]
+  },
+  "stage3_l5_boss_enough": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S3_L5_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L5_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L5_MC_2"
+      }
+    ]
+  },
+  "stage3_s5_kos_burnout": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_5_BURNOUT_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_5_BURNOUT_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "delay": 1.0,
+        "text": "DLG_S3_5_BURNOUT_3"
+      }
+    ]
+  },
+  "stage3_l5_head_to_park": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L5_HEAD_PARK_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L5_HEAD_PARK_2"
+      }
+    ]
+  },
+  "stage3_street_to_park": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_STREET_TO_PARK_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_STREET_TO_PARK_2"
+      }
+    ]
+  },
+  "stage3_street_go_park": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_STREET_GO_PARK"
+      }
+    ]
+  }
+}

@@ -26,37 +26,71 @@ const PORTRAIT_PATHS: Dictionary = {
 
 const PORTRAIT_ATLASES: Dictionary = {
 	"mc": {
-		"path": "res://Asset Gamevidia/Objek/protagonist_interview_spritesheet.png",
+		"path": "res://assets/sprites/characters/protagonist_interview_spritesheet.png",
 		"region": Rect2(16, 4, 32, 32),
 	},
 	"mc_worried": {
-		"path": "res://Asset Gamevidia/Objek/protagonist_interview_spritesheet.png",
+		"path": "res://assets/sprites/characters/protagonist_interview_spritesheet.png",
 		"region": Rect2(16, 4, 32, 32),
 	},
 	"boss": {
-		"path": "res://Asset Gamevidia/Objek/npc_boss_idle_spritesheet.png",
+		"path": "res://assets/sprites/characters/npc_boss_revised.png",
 		"region": Rect2(14, 6, 32, 32),
 	},
 	"butterfly": {
-		"path": "res://Asset Gamevidia/Objek/entity_angel_butterfly_spritesheet.png",
+		"path": "res://assets/sprites/characters/entity_angel_butterfly_spritesheet.png",
 		"region": Rect2(0, 0, 32, 32),
 	},
 	"ibu_kos": {
-		"path": "res://Asset Gamevidia/Objek/npc_ibu_kos_idle_spritesheet.png",
+		"path": "res://assets/sprites/characters/npc_ibu_kos_idle_spritesheet.png",
 		"region": Rect2(14, 4, 34, 34),
 	},
 	"copet": {
-		"path": "res://Asset Gamevidia/Objek/npcs_street_and_office_spritesheet.png",
+		"path": "res://assets/sprites/characters/npc_pickpocket_spritesheet.png",
 		"region": Rect2(14, 4, 34, 34),
 	},
 	"korban": {
-		"path": "res://Asset Gamevidia/Objek/npcs_street_and_office_spritesheet.png",
+		"path": "res://assets/sprites/characters/npc_street_pedestrians.png",
+		"region": Rect2(14, 4, 34, 34),
+	},
+	"laura": {
+		"path": "res://assets/sprites/characters/protagonist_female_spritesheet.png",
+		"region": Rect2(14, 4, 34, 34),
+	},
+	"preman": {
+		"path": "res://assets/sprites/characters/npc_thug_1.png",
+		"region": Rect2(14, 4, 34, 34),
+	},
+	"boss_preman": {
+		"path": "res://assets/sprites/characters/npc_boss_preman.png",
+		"region": Rect2(14, 4, 34, 34),
+	},
+	"dimas": {
+		"path": "res://assets/sprites/characters/npc_office_coworkers_revised.png",
+		"region": Rect2(14, 4, 34, 34),
+	},
+	"rekan": {
+		"path": "res://assets/sprites/characters/npc_office_coworkers_revised.png",
 		"region": Rect2(14, 68, 34, 34),
+	},
+	"atasan": {
+		"path": "res://assets/sprites/characters/npc_boss_revised.png",
+		"region": Rect2(14, 6, 32, 32),
+	},
+	"rekan_b": {
+		"path": "res://assets/sprites/characters/npc_street_pedestrians.png",
+		"region": Rect2(14, 4, 34, 34),
+	},
+	"barista": {
+		"path": "res://assets/sprites/characters/npc_street_pedestrians.png",
+		"region": Rect2(14, 4, 34, 34),
 	},
 }
 
 var _full_text: String = ""
 var _visible_float: float = 0.0
+var _pre_delay_remaining: float = 0.0
+var _pre_delay_total: float = 0.0
 var _typing: bool = false
 var _choices: Array[String] = []
 var _is_showing: bool = false
@@ -79,7 +113,27 @@ func _process(delta: float) -> void:
 				atlas.region = Rect2(_arrow_frame * 12, 0, 12, 12)
 	if not _typing:
 		return
-	_visible_float += chars_per_second * delta
+	if _pre_delay_remaining > 0.0:
+		var consumed: float = minf(delta, _pre_delay_remaining)
+		_pre_delay_remaining = maxf(0.0, _pre_delay_remaining - consumed)
+		delta -= consumed
+		if _pre_delay_remaining > 0.0001:
+			var progress: float = clampf((_pre_delay_total - _pre_delay_remaining) / maxf(0.01, _pre_delay_total), 0.0, 1.0)
+			if progress < 0.34:
+				body_label.text = "."
+			elif progress < 0.67:
+				body_label.text = ".."
+			else:
+				body_label.text = "..."
+			return
+		_pre_delay_remaining = 0.0
+		body_label.text = _full_text
+		body_label.visible_characters = 0
+		_visible_float = 0.0
+		if delta <= 0.0001:
+			return
+	var speed: float = 4.0 if _full_text == "..." else chars_per_second
+	_visible_float += speed * delta
 	var target_chars: int = mini(int(_visible_float), _full_text.length())
 	body_label.visible_characters = target_chars
 	if target_chars >= _full_text.length():
@@ -110,12 +164,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	)
 	if is_advance:
 		get_viewport().set_input_as_handled()
-		if _typing:
+		if _typing or _pre_delay_remaining > 0.0:
+			_pre_delay_remaining = 0.0
+			_pre_delay_total = 0.0
 			_finish_typing()
 		elif _choices.is_empty():
 			advance_requested.emit()
 
-func show_line(speaker: String, text: String, portrait_id: String, choices: Array[String]) -> void:
+func show_line(speaker: String, text: String, portrait_id: String, choices: Array[String], pre_delay: float = 0.0) -> void:
 	_is_showing = true
 	$Root.visible = true
 	speaker_label.text = speaker
@@ -127,10 +183,16 @@ func show_line(speaker: String, text: String, portrait_id: String, choices: Arra
 	_choices = choices.duplicate()
 	_clear_choices()
 
-	body_label.text = _full_text
-	body_label.visible_characters = 0
+	_pre_delay_total = maxf(0.0, pre_delay)
+	_pre_delay_remaining = _pre_delay_total
 	_visible_float = 0.0
 	_typing = _full_text.length() > 0
+	if _pre_delay_remaining > 0.0:
+		body_label.text = "."
+		body_label.visible_characters = -1
+	else:
+		body_label.text = _full_text
+		body_label.visible_characters = 0
 	hint_label.text = GameState.translate_key("UI_DIALOGUE_SKIP", "[Space / E] Lewati")
 	hint_label.visible = true
 	if continue_arrow != null:
@@ -142,6 +204,8 @@ func show_line(speaker: String, text: String, portrait_id: String, choices: Arra
 func hide_box() -> void:
 	_is_showing = false
 	_typing = false
+	_pre_delay_remaining = 0.0
+	_pre_delay_total = 0.0
 	_choices.clear()
 	_clear_choices()
 	if continue_arrow != null:
@@ -151,6 +215,9 @@ func hide_box() -> void:
 
 func _finish_typing() -> void:
 	_typing = false
+	_pre_delay_remaining = 0.0
+	_pre_delay_total = 0.0
+	body_label.text = _full_text
 	body_label.visible_characters = -1
 	if _choices.is_empty():
 		hint_label.text = GameState.translate_key("UI_DIALOGUE_NEXT", "[Space / E] Lanjut")
@@ -168,21 +235,23 @@ func _populate_choices() -> void:
 	var normal_style: StyleBoxTexture = _make_choice_style(CHOICE_NORMAL_TEX)
 	var active_style: StyleBoxTexture = _make_choice_style(CHOICE_ACTIVE_TEX)
 	for i: int in range(_choices.size()):
-		var btn: Button = Button.new()
-		btn.text = "[%d] %s" % [i + 1, _choices[i]]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_font_size_override("font_size", 8)
-		btn.add_theme_color_override("font_color", Color(0.16, 0.11, 0.08, 1.0))
-		btn.add_theme_color_override("font_hover_color", Color(0.32, 0.14, 0.05, 1.0))
-		btn.add_theme_color_override("font_pressed_color", Color(0.32, 0.14, 0.05, 1.0))
-		btn.add_theme_stylebox_override("normal", normal_style)
-		btn.add_theme_stylebox_override("hover", active_style)
-		btn.add_theme_stylebox_override("pressed", active_style)
-		var idx: int = i
-		btn.pressed.connect(func() -> void: choice_selected.emit(idx))
-		choices_box.add_child(btn)
+		choices_box.add_child(_create_choice_button(i, _choices[i], normal_style, active_style))
 	choices_box.visible = true
+
+func _create_choice_button(index: int, label_text: String, normal_style: StyleBoxTexture, active_style: StyleBoxTexture) -> Button:
+	var btn: Button = Button.new()
+	btn.text = "[%d] %s" % [index + 1, label_text]
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.add_theme_font_size_override("font_size", 8)
+	btn.add_theme_color_override("font_color", Color(0.16, 0.11, 0.08, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(0.32, 0.14, 0.05, 1.0))
+	btn.add_theme_color_override("font_pressed_color", Color(0.32, 0.14, 0.05, 1.0))
+	btn.add_theme_stylebox_override("normal", normal_style)
+	btn.add_theme_stylebox_override("hover", active_style)
+	btn.add_theme_stylebox_override("pressed", active_style)
+	btn.pressed.connect(func() -> void: choice_selected.emit(index))
+	return btn
 
 func _make_choice_style(tex: Texture2D) -> StyleBoxTexture:
 	var sb: StyleBoxTexture = StyleBoxTexture.new()
@@ -211,7 +280,7 @@ func _update_portrait(portrait_id: String) -> void:
 		var spec: Dictionary = PORTRAIT_ATLASES[portrait_id] as Dictionary
 		var atlas_path: String = String(spec.get("path", ""))
 		if (portrait_id == "mc" or portrait_id == "mc_worried") and GameState != null and GameState.get_outfit() == "casual":
-			atlas_path = "res://assets/character.png"
+			atlas_path = "res://assets/sprites/characters/protagonist_casual_spritesheet.png"
 		if ResourceLoader.exists(atlas_path):
 			var atlas: AtlasTexture = AtlasTexture.new()
 			atlas.atlas = load(atlas_path) as Texture2D

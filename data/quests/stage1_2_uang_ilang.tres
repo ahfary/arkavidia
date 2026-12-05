@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_ibu_kos"]
+script = ExtResource("2_qobj")
+id = "temui_ibu_kos_s1"
+description_key = "OBJ_S1_2_DOOR"
+type = 2
+target_id = "pintu_ibu_kos"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_tidur_s1"]
+script = ExtResource("2_qobj")
+id = "tidur_s1_2"
+description_key = "OBJ_S1_2_SLEEP"
+type = 2
+target_id = "kasur_stage1"
+required_count = 1
+prerequisite_ids = Array[String](["temui_ibu_kos_s1"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage1_2_uang_ilang"
+title_key = "QUEST_S1_2_TITLE"
+description_key = "QUEST_S1_2_DESC"
+stage_tag = "Stage 1-2"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_ibu_kos"), SubResource("Resource_tidur_s1")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

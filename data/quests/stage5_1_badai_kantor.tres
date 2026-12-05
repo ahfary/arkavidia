@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_s5_core"]
+script = ExtResource("2_qobj")
+id = "s5_kerja_inti"
+description_key = "OBJ_S5_1_CORE"
+type = 2
+target_id = "s5_core_work"
+required_count = 3
+
+[sub_resource type="Resource" id="Resource_s5_extra"]
+script = ExtResource("2_qobj")
+id = "s5_bantu_rekan"
+description_key = "OBJ_S5_1_REQUESTS"
+type = 2
+target_id = "s5_extra_req"
+required_count = 3
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage5_1_badai_kantor"
+title_key = "QUEST_S5_1_TITLE"
+description_key = "QUEST_S5_1_DESC"
+stage_tag = "Stage 5-1"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_s5_core"), SubResource("Resource_s5_extra")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

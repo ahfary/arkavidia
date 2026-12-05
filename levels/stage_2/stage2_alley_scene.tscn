@@ -1,0 +1,457 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/stage_2/stage2_alley_scene.gd" id="1_alley"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_stage2_dark_alley.png" id="2_bg"]
+[ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_pframes"]
+[ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
+[ext_resource type="PackedScene" path="res://core/enemies/enemy_thug.tscn" id="6_thug"]
+[ext_resource type="SpriteFrames" path="res://core/npc/thug_1_sprite_frames.tres" id="7_t1"]
+[ext_resource type="SpriteFrames" path="res://core/npc/thug_2_sprite_frames.tres" id="8_t2"]
+[ext_resource type="SpriteFrames" path="res://core/npc/thug_3_sprite_frames.tres" id="9_t3"]
+[ext_resource type="SpriteFrames" path="res://core/npc/boss_preman_sprite_frames.tres" id="10_boss"]
+[ext_resource type="SpriteFrames" path="res://core/npc/laura_sprite_frames.tres" id="11_laura"]
+[ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="12_hud"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="13_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="14_reg"]
+[ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="15_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="16_btn_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="17_btn_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_paper_bag.tres" id="18_bag"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_baseball_bat.tres" id="19_bat"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
+size = Vector2(1920, 254)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(1920, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
+size = Vector2(24, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 14)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
+radius = 30.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status"]
+bg_color = Color(0.08, 0.08, 0.14, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.82, 0.42, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_card"]
+texture = ExtResource("15_panel")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_n"]
+texture = ExtResource("16_btn_n")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_a"]
+texture = ExtResource("17_btn_a")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[node name="Stage2AlleyScene" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_alley")
+location_name_key = "LOC_ALLEY"
+
+[node name="NightModulate" type="CanvasModulate" parent="."]
+color = Color(0.28, 0.34, 0.56, 1)
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+texture_repeat = 2
+position = Vector2(0, -20)
+texture = ExtResource("2_bg")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1920, 360)
+
+[node name="StreetlightPools" type="Node2D" parent="."]
+z_index = -6
+
+[node name="LampPool1" type="Polygon2D" parent="StreetlightPools"]
+position = Vector2(260, 276)
+color = Color(1, 0.84, 0.5, 0.14)
+polygon = PackedVector2Array(-72, -16, 0, -28, 72, -16, 84, 14, 0, 26, -84, 14)
+
+[node name="LampPool2" type="Polygon2D" parent="StreetlightPools"]
+position = Vector2(740, 276)
+color = Color(1, 0.84, 0.5, 0.14)
+polygon = PackedVector2Array(-72, -16, 0, -28, 72, -16, 84, 14, 0, 26, -84, 14)
+
+[node name="LampPool3" type="Polygon2D" parent="StreetlightPools"]
+position = Vector2(1240, 276)
+color = Color(1, 0.84, 0.5, 0.14)
+polygon = PackedVector2Array(-72, -16, 0, -28, 72, -16, 84, 14, 0, 26, -84, 14)
+
+[node name="LauraLampPool" type="Polygon2D" parent="StreetlightPools"]
+position = Vector2(1760, 278)
+color = Color(1, 0.84, 0.52, 0.16)
+polygon = PackedVector2Array(-88, -22, 0, -34, 88, -22, 102, 16, 0, 30, -102, 16)
+
+[node name="AlleyWalls" type="StaticBody2D" parent="."]
+
+[node name="BackWall" type="CollisionShape2D" parent="AlleyWalls"]
+position = Vector2(960, 127)
+shape = SubResource("RectangleShape2D_wall_top")
+
+[node name="BottomWall" type="CollisionShape2D" parent="AlleyWalls"]
+position = Vector2(960, 316)
+shape = SubResource("RectangleShape2D_wall_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="AlleyWalls"]
+position = Vector2(10, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="RightWall" type="CollisionShape2D" parent="AlleyWalls"]
+position = Vector2(1910, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="SpawnLeft" type="Marker2D" parent="."]
+position = Vector2(120, 278)
+
+[node name="LauraActor" type="Node2D" parent="."]
+z_index = 2
+position = Vector2(1790, 278)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="LauraActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("11_laura")
+animation = &"idle"
+flip_h = true
+
+[node name="Enemies" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Thug1" parent="Enemies" instance=ExtResource("6_thug")]
+position = Vector2(480, 272)
+enemy_id = "thug_1"
+chase_speed = 92.0
+combat_arena_mode = true
+aggro_radius = 250.0
+separation_radius = 74.0
+y_clamp_min = 254.0
+y_clamp_max = 296.0
+attack_range = 60.0
+attack_hit_radius = 66.0
+charge_duration = 0.95
+attack_cooldown = 0.95
+initial_facing = Vector2(-1, 0)
+sprite_frames = ExtResource("7_t1")
+quest_defeat_objective_id = "thug_s2"
+
+[node name="Thug2" parent="Enemies" instance=ExtResource("6_thug")]
+position = Vector2(760, 286)
+enemy_id = "thug_2"
+chase_speed = 92.0
+combat_arena_mode = true
+aggro_radius = 250.0
+separation_radius = 74.0
+y_clamp_min = 254.0
+y_clamp_max = 296.0
+attack_range = 60.0
+attack_hit_radius = 66.0
+charge_duration = 0.95
+attack_cooldown = 0.95
+initial_facing = Vector2(-1, 0)
+sprite_frames = ExtResource("8_t2")
+quest_defeat_objective_id = "thug_s2"
+
+[node name="Thug3" parent="Enemies" instance=ExtResource("6_thug")]
+position = Vector2(990, 266)
+enemy_id = "thug_3"
+chase_speed = 92.0
+combat_arena_mode = true
+aggro_radius = 250.0
+separation_radius = 74.0
+y_clamp_min = 254.0
+y_clamp_max = 296.0
+attack_range = 60.0
+attack_hit_radius = 66.0
+charge_duration = 0.95
+attack_cooldown = 0.95
+initial_facing = Vector2(-1, 0)
+sprite_frames = ExtResource("9_t3")
+quest_defeat_objective_id = "thug_s2"
+
+[node name="Thug4" parent="Enemies" instance=ExtResource("6_thug")]
+position = Vector2(1240, 284)
+enemy_id = "thug_4"
+chase_speed = 94.0
+combat_arena_mode = true
+aggro_radius = 250.0
+separation_radius = 74.0
+y_clamp_min = 254.0
+y_clamp_max = 296.0
+attack_range = 60.0
+attack_hit_radius = 66.0
+charge_duration = 0.90
+attack_cooldown = 0.95
+initial_facing = Vector2(-1, 0)
+sprite_frames = ExtResource("7_t1")
+quest_defeat_objective_id = "thug_s2"
+
+[node name="Thug5" parent="Enemies" instance=ExtResource("6_thug")]
+position = Vector2(1460, 268)
+enemy_id = "thug_5"
+chase_speed = 94.0
+combat_arena_mode = true
+aggro_radius = 250.0
+separation_radius = 74.0
+y_clamp_min = 254.0
+y_clamp_max = 296.0
+attack_range = 60.0
+attack_hit_radius = 66.0
+charge_duration = 0.90
+attack_cooldown = 0.95
+initial_facing = Vector2(-1, 0)
+sprite_frames = ExtResource("9_t3")
+quest_defeat_objective_id = "thug_s2"
+
+[node name="BossPreman" parent="Enemies" instance=ExtResource("6_thug")]
+position = Vector2(1660, 278)
+enemy_id = "boss_preman"
+max_hp = 3
+chase_speed = 98.0
+combat_arena_mode = true
+aggro_radius = 270.0
+separation_radius = 78.0
+y_clamp_min = 254.0
+y_clamp_max = 296.0
+attack_range = 68.0
+attack_hit_radius = 74.0
+charge_duration = 1.05
+attack_cooldown = 1.0
+initial_facing = Vector2(-1, 0)
+sprite_frames = ExtResource("10_boss")
+visual_scale = Vector2(2.25, 2.25)
+visual_y_offset = -48.0
+show_hp_bar = true
+quest_defeat_objective_id = "boss_preman_s2"
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(120, 278)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_player")
+attack_range = 52.0
+attack_radius = 40.0
+attack_hit_y_offset = -16.0
+dash_deals_damage = false
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("4_pframes")
+animation = &"idle"
+
+[node name="PaperBagProp" type="Node2D" parent="CharacterBody2D"]
+visible = false
+z_index = 2
+position = Vector2(0, -45)
+
+[node name="BagSprite" type="Sprite2D" parent="CharacterBody2D/PaperBagProp"]
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("18_bag")
+
+[node name="BatProp" type="Node2D" parent="CharacterBody2D"]
+visible = false
+z_index = 2
+position = Vector2(9, -22)
+
+[node name="BatSprite" type="Sprite2D" parent="CharacterBody2D/BatProp"]
+position = Vector2(1, -6)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("19_bat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_player")
+
+[node name="PlayerInteractor" type="Area2D" parent="CharacterBody2D"]
+position = Vector2(0, -10)
+script = ExtResource("5_pinter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/PlayerInteractor"]
+shape = SubResource("CircleShape2D_interactor")
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+limit_left = 0
+limit_top = 0
+limit_right = 1920
+limit_bottom = 320
+
+[node name="WarmMotes" type="Node2D" parent="."]
+visible = false
+z_index = 15
+
+[node name="Mote1" type="Polygon2D" parent="WarmMotes"]
+position = Vector2(1712, 260)
+color = Color(1, 0.9, 0.62, 0.72)
+polygon = PackedVector2Array(-2, -2, 2, -2, 2, 2, -2, 2)
+
+[node name="Mote2" type="Polygon2D" parent="WarmMotes"]
+position = Vector2(1748, 224)
+color = Color(1, 0.9, 0.62, 0.65)
+polygon = PackedVector2Array(-1.5, -1.5, 1.5, -1.5, 1.5, 1.5, -1.5, 1.5)
+
+[node name="Mote3" type="Polygon2D" parent="WarmMotes"]
+position = Vector2(1776, 272)
+color = Color(1, 0.9, 0.62, 0.78)
+polygon = PackedVector2Array(-2, -2, 2, -2, 2, 2, -2, 2)
+
+[node name="Mote4" type="Polygon2D" parent="WarmMotes"]
+position = Vector2(1802, 212)
+color = Color(1, 0.9, 0.62, 0.6)
+polygon = PackedVector2Array(-1.5, -1.5, 1.5, -1.5, 1.5, 1.5, -1.5, 1.5)
+
+[node name="Mote5" type="Polygon2D" parent="WarmMotes"]
+position = Vector2(1730, 198)
+color = Color(1, 0.9, 0.62, 0.68)
+polygon = PackedVector2Array(-2, -2, 2, -2, 2, 2, -2, 2)
+
+[node name="Mote6" type="Polygon2D" parent="WarmMotes"]
+position = Vector2(1788, 244)
+color = Color(1, 0.9, 0.62, 0.7)
+polygon = PackedVector2Array(-1.5, -1.5, 1.5, -1.5, 1.5, 1.5, -1.5, 1.5)
+
+[node name="CinematicLayer" type="CanvasLayer" parent="."]
+layer = 15
+
+[node name="TopBar" type="ColorRect" parent="CinematicLayer"]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BottomBar" type="ColorRect" parent="CinematicLayer"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="VignetteOverlay" type="ColorRect" parent="CinematicLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.02, 0.04, 0)
+
+[node name="CombatOverlay" type="CanvasLayer" parent="."]
+layer = 25
+
+[node name="StatusPanel" type="PanelContainer" parent="CombatOverlay"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -165.0
+offset_top = 8.0
+offset_right = 165.0
+offset_bottom = 26.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_status")
+
+[node name="Margin" type="MarginContainer" parent="CombatOverlay/StatusPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="CombatOverlay/StatusPanel/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.68, 1)
+theme_override_fonts/font = ExtResource("14_reg")
+theme_override_font_sizes/font_size = 8
+text = "[Space] Serang | [R] Dash (Hindar)"
+horizontal_alignment = 1
+
+[node name="RetryPanel" type="PanelContainer" parent="CombatOverlay"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -46.0
+offset_right = 150.0
+offset_bottom = 46.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_card")
+
+[node name="Margin" type="MarginContainer" parent="CombatOverlay/RetryPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="CombatOverlay/RetryPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RetryLabel" type="Label" parent="CombatOverlay/RetryPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.14, 0.14, 1)
+theme_override_fonts/font = ExtResource("13_bold")
+theme_override_font_sizes/font_size = 8
+text = "Kena serangan preman! Tekan [F5] atau klik untuk ulang."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnRetry" type="Button" parent="CombatOverlay/RetryPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("14_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_a")
+text = "[F5] Coba Lagi"
+
+[node name="QuestHUD" parent="." instance=ExtResource("12_hud")]

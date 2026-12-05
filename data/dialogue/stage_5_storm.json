@@ -1,0 +1,380 @@
+{
+  "stage5_bs1_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS1_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS1_2"
+      }
+    ]
+  },
+  "stage5_bs2_escalation_1": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S5_BS2_DIMAS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS2_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_S5_BS2_RINA"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_BS2_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_REKAN_B",
+        "portrait": "rekan_b",
+        "text": "DLG_S5_BS2_BUDI"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_BS2_MC_3"
+      }
+    ]
+  },
+  "stage5_bs3_exhausted": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_BS3_EXHAUST_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_BS3_EXHAUST_2"
+      }
+    ]
+  },
+  "stage5_bs3_laura_memory": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_BS3_MEM_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_BS3_MEM_2"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_BS3_MEM_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_BS3_MEM_4"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_BS3_MEM_5"
+      }
+    ]
+  },
+  "stage5_bs3_realize": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_BS3_REAL_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "delay": 0.3,
+        "text": "DLG_S5_BS3_REAL_2"
+      }
+    ]
+  },
+  "stage5_bs4_calm_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS4_CALM_1"
+      }
+    ]
+  },
+  "stage5_bs4_admin_done": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS4_ADMIN"
+      }
+    ]
+  },
+  "stage5_bs4_boundary": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S5_BS4_REQ"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS4_MC_DEC"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S5_BS4_REQ_OK"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS4_MC_REAL"
+      }
+    ]
+  },
+  "stage5_bs5_boss_check": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S5_BS5_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS5_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S5_BS5_BOSS_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "delay": 0.4,
+        "text": "DLG_S5_BS5_MC_STOP"
+      }
+    ]
+  },
+  "stage5_bs5_head_home": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS5_HOME"
+      }
+    ]
+  },
+  "stage5_home_tired": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_HOME_TIRED"
+      }
+    ]
+  },
+  "stage5_kos_rest_first": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_KOS_REST_FIRST"
+      }
+    ]
+  },
+  "stage5_e1_laura_msg": {
+    "lines": [
+      {
+        "speaker": "",
+        "portrait": "",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ],
+        "text": "DLG_S5_E1_SMS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E1_MC"
+      }
+    ]
+  },
+  "stage5_street_go_cafe": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_STREET_GO_CAFE"
+      }
+    ]
+  },
+  "stage5_e2_messy_check": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_E2_MESSY_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_E2_MESSY_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "delay": 0.35,
+        "text": "DLG_S5_E2_REWIND_TEMPT"
+      }
+    ]
+  },
+  "stage5_e2_cancel_rewind": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E2_CANCEL_REWIND_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E2_CANCEL_REWIND_2"
+      }
+    ]
+  },
+  "stage5_e2_walk_back_tempt": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_E2_MANUAL_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S5_E2_MANUAL_2"
+      }
+    ]
+  },
+  "stage5_e2_cancel_manual": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E2_CANCEL_MANUAL_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "delay": 0.3,
+        "text": "DLG_S5_E2_CANCEL_MANUAL_2"
+      }
+    ]
+  },
+  "stage5_e2_ya_udahlah": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E2_PAUSE"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E2_ACCEPT"
+      }
+    ]
+  },
+  "stage5_e3_meet_laura": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_E3_LAURA_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E3_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "delay": 0.45,
+        "text": "DLG_S5_E3_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_E3_LAURA_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E3_MC_3"
+      }
+    ]
+  },
+  "stage5_e3_casual_talk": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_E3_TALK_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E3_TALK_2"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_E3_TALK_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E3_TALK_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "delay": 0.35,
+        "text": "DLG_S5_E3_TALK_5"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_E3_TALK_6"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E3_TALK_7"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_E3_TALK_8"
+      }
+    ]
+  }
+}

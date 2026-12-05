@@ -1,0 +1,258 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/stage_1/park_scene.gd" id="1_park"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_park_bench.png" id="2_bg"]
+[ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_frames"]
+[ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
+[ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="6_hud"]
+[ext_resource type="Script" path="res://core/interaction/edge_portal.gd" id="7_portal"]
+[ext_resource type="PackedScene" path="res://core/npc/passing_npc.tscn" id="8_pnpc"]
+[ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="9_extra"]
+[ext_resource type="SpriteFrames" path="res://core/npc/butterfly_sprite_frames.tres" id="10_bfly"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="11_bold"]
+[ext_resource type="SpriteFrames" path="res://core/npc/copet_sprite_frames.tres" id="12_copet"]
+[ext_resource type="SpriteFrames" path="res://core/npc/korban_sprite_frames.tres" id="13_korban"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cv_paper.tres" id="14_paper"]
+[ext_resource type="SpriteFrames" path="res://core/npc/laura_sprite_frames.tres" id="15_laura"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_scene_objects_sheet.png" id="16_objs"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
+size = Vector2(640, 248)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(640, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
+size = Vector2(20, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
+size = Vector2(32, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 14)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
+radius = 30.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_catch"]
+radius = 24.0
+
+[node name="ParkScene" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_park")
+location_name_key = "LOC_PARK"
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+position = Vector2(0, -20)
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="TimeModulate" type="CanvasModulate" parent="."]
+color = Color(1, 1, 1, 1)
+
+[node name="SceneObjects" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="ParkBench1" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(56, 277)
+texture = ExtResource("16_objs")
+centered = false
+offset = Vector2(0, -47)
+region_enabled = true
+region_rect = Rect2(117, 273, 87, 47)
+
+[node name="ParkBench2" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(288, 277)
+texture = ExtResource("16_objs")
+centered = false
+offset = Vector2(0, -47)
+region_enabled = true
+region_rect = Rect2(117, 273, 87, 47)
+
+[node name="ParkBench3" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(497, 277)
+texture = ExtResource("16_objs")
+centered = false
+offset = Vector2(0, -47)
+region_enabled = true
+region_rect = Rect2(117, 273, 87, 47)
+
+[node name="ParkWalls" type="StaticBody2D" parent="."]
+
+[node name="BackWall" type="CollisionShape2D" parent="ParkWalls"]
+position = Vector2(320, 124)
+shape = SubResource("RectangleShape2D_wall_top")
+
+[node name="BottomWall" type="CollisionShape2D" parent="ParkWalls"]
+position = Vector2(320, 312)
+shape = SubResource("RectangleShape2D_wall_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="ParkWalls"]
+position = Vector2(-10, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="RightWall" type="CollisionShape2D" parent="ParkWalls"]
+position = Vector2(634, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="StreetPortal" type="Area2D" parent="."]
+position = Vector2(14, 278)
+script = ExtResource("7_portal")
+target_scene_path = "res://levels/stage_1/street_scene.tscn"
+target_spawn_name = "SpawnFromPark"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StreetPortal"]
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="MarkerLabel" type="Label" parent="StreetPortal"]
+visible = false
+z_index = 11
+offset_left = -8.0
+offset_top = -54.0
+offset_right = 16.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "<-"
+horizontal_alignment = 1
+
+[node name="SpawnFromStreet" type="Marker2D" parent="."]
+position = Vector2(76, 282)
+
+[node name="BenchSpot" type="Marker2D" parent="."]
+position = Vector2(314, 287)
+
+[node name="AngelButterfly" type="AnimatedSprite2D" parent="."]
+visible = false
+z_index = 6
+position = Vector2(540, 74)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("10_bfly")
+animation = &"fly"
+
+[node name="AuraGlow" type="Polygon2D" parent="AngelButterfly"]
+z_index = -1
+color = Color(0.65, 0.92, 1, 0.28)
+polygon = PackedVector2Array(-14, 0, -10, -10, 0, -14, 10, -10, 14, 0, 10, 10, 0, 14, -10, 10)
+
+[node name="KorbanActor" type="Node2D" parent="."]
+visible = false
+position = Vector2(540, 282)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="KorbanActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("13_korban")
+animation = &"idle"
+flip_h = true
+
+[node name="LauraActor" type="Node2D" parent="."]
+visible = false
+position = Vector2(560, 282)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="LauraActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("15_laura")
+animation = &"idle"
+flip_h = true
+
+[node name="CopetActor" type="Node2D" parent="."]
+visible = false
+position = Vector2(560, 274)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CopetActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("12_copet")
+animation = &"idle"
+
+[node name="CatchArea" type="Area2D" parent="CopetActor"]
+position = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CopetActor/CatchArea"]
+shape = SubResource("CircleShape2D_catch")
+
+[node name="MarkerLabel" type="Label" parent="CopetActor"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -76.0
+offset_right = 12.0
+offset_bottom = -60.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PassingNPCs" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="PejalanTaman1" parent="PassingNPCs" instance=ExtResource("8_pnpc")]
+position = Vector2(140, 266)
+walk_speed = 42.0
+patrol_offset = Vector2(380, 0)
+pause_duration = 0.6
+start_progress = 0.35
+
+[node name="PejalanTaman2" parent="PassingNPCs" instance=ExtResource("8_pnpc")]
+position = Vector2(540, 286)
+walk_speed = 48.0
+patrol_offset = Vector2(-360, 0)
+pause_duration = 0.4
+start_progress = 0.25
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(76, 282)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("4_frames")
+animation = &"idle"
+
+[node name="SitSprite" type="AnimatedSprite2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("9_extra")
+animation = &"sit"
+
+[node name="NewspaperProp" type="Sprite2D" parent="CharacterBody2D/SitSprite"]
+visible = false
+modulate = Color(0.92, 0.9, 0.82, 1)
+z_index = 1
+position = Vector2(5, -7)
+scale = Vector2(1.25, 1.35)
+texture = ExtResource("14_paper")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_player")
+
+[node name="PlayerInteractor" type="Area2D" parent="CharacterBody2D"]
+position = Vector2(0, -10)
+script = ExtResource("5_pinter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/PlayerInteractor"]
+shape = SubResource("CircleShape2D_interactor")
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+limit_left = 0
+limit_top = 0
+limit_right = 640
+limit_bottom = 320
+
+[node name="QuestHUD" parent="." instance=ExtResource("6_hud")]

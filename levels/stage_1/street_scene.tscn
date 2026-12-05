@@ -1,0 +1,433 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/stage_1/street_scene.gd" id="1_street"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_street_wide.png" id="2_bg"]
+[ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_frames"]
+[ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
+[ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="6_hud"]
+[ext_resource type="Script" uid="uid://dobadwljwsyug" path="res://core/interaction/room_exit_door.gd" id="7_door"]
+[ext_resource type="Script" path="res://core/interaction/edge_portal.gd" id="8_portal"]
+[ext_resource type="PackedScene" path="res://core/npc/passing_npc.tscn" id="9_pnpc"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="10_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="11_reg"]
+[ext_resource type="SpriteFrames" path="res://core/npc/copet_sprite_frames.tres" id="15_copet"]
+[ext_resource type="SpriteFrames" path="res://core/npc/korban_sprite_frames.tres" id="16_korban"]
+[ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="17_pextra"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
+size = Vector2(1920, 254)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(1920, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
+size = Vector2(20, 320)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_door"]
+radius = 36.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_office_door"]
+radius = 40.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
+size = Vector2(36, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 14)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
+radius = 30.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_catch"]
+radius = 28.0
+
+[node name="StreetScene" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_street")
+location_name_key = "LOC_STREET"
+
+[node name="NightModulate" type="CanvasModulate" parent="."]
+color = Color(1, 1, 1, 1)
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+position = Vector2(0, -20)
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="StreetWalls" type="StaticBody2D" parent="."]
+
+[node name="BackWall" type="CollisionShape2D" parent="StreetWalls"]
+position = Vector2(960, 127)
+shape = SubResource("RectangleShape2D_wall_top")
+
+[node name="BottomWall" type="CollisionShape2D" parent="StreetWalls"]
+position = Vector2(960, 312)
+shape = SubResource("RectangleShape2D_wall_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="StreetWalls"]
+position = Vector2(16, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="RightWall" type="CollisionShape2D" parent="StreetWalls"]
+position = Vector2(1930, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="PintuMasukKos" type="Area2D" parent="."]
+position = Vector2(85, 254)
+script = ExtResource("7_door")
+quest_id = ""
+npc_target_id = ""
+notify_object_id = "masuk_kos"
+locked_dialogue_id = ""
+next_scene_path = "res://node_2d.tscn"
+next_spawn_name = "SpawnFromStreet"
+display_name_key = "OBJ_KOST_ENTRANCE"
+prompt_action_key = "PROMPT_ENTER"
+prompt_offset = Vector2(0, -56)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PintuMasukKos"]
+shape = SubResource("CircleShape2D_door")
+
+[node name="MarkerLabel" type="Label" parent="PintuMasukKos"]
+visible = false
+z_index = 11
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="PintuMasukKos"]
+visible = false
+z_index = 12
+offset_left = -80.0
+offset_top = -70.0
+offset_right = 80.0
+offset_bottom = -54.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="PintuKantor" type="Area2D" parent="."]
+position = Vector2(1744, 254)
+script = ExtResource("7_door")
+quest_id = ""
+npc_target_id = ""
+notify_object_id = "pintu_kantor"
+locked_dialogue_id = ""
+next_scene_path = "res://levels/stage_1/office_boss_scene.tscn"
+next_spawn_name = "SpawnDoor"
+display_name_key = "OBJ_OFFICE_DOOR_NAME"
+prompt_action_key = "PROMPT_ENTER"
+prompt_offset = Vector2(0, -78)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PintuKantor"]
+shape = SubResource("CircleShape2D_office_door")
+
+[node name="MarkerLabel" type="Label" parent="PintuKantor"]
+visible = false
+z_index = 11
+offset_left = -12.0
+offset_top = -66.0
+offset_right = 12.0
+offset_bottom = -50.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="PintuKantor"]
+visible = false
+z_index = 12
+offset_left = -80.0
+offset_top = -82.0
+offset_right = 80.0
+offset_bottom = -66.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="ParkPortal" type="Area2D" parent="."]
+position = Vector2(1902, 276)
+script = ExtResource("8_portal")
+target_scene_path = "res://levels/stage_1/park_scene.tscn"
+target_spawn_name = "SpawnFromStreet"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ParkPortal"]
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="MarkerLabel" type="Label" parent="ParkPortal"]
+visible = false
+z_index = 12
+offset_left = -22.0
+offset_top = -62.0
+offset_right = 2.0
+offset_bottom = -46.0
+theme_override_colors/font_color = Color(1, 0.35, 0.32, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 11
+text = "!"
+horizontal_alignment = 1
+
+[node name="PintuMinimarket" type="Area2D" parent="."]
+position = Vector2(684, 254)
+script = ExtResource("7_door")
+quest_id = ""
+npc_target_id = ""
+notify_object_id = "minimarket"
+locked_dialogue_id = ""
+next_scene_path = ""
+next_spawn_name = ""
+display_name_key = "OBJ_MINIMARKET_NAME"
+prompt_action_key = "PROMPT_BUY"
+prompt_offset = Vector2(0, -68)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PintuMinimarket"]
+shape = SubResource("CircleShape2D_door")
+
+[node name="MarkerLabel" type="Label" parent="PintuMinimarket"]
+visible = false
+z_index = 11
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="PintuMinimarket"]
+visible = false
+z_index = 12
+offset_left = -80.0
+offset_top = -70.0
+offset_right = 80.0
+offset_bottom = -54.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="PintuKafe" type="Area2D" parent="."]
+position = Vector2(1293, 254)
+script = ExtResource("7_door")
+quest_id = ""
+npc_target_id = ""
+notify_object_id = "pintu_kafe"
+locked_dialogue_id = ""
+next_scene_path = "res://levels/stage_4/stage4_cafe_scene.tscn"
+next_spawn_name = "SpawnDoor"
+display_name_key = "OBJ_CAFE_DOOR_NAME"
+prompt_action_key = "PROMPT_ENTER"
+prompt_offset = Vector2(0, -68)
+enabled = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PintuKafe"]
+shape = SubResource("CircleShape2D_door")
+
+[node name="MarkerLabel" type="Label" parent="PintuKafe"]
+visible = false
+z_index = 11
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="PintuKafe"]
+visible = false
+z_index = 12
+offset_left = -80.0
+offset_top = -70.0
+offset_right = 80.0
+offset_bottom = -54.0
+theme_override_colors/font_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_reg")
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="SpawnFromBedroom" type="Marker2D" parent="."]
+position = Vector2(85, 274)
+
+[node name="SpawnFromOffice" type="Marker2D" parent="."]
+position = Vector2(1744, 276)
+
+[node name="SpawnFromPark" type="Marker2D" parent="."]
+position = Vector2(1816, 280)
+
+[node name="SpawnFromMinimarket" type="Marker2D" parent="."]
+position = Vector2(684, 276)
+
+[node name="SpawnFromCafe" type="Marker2D" parent="."]
+position = Vector2(1293, 276)
+
+[node name="PuddleHazard" type="Node2D" parent="."]
+visible = false
+z_index = -1
+position = Vector2(1040, 282)
+
+[node name="PuddlePool" type="Polygon2D" parent="PuddleHazard"]
+color = Color(0.26, 0.2, 0.14, 0.78)
+polygon = PackedVector2Array(-26, -3, -10, -8, 16, -7, 28, -1, 20, 7, -8, 8, -28, 3)
+
+[node name="PuddleSheen" type="Polygon2D" parent="PuddleHazard"]
+color = Color(0.62, 0.74, 0.84, 0.35)
+polygon = PackedVector2Array(-14, -3, 6, -5, 14, -1, -2, 2, -16, 0)
+
+[node name="KorbanActor" type="Node2D" parent="."]
+visible = false
+z_index = 2
+position = Vector2(1860, 282)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="KorbanActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("16_korban")
+animation = &"idle"
+flip_h = true
+
+[node name="CopetActor" type="Node2D" parent="."]
+visible = false
+z_index = 3
+position = Vector2(1640, 276)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CopetActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("15_copet")
+animation = &"idle"
+
+[node name="CatchArea" type="Area2D" parent="CopetActor"]
+position = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CopetActor/CatchArea"]
+shape = SubResource("CircleShape2D_catch")
+
+[node name="MarkerLabel" type="Label" parent="CopetActor"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -76.0
+offset_right = 12.0
+offset_bottom = -60.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="PassingNPCs" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pejalan1" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
+position = Vector2(360, 272)
+walk_speed = 46.0
+patrol_offset = Vector2(320, 0)
+start_progress = 0.2
+
+[node name="Pejalan2" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
+position = Vector2(1140, 268)
+walk_speed = 54.0
+patrol_offset = Vector2(-340, 0)
+start_progress = 0.4
+
+[node name="Pejalan3" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
+position = Vector2(1380, 276)
+walk_speed = 48.0
+patrol_offset = Vector2(340, 0)
+start_progress = 0.1
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(85, 274)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("4_frames")
+animation = &"idle"
+
+[node name="ExtraActionSprite" type="AnimatedSprite2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("17_pextra")
+animation = &"hand_glow"
+
+[node name="HandGlowLight" type="Polygon2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(10, -28)
+color = Color(0.45, 0.85, 1, 0.45)
+polygon = PackedVector2Array(-10, 0, -7, -7, 0, -10, 7, -7, 10, 0, 7, 7, 0, 10, -7, 7)
+
+[node name="ShirtStainProp" type="Polygon2D" parent="CharacterBody2D"]
+visible = false
+z_index = 2
+position = Vector2(1, -24)
+color = Color(0.32, 0.21, 0.12, 0.92)
+polygon = PackedVector2Array(-4, -3, 2, -5, 6, -1, 3, 5, -3, 4, -6, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_player")
+
+[node name="PlayerInteractor" type="Area2D" parent="CharacterBody2D"]
+position = Vector2(0, -10)
+script = ExtResource("5_pinter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/PlayerInteractor"]
+shape = SubResource("CircleShape2D_interactor")
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+limit_left = 0
+limit_top = 0
+limit_right = 1920
+limit_bottom = 320
+
+[node name="QuestHUD" parent="." instance=ExtResource("6_hud")]

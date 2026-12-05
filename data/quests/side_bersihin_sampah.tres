@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_clean_trash"]
+script = ExtResource("2_qobj")
+id = "bersihkan_sampah"
+description_key = "OBJ_SAMPAH_CLEAN"
+type = 2
+target_id = "sampah"
+required_count = 3
+
+[resource]
+script = ExtResource("1_qdata")
+id = "side_bersihin_sampah"
+title_key = "QUEST_SAMPAH_TITLE"
+description_key = "QUEST_SAMPAH_DESC"
+stage_tag = "Stage 1-1"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_clean_trash")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

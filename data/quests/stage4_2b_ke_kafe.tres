@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_kafe_s4"]
+script = ExtResource("2_qobj")
+id = "masuk_kafe_s4"
+description_key = "OBJ_S4_2B_CAFE"
+type = 2
+target_id = "pintu_kafe"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage4_2b_ke_kafe"
+title_key = "QUEST_S4_2B_TITLE"
+description_key = "QUEST_S4_2B_DESC"
+stage_tag = "Stage 4-2"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_kafe_s4")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

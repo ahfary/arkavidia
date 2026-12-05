@@ -5,6 +5,8 @@
 [ext_resource type="SpriteFrames" path="res://core/npc/butterfly_sprite_frames.tres" id="3_bfly"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="4_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="5_reg"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="6_mc"]
+[ext_resource type="SpriteFrames" path="res://core/npc/laura_sprite_frames.tres" id="7_laura"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -41,6 +43,20 @@ position = Vector2(464, 52)
 scale = Vector2(1.5, 1.5)
 sprite_frames = ExtResource("3_bfly")
 animation = &"fly"
+
+[node name="McSprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(104, 244)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("6_mc")
+animation = &"idle"
+
+[node name="LauraSprite" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(536, 244)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("7_laura")
+animation = &"idle"
+flip_h = true
 
 [node name="TitleBlock" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -102,9 +118,9 @@ theme_override_constants/separation = 6
 layout_mode = 2
 text = "Mulai"
 
-[node name="BtnTutorial" type="Button" parent="MenuCard/Margin/RootButtons"]
+[node name="BtnSettings" type="Button" parent="MenuCard/Margin/RootButtons"]
 layout_mode = 2
-text = "Tutorial"
+text = "Pengaturan"
 
 [node name="BtnExit" type="Button" parent="MenuCard/Margin/RootButtons"]
 layout_mode = 2
@@ -167,29 +183,127 @@ horizontal_alignment = 1
 layout_mode = 2
 text = "Kembali"
 
-[node name="TutorialView" type="VBoxContainer" parent="MenuCard/Margin"]
+[node name="SettingsView" type="VBoxContainer" parent="MenuCard/Margin"]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="TutorialHeader" type="Label" parent="MenuCard/Margin/TutorialView"]
+[node name="SettingsHeader" type="Label" parent="MenuCard/Margin/SettingsView"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_bold")
 theme_override_font_sizes/font_size = 8
-text = "Tutorial & Kontrol"
+text = "Pengaturan Audio & Layar"
 horizontal_alignment = 1
 
-[node name="Scroll" type="ScrollContainer" parent="MenuCard/Margin/TutorialView"]
-custom_minimum_size = Vector2(0, 140)
+[node name="MasterRow" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
 layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
+theme_override_constants/separation = 6
 
-[node name="TutorialContent" type="VBoxContainer" parent="MenuCard/Margin/TutorialView/Scroll"]
+[node name="MasterLabel" type="Label" parent="MenuCard/Margin/SettingsView/MasterRow"]
+custom_minimum_size = Vector2(138, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 7
+text = "Volume Utama"
+
+[node name="MasterSlider" type="HSlider" parent="MenuCard/Margin/SettingsView/MasterRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 100.0
 
-[node name="BtnTutorialBack" type="Button" parent="MenuCard/Margin/TutorialView"]
+[node name="MasterValue" type="Label" parent="MenuCard/Margin/SettingsView/MasterRow"]
+custom_minimum_size = Vector2(36, 0)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 7
+text = "100%"
+horizontal_alignment = 2
+
+[node name="BgmRow" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BgmLabel" type="Label" parent="MenuCard/Margin/SettingsView/BgmRow"]
+custom_minimum_size = Vector2(138, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 7
+text = "Volume Musik (BGM)"
+
+[node name="BgmSlider" type="HSlider" parent="MenuCard/Margin/SettingsView/BgmRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 75.0
+
+[node name="BgmValue" type="Label" parent="MenuCard/Margin/SettingsView/BgmRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 7
+text = "75%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxLabel" type="Label" parent="MenuCard/Margin/SettingsView/SfxRow"]
+custom_minimum_size = Vector2(138, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 7
+text = "Efek Suara (SFX)"
+
+[node name="SfxSlider" type="HSlider" parent="MenuCard/Margin/SettingsView/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 85.0
+
+[node name="SfxValue" type="Label" parent="MenuCard/Margin/SettingsView/SfxRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 7
+text = "85%"
+horizontal_alignment = 2
+
+[node name="BtnTestSfx" type="Button" parent="MenuCard/Margin/SettingsView/SfxRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "Tes"
+
+[node name="ToggleRow" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CheckMute" type="CheckButton" parent="MenuCard/Margin/SettingsView/ToggleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Senyapkan Semua Audio"
+
+[node name="CheckFullscreen" type="CheckButton" parent="MenuCard/Margin/SettingsView/ToggleRow"]
+layout_mode = 2
+text = "Layar Penuh"
+
+[node name="SettingsActions" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnResetSettings" type="Button" parent="MenuCard/Margin/SettingsView/SettingsActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reset Default"
+
+[node name="BtnSettingsBack" type="Button" parent="MenuCard/Margin/SettingsView/SettingsActions"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Kembali"

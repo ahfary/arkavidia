@@ -83,6 +83,37 @@ static func style_menu_button(btn: Button, font_size: int = 8) -> void:
 	btn.add_theme_stylebox_override("pressed", active_sb)
 	btn.add_theme_stylebox_override("disabled", normal_sb)
 
+static func style_check_button(cb: CheckButton, font_size: int = 7) -> void:
+	if cb == null:
+		return
+	cb.focus_mode = Control.FOCUS_NONE
+	cb.add_theme_font_override("font", FONT_BOLD)
+	cb.add_theme_font_size_override("font_size", font_size)
+	cb.add_theme_color_override("font_color", INK_DARK)
+	cb.add_theme_color_override("font_hover_color", INK_ACCENT)
+	cb.add_theme_color_override("font_pressed_color", INK_ACCENT)
+	cb.add_theme_color_override("font_hover_pressed_color", INK_ACCENT)
+
+static func style_slider(slider: HSlider) -> void:
+	if slider == null:
+		return
+	slider.focus_mode = Control.FOCUS_NONE
+	var track_sb: StyleBoxFlat = StyleBoxFlat.new()
+	track_sb.bg_color = Color(0.76, 0.68, 0.56, 1.0)
+	track_sb.border_color = INK_DARK
+	track_sb.set_border_width_all(1)
+	track_sb.content_margin_top = 3.0
+	track_sb.content_margin_bottom = 3.0
+
+	var fill_sb: StyleBoxFlat = StyleBoxFlat.new()
+	fill_sb.bg_color = INK_ACCENT
+	fill_sb.content_margin_top = 3.0
+	fill_sb.content_margin_bottom = 3.0
+
+	slider.add_theme_stylebox_override("slider", track_sb)
+	slider.add_theme_stylebox_override("grabber_area", fill_sb)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill_sb)
+
 static func populate_tutorial_content(container: VBoxContainer) -> void:
 	if container == null:
 		return

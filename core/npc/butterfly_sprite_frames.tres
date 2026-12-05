@@ -63,5 +63,5 @@ animations = [{
 }],
 "loop": true,
 "name": &"fly",
-"speed": 5.5
+"speed": 10.0
 }]

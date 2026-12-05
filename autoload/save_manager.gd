@@ -13,6 +13,7 @@ const SAVE_VERSION: int = 1
 const NON_SAVEABLE_SCENES: Array[String] = [MAIN_MENU_SCENE, CREDITS_SCENE]
 
 @export var save_dir: String = "user://"
+var meta_path: String = "user://meta.cfg"
 
 var _has_pending_position: bool = false
 var _pending_position: Vector2 = Vector2.ZERO
@@ -222,7 +223,20 @@ func return_to_main_menu() -> void:
 	Director.busy = false
 	Director.change_room(MAIN_MENU_SCENE, "")
 
+func has_seen_ending() -> bool:
+	var cfg: ConfigFile = ConfigFile.new()
+	if cfg.load(meta_path) != OK:
+		return false
+	return bool(cfg.get_value("progress", "ending_seen", false))
+
+func mark_ending_seen() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	cfg.load(meta_path)
+	cfg.set_value("progress", "ending_seen", true)
+	cfg.save(meta_path)
+
 func open_credits() -> void:
+	mark_ending_seen()
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = false

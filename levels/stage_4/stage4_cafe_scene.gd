@@ -57,6 +57,8 @@ var _stage5_end_ready: bool = false
 var _stage5_transitioning: bool = false
 var _mote_time: float = 0.0
 var _mote_base_ys: Array[float] = []
+var _bfly_prev_pos: Vector2 = Vector2(548.0, 74.0)
+var _bfly_last_shimmer_t: float = -1.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 # Steady-hands tray timing-bar minigame state.
@@ -698,40 +700,9 @@ func _play_stage5_cafe_ending() -> void:
 
 	await get_tree().create_timer(0.6).timeout
 
-	# 5. White butterfly passes by, turns, and flies toward the screen until filling it completely.
+	# 5. White butterfly glides in a continuous curve, turns smoothly, and swoops toward the screen.
 	if butterfly != null:
-		var bfly_aura: Polygon2D = butterfly.get_node_or_null("AuraGlow") as Polygon2D
-		butterfly.z_index = 40
-		butterfly.scale = Vector2(1.15, 1.15)
-		butterfly.speed_scale = 1.0
-		butterfly.position = Vector2(540.0, 62.0)
-		butterfly.modulate = Color(1.0, 1.0, 1.0, 0.0)
-		butterfly.show()
-		butterfly.play(&"fly")
-
-		var pass_1: Tween = create_tween().set_parallel()
-		pass_1.tween_property(butterfly, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
-		pass_1.tween_property(butterfly, "position", Vector2(360.0, 56.0), 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await pass_1.finished
-
-		var pass_2: Tween = create_tween()
-		pass_2.tween_property(butterfly, "position", Vector2(210.0, 76.0), 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await pass_2.finished
-
-		var turn_tw: Tween = create_tween().set_parallel()
-		turn_tw.tween_property(butterfly, "position", Vector2(320.0, 82.0), 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		turn_tw.tween_property(butterfly, "scale", Vector2(1.65, 1.65), 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await turn_tw.finished
-
-		butterfly.speed_scale = 1.45
-		var swoop_tw: Tween = create_tween().set_parallel()
-		swoop_tw.tween_property(butterfly, "scale", Vector2(44.0, 44.0), 1.55).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-		swoop_tw.tween_property(butterfly, "position", Vector2(320.0, 82.0), 1.55).set_trans(Tween.TRANS_SINE)
-		if bfly_aura != null:
-			swoop_tw.tween_property(bfly_aura, "color", Color(0.95, 0.98, 1.0, 1.0), 0.45).set_delay(1.05)
-		await swoop_tw.finished
-
-		await get_tree().create_timer(0.18).timeout
+		await _animate_ending_butterfly(butterfly)
 
 	# 6. Full-screen blackout, then fade in the final ending panel.
 	if s5_blackout != null:
@@ -744,6 +715,8 @@ func _play_stage5_cafe_ending() -> void:
 		var bfly_aura_reset: Polygon2D = butterfly.get_node_or_null("AuraGlow") as Polygon2D
 		butterfly.hide()
 		butterfly.scale = Vector2(1.5, 1.5)
+		butterfly.rotation = 0.0
+		butterfly.flip_h = false
 		butterfly.z_index = 6
 		butterfly.speed_scale = 1.0
 		if bfly_aura_reset != null:
@@ -793,3 +766,109 @@ func _replay_stage_4_from_s5() -> void:
 		s5_blackout.hide()
 	GameState.start_stage_4(1)
 	Director.change_room("res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
+
+func _animate_ending_butterfly(bfly: AnimatedSprite2D) -> void:
+	var bfly_aura: Polygon2D = bfly.get_node_or_null("AuraGlow") as Polygon2D
+	bfly.z_index = 40
+	bfly.scale = Vector2(1.05, 1.05)
+	bfly.rotation = 0.0
+	bfly.flip_h = true
+	bfly.speed_scale = 1.0
+	bfly.position = Vector2(548.0, 74.0)
+	bfly.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	if bfly_aura != null:
+		bfly_aura.color = Color(0.65, 0.92, 1.0, 0.28)
+	bfly.show()
+	bfly.play(&"fly")
+
+	_bfly_prev_pos = bfly.position
+	_bfly_last_shimmer_t = -0.2
+
+	var flight_tw: Tween = create_tween()
+	flight_tw.tween_method(_step_ending_butterfly.bind(bfly, bfly_aura), 0.0, 1.0, 5.4)
+	await flight_tw.finished
+	await get_tree().create_timer(0.14).timeout
+
+func _step_ending_butterfly(t: float, bfly: AnimatedSprite2D, bfly_aura: Polygon2D) -> void:
+	var pos: Vector2
+	var target_scale: float = 1.05
+	var target_speed_scale: float = 1.0
+	var bob_weight: float = 1.0
+
+	if t <= 0.56:
+		var u: float = t / 0.56
+		pos = _cubic_bezier(
+			Vector2(548.0, 74.0),
+			Vector2(445.0, 42.0),
+			Vector2(315.0, 96.0),
+			Vector2(224.0, 72.0),
+			u
+		)
+		target_scale = lerpf(1.05, 1.25, u)
+		bfly.modulate.a = clampf(t / 0.14, 0.0, 1.0)
+	elif t <= 0.78:
+		var u: float = (t - 0.56) / 0.22
+		var eased_u: float = 0.5 - 0.5 * cos(u * PI)
+		pos = _cubic_bezier(
+			Vector2(224.0, 72.0),
+			Vector2(178.0, 58.0),
+			Vector2(244.0, 98.0),
+			Vector2(320.0, 82.0),
+			eased_u
+		)
+		target_scale = lerpf(1.25, 1.95, eased_u)
+		bob_weight = lerpf(1.0, 0.35, eased_u)
+		bfly.modulate.a = 1.0
+	else:
+		var u: float = (t - 0.78) / 0.22
+		pos = Vector2(320.0, 82.0)
+		target_scale = lerpf(1.95, 44.0, pow(u, 3.0))
+		target_speed_scale = lerpf(1.0, 1.55, u)
+		bob_weight = 0.0
+		bfly.modulate.a = 1.0
+		if bfly_aura != null and u >= 0.55:
+			var glow_u: float = (u - 0.55) / 0.45
+			bfly_aura.color = Color(0.65, 0.92, 1.0, 0.28).lerp(Color(0.95, 0.98, 1.0, 1.0), glow_u)
+
+	var flutter_y: float = sin(t * TAU * 4.5) * 4.5 * bob_weight
+	var final_pos: Vector2 = pos + Vector2(0.0, flutter_y)
+	var vel: Vector2 = final_pos - _bfly_prev_pos
+	_bfly_prev_pos = final_pos
+
+	bfly.position = final_pos
+	bfly.scale = Vector2(target_scale, target_scale)
+	bfly.speed_scale = target_speed_scale
+
+	if t <= 0.78:
+		if absf(vel.x) > 0.08:
+			bfly.flip_h = vel.x < 0.0
+		var bank_target: float = clampf(vel.y * 0.08, -0.28, 0.28)
+		bfly.rotation = lerp_angle(bfly.rotation, bank_target, 0.16)
+	else:
+		bfly.flip_h = false
+		bfly.rotation = lerp_angle(bfly.rotation, 0.0, 0.24)
+
+	if t < 0.85 and t - _bfly_last_shimmer_t >= 0.024:
+		_bfly_last_shimmer_t = t
+		_spawn_butterfly_shimmer(final_pos)
+
+func _cubic_bezier(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, u: float) -> Vector2:
+	var inv: float = 1.0 - u
+	return (inv * inv * inv) * p0 + (3.0 * inv * inv * u) * p1 + (3.0 * inv * u * u) * p2 + (u * u * u) * p3
+
+func _spawn_butterfly_shimmer(world_pos: Vector2) -> void:
+	var mote: Polygon2D = Polygon2D.new()
+	mote.polygon = PackedVector2Array([
+		Vector2(-1.5, -1.5),
+		Vector2(1.5, -1.5),
+		Vector2(1.5, 1.5),
+		Vector2(-1.5, 1.5),
+	])
+	mote.color = Color(0.84, 0.95, 1.0, 0.75)
+	mote.position = world_pos + Vector2(_rng.randf_range(-5.0, 5.0), _rng.randf_range(-4.0, 4.0))
+	mote.z_index = 39
+	add_child(mote)
+	var tw: Tween = mote.create_tween().set_parallel()
+	tw.tween_property(mote, "position", mote.position + Vector2(_rng.randf_range(-4.0, 4.0), 8.0), 0.55)
+	tw.tween_property(mote, "modulate:a", 0.0, 0.55)
+	tw.chain().tween_callback(mote.queue_free)

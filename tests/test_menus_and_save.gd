@@ -4,6 +4,7 @@ extends Node
 const MAIN_MENU_SCENE: PackedScene = preload("res://ui/menus/main_menu.tscn")
 const CREDITS_SCENE: PackedScene = preload("res://ui/menus/credits_screen.tscn")
 const TEST_SAVE_DIR: String = "user://test_saves_arkavidia"
+const TEST_SETTINGS_PATH: String = "user://test_settings_arkavidia.cfg"
 
 var _failures: Array[String] = []
 var _passed: int = 0
@@ -13,6 +14,7 @@ func _ready() -> void:
 	print("=== RUNNING MENU, SAVE/LOAD & CREDITS TESTS ===")
 
 	await _test_save_and_load_round_trip()
+	await _test_audio_settings_persistence()
 	await _test_main_menu_views()
 	await _test_pause_menu_lifecycle()
 	await _test_credits_screen_sections()
@@ -111,7 +113,7 @@ func _test_main_menu_views() -> void:
 
 	_assert_eq(String(menu.call("get_active_view")), "root", "MainMenu starts on root view")
 	_assert_true(menu.get_node_or_null("MenuCard/Margin/RootButtons/BtnStart") != null, "MainMenu has Start button")
-	_assert_true(menu.get_node_or_null("MenuCard/Margin/RootButtons/BtnTutorial") != null, "MainMenu has Tutorial button")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/RootButtons/BtnSettings") != null, "MainMenu has Settings button")
 	_assert_true(menu.get_node_or_null("MenuCard/Margin/RootButtons/BtnExit") != null, "MainMenu has Exit button")
 
 	menu.call("show_start_submenu")
@@ -124,14 +126,45 @@ func _test_main_menu_views() -> void:
 	menu.call("show_load_slots")
 	_assert_eq(String(menu.call("get_active_view")), "load", "MainMenu switches to Load Slots view")
 
-	menu.call("show_tutorial")
-	_assert_eq(String(menu.call("get_active_view")), "tutorial", "MainMenu switches to Tutorial view")
-	var tut_box: VBoxContainer = menu.get_node_or_null("MenuCard/Margin/TutorialView/Scroll/TutorialContent") as VBoxContainer
-	_assert_true(tut_box != null and tut_box.get_child_count() >= 6, "Tutorial view populates controls & systems")
+	menu.call("show_settings")
+	_assert_eq(String(menu.call("get_active_view")), "settings", "MainMenu switches to Settings view")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/SettingsView/MasterRow/MasterSlider") != null, "Settings has MasterSlider")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/SettingsView/BgmRow/BgmSlider") != null, "Settings has BgmSlider")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/SettingsView/SfxRow/SfxSlider") != null, "Settings has SfxSlider")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/SettingsView/ToggleRow/CheckMute") != null, "Settings has Mute toggle")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/SettingsView/ToggleRow/CheckFullscreen") != null, "Settings has Fullscreen toggle")
 
 	menu.queue_free()
 	SaveManager.save_dir = prev_dir
 	await get_tree().process_frame
+
+func _test_audio_settings_persistence() -> void:
+	_reset_all()
+	var prev_path: String = AudioManager.settings_path
+	AudioManager.settings_path = TEST_SETTINGS_PATH
+
+	AudioManager.set_master_volume(0.6)
+	AudioManager.set_bgm_volume(0.4)
+	AudioManager.set_sfx_volume(0.5)
+	AudioManager.set_muted(true)
+
+	# Reset in-memory values, then reload from ConfigFile.
+	AudioManager.set_master_volume(1.0, false)
+	AudioManager.set_bgm_volume(1.0, false)
+	AudioManager.set_sfx_volume(1.0, false)
+	AudioManager.set_muted(false, false)
+
+	var loaded: bool = AudioManager.load_settings()
+	_assert_true(loaded, "AudioManager loads persisted settings file")
+	_assert_true(is_equal_approx(AudioManager.get_master_volume(), 0.6), "Master volume persisted cleanly")
+	_assert_true(is_equal_approx(AudioManager.get_bgm_volume(), 0.4), "BGM volume persisted cleanly")
+	_assert_true(is_equal_approx(AudioManager.get_sfx_volume(), 0.5), "SFX volume persisted cleanly")
+	_assert_true(AudioManager.is_muted(), "Mute state persisted cleanly")
+
+	if FileAccess.file_exists(TEST_SETTINGS_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS_PATH))
+	AudioManager.settings_path = prev_path
+	AudioManager.load_settings()
 
 func _test_pause_menu_lifecycle() -> void:
 	_reset_all()

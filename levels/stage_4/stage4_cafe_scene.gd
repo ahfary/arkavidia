@@ -7,6 +7,7 @@ const CASUAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist
 
 const LIGHT_AFTERNOON_CAFE: Color = Color(1.0, 0.92, 0.82, 1.0)
 const LIGHT_GOLDEN_FINALE: Color = Color(1.0, 0.84, 0.68, 1.0)
+const LIGHT_STAGE5_DUSK_CAFE: Color = Color(0.96, 0.78, 0.64, 1.0)
 
 @onready var time_modulate: CanvasModulate = get_node_or_null("TimeModulate") as CanvasModulate
 @onready var player: CharacterBody2D = $CharacterBody2D
@@ -22,6 +23,7 @@ const LIGHT_GOLDEN_FINALE: Color = Color(1.0, 0.84, 0.68, 1.0)
 @onready var barista_actor: AnimatedSprite2D = get_node_or_null("BaristaActor") as AnimatedSprite2D
 @onready var table_order_props: Node2D = get_node_or_null("TableOrderProps") as Node2D
 @onready var ambient_motes: Node2D = get_node_or_null("AmbientMotes") as Node2D
+@onready var butterfly: AnimatedSprite2D = get_node_or_null("AngelButterfly") as AnimatedSprite2D
 @onready var spawn_door: Marker2D = get_node_or_null("SpawnDoor") as Marker2D
 @onready var chair_spot: Marker2D = get_node_or_null("ChairSpot") as Marker2D
 
@@ -38,20 +40,21 @@ const LIGHT_GOLDEN_FINALE: Color = Color(1.0, 0.84, 0.68, 1.0)
 @onready var mg_cursor: ColorRect = get_node_or_null("CafeHUD/TrayMinigamePanel/Margin/VBox/BarTrack/Cursor") as ColorRect
 @onready var mg_feedback_label: Label = get_node_or_null("CafeHUD/TrayMinigamePanel/Margin/VBox/FeedbackLabel") as Label
 
-@onready var s4_end_panel: PanelContainer = get_node_or_null("Stage4EndOverlay/EndPanel") as PanelContainer
-@onready var s4_title_label: Label = get_node_or_null("Stage4EndOverlay/EndPanel/Margin/VBox/TitleLabel") as Label
-@onready var s4_desc_label: Label = get_node_or_null("Stage4EndOverlay/EndPanel/Margin/VBox/DescLabel") as Label
-@onready var s4_replay_s4_btn: Button = get_node_or_null("Stage4EndOverlay/EndPanel/Margin/VBox/BtnReplayStage4") as Button
-@onready var s4_replay_s3_btn: Button = get_node_or_null("Stage4EndOverlay/EndPanel/Margin/VBox/BtnReplayStage3") as Button
-@onready var s4_back_prolog_btn: Button = get_node_or_null("Stage4EndOverlay/EndPanel/Margin/VBox/BtnBackProlog") as Button
+@onready var s5_blackout: ColorRect = get_node_or_null("Stage5EndOverlay/BlackoutRect") as ColorRect
+@onready var s5_end_panel: PanelContainer = get_node_or_null("Stage5EndOverlay/EndPanel") as PanelContainer
+@onready var s5_title_label: Label = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/TitleLabel") as Label
+@onready var s5_desc_label: Label = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/DescLabel") as Label
+@onready var s5_replay_s5_btn: Button = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/BtnReplayStage5") as Button
+@onready var s5_replay_s4_btn: Button = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/BtnReplayStage4") as Button
+@onready var s5_back_prolog_btn: Button = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/BtnBackProlog") as Button
 @onready var quest_hud: CanvasLayer = get_node_or_null("QuestHUD") as CanvasLayer
 
 var _met_laura: bool = false
 var _ordered: bool = false
 var _served: bool = false
 var _resolving_sequence: bool = false
-var _stage4_end_ready: bool = false
-var _stage4_transitioning: bool = false
+var _stage5_end_ready: bool = false
+var _stage5_transitioning: bool = false
 var _mote_time: float = 0.0
 var _mote_base_ys: Array[float] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -72,13 +75,17 @@ var _mg_on_complete: Callable = Callable()
 
 func _ready() -> void:
 	_rng.randomize()
-	if not GameState.is_stage_4_active():
+	var is_stage5: bool = GameState.is_stage_5_active()
+	if not is_stage5 and not GameState.is_stage_4_active():
 		GameState.start_stage_4(3)
-	GameState.set_flag("stage4_phase", 3)
-	GameState.set_flag("stage4_cafe_loop", 1)
+	if is_stage5:
+		GameState.set_flag("stage5_phase", 4)
+	else:
+		GameState.set_flag("stage4_phase", 3)
+		GameState.set_flag("stage4_cafe_loop", 1)
 
 	if time_modulate != null:
-		time_modulate.color = LIGHT_AFTERNOON_CAFE
+		time_modulate.color = LIGHT_STAGE5_DUSK_CAFE if is_stage5 else LIGHT_AFTERNOON_CAFE
 	if laura_anim != null:
 		laura_anim.flip_h = true
 		laura_anim.play(&"sit")
@@ -86,19 +93,25 @@ func _ready() -> void:
 		barista_actor.flip_h = true
 		barista_actor.play(&"idle")
 	if table_order_props != null:
-		table_order_props.hide()
+		table_order_props.visible = is_stage5
 	if tray_prop != null:
 		tray_prop.hide()
 	if messy_hair_prop != null:
 		messy_hair_prop.position = Vector2(0.0, -56.0)
 		messy_hair_prop.show()
+	if butterfly != null:
+		butterfly.hide()
 	if status_panel != null:
 		status_panel.hide()
 	if mg_panel != null:
 		mg_panel.hide()
-	if s4_end_panel != null:
-		s4_end_panel.hide()
-	_configure_stage4_end_panel()
+	if s5_blackout != null:
+		s5_blackout.hide()
+		s5_blackout.color = Color(0.0, 0.0, 0.0, 0.0)
+	if s5_end_panel != null:
+		s5_end_panel.modulate.a = 1.0
+		s5_end_panel.hide()
+	_configure_stage5_end_panel()
 	_cache_ambient_motes()
 
 	if not GameState.outfit_changed.is_connected(_on_outfit_changed):
@@ -108,7 +121,10 @@ func _ready() -> void:
 	_disable_all_spots()
 
 	await super._ready()
-	await _start_cafe_date()
+	if is_stage5:
+		await _play_stage5_cafe_ending()
+	else:
+		await _start_cafe_date()
 
 func _exit_tree() -> void:
 	if GameState != null:
@@ -132,14 +148,14 @@ func _process(delta: float) -> void:
 			mg_hint_label.text = GameState.translate_key("UI_S4_TRAY_SLOWMO", "[Q] Fokus Aktif!") if TimeManager.is_slow_mo_active() else "[Space / E]"
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _stage4_end_ready and not _stage4_transitioning:
+	if _stage5_end_ready and not _stage5_transitioning:
 		if event.is_action_pressed("choice_1"):
 			get_viewport().set_input_as_handled()
-			_replay_stage_4()
+			_replay_stage_5()
 			return
 		if event.is_action_pressed("choice_2"):
 			get_viewport().set_input_as_handled()
-			_replay_stage_3()
+			_replay_stage_4_from_s5()
 			return
 		if event.is_action_pressed("choice_3"):
 			get_viewport().set_input_as_handled()
@@ -151,8 +167,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_restarting = true
 		close_tray_minigame()
 		get_viewport().set_input_as_handled()
-		GameState.start_stage_4(1)
-		Director.change_room("res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
+		if GameState.is_stage_5_active():
+			GameState.start_stage_5(1)
+			Director.change_room("res://levels/stage_5/stage5_storm_scene.tscn", "SpawnEntry")
+		else:
+			GameState.start_stage_4(1)
+			Director.change_room("res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
 		return
 	if _minigame_active and not _resolving_sequence:
 		if _mg_guard <= 0.0 and (event.is_action_pressed("attack") or event.is_action_pressed("skip_dialogue") or event.is_action_pressed("interact")) and not event.is_echo():
@@ -599,48 +619,183 @@ func _sync_outfit_sprites() -> void:
 	if extra_anim != null and extra_anim.sprite_frames != target:
 		extra_anim.sprite_frames = target
 
-func _configure_stage4_end_panel() -> void:
-	if s4_title_label != null:
-		s4_title_label.text = GameState.translate_key("UI_STAGE4_COMPLETE_TITLE", "Stage 4 Selesai — Kencan Apa Adanya")
-	if s4_desc_label != null:
-		s4_desc_label.text = GameState.translate_key("UI_STAGE4_COMPLETE_DESC", "Setelah berkali-kali mengulang waktu karena lupa barang dan baju kotor, Raka tiba dengan rambut berantakan—dan Laura pun hanya memakai sebelah kaus kaki. Keduanya menikmati kencan yang tidak sempurna namun bahagia.")
-	if s4_replay_s4_btn != null:
-		s4_replay_s4_btn.text = GameState.translate_key("UI_BTN_REPLAY_STAGE4", "[1] Mainkan Ulang Stage 4")
-		if not s4_replay_s4_btn.pressed.is_connected(_replay_stage_4):
-			s4_replay_s4_btn.pressed.connect(_replay_stage_4)
-	if s4_replay_s3_btn != null:
-		s4_replay_s3_btn.text = GameState.translate_key("UI_BTN_REPLAY_S3_FROM_S4", "[2] Mainkan Ulang Stage 3")
-		if not s4_replay_s3_btn.pressed.is_connected(_replay_stage_3):
-			s4_replay_s3_btn.pressed.connect(_replay_stage_3)
-	if s4_back_prolog_btn != null:
-		s4_back_prolog_btn.text = GameState.translate_key("UI_BTN_BACK_PROLOG_S4", "[3] Mainkan Ulang dari Prolog")
-		if not s4_back_prolog_btn.pressed.is_connected(_replay_prolog):
-			s4_back_prolog_btn.pressed.connect(_replay_prolog)
-
-func _replay_stage_4() -> void:
-	if _stage4_transitioning:
-		return
-	_stage4_transitioning = true
-	if s4_end_panel != null:
-		s4_end_panel.hide()
-	GameState.start_stage_4(1)
-	Director.change_room("res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
-
-func _replay_stage_3() -> void:
-	if _stage4_transitioning:
-		return
-	_stage4_transitioning = true
-	if s4_end_panel != null:
-		s4_end_panel.hide()
-	GameState.start_stage_3(1)
-	Director.change_room("res://node_2d.tscn", "BedWakeSpawn")
-
 func _replay_prolog() -> void:
-	if _stage4_transitioning:
+	if _stage5_transitioning:
 		return
-	_stage4_transitioning = true
-	if s4_end_panel != null:
-		s4_end_panel.hide()
+	_stage5_transitioning = true
+	if s5_end_panel != null:
+		s5_end_panel.hide()
+	if s5_blackout != null:
+		s5_blackout.hide()
 	GameState.reset_run_state(true)
 	QuestManager.reset_all_quests()
 	Director.change_room("res://node_2d.tscn", "")
+
+# ---------------------------------------------------------------------------
+# Stage 5-4 Final Ending in Cafe (As-Is Greeting -> Casual Talk -> Sky Lift -> Butterfly -> Blackout)
+# ---------------------------------------------------------------------------
+func _play_stage5_cafe_ending() -> void:
+	_resolving_sequence = true
+	Director.busy = true
+	_disable_all_spots()
+	if status_panel != null:
+		status_panel.hide()
+	_set_hud_visible(false)
+	QuestManager.force_start_quest("stage5_3_datang_apa_adanya", true)
+
+	var door_pos: Vector2 = spawn_door.global_position if spawn_door != null else Vector2(88.0, 282.0)
+	var chair_pos: Vector2 = chair_spot.global_position if chair_spot != null else Vector2(242.0, 278.0)
+
+	if player != null:
+		player.global_position = door_pos
+	if camera != null and player != null:
+		camera.top_level = true
+		camera.global_position = player.global_position
+
+	# 1. Raka walks in from the cafe door to Laura's table while camera frames both.
+	if player != null and player_anim != null:
+		player.call("set_cutscene_animation", &"walk", false)
+		var walk_tw: Tween = create_tween().set_parallel()
+		walk_tw.tween_property(player, "global_position", chair_pos, 1.6).set_trans(Tween.TRANS_LINEAR)
+		if camera != null:
+			walk_tw.tween_property(camera, "global_position", Vector2(356.0, 224.0), 1.6).set_trans(Tween.TRANS_SINE)
+			walk_tw.tween_property(camera, "zoom", Vector2(1.44, 1.44), 1.6).set_trans(Tween.TRANS_SINE)
+		await walk_tw.finished
+		player.call("clear_cutscene_animation")
+		player.global_position = chair_pos
+		if player_anim != null:
+			player_anim.flip_h = false
+
+	# 2. Laura jokes about how Raka looks and invites him to sit ("Duduk, sini.").
+	if laura_anim != null:
+		laura_anim.play(&"talk")
+	await DialogueManager.play_and_wait("stage5_e3_meet_laura")
+	if laura_anim != null:
+		laura_anim.play(&"sit")
+
+	# 3. Raka sits across from Laura; short casual ending conversation.
+	await _sit_mc_at_table()
+	QuestManager.notify_object_interacted("laura_ending")
+	GameState.set_flag("stage5_ending_done", true)
+
+	if camera != null:
+		await Director.focus_camera(camera, Vector2(356.0, 220.0), Vector2(1.56, 1.56), 0.85)
+	if laura_anim != null:
+		laura_anim.play(&"talk")
+	await DialogueManager.play_and_wait("stage5_e3_casual_talk")
+	if laura_anim != null:
+		laura_anim.play(&"sit")
+
+	await get_tree().create_timer(1.1).timeout
+
+	# 4. Sloooow upward camera lift keeping zoom 1.60.
+	if camera != null:
+		camera.limit_top = -20
+		var sky_tw: Tween = create_tween().set_parallel()
+		sky_tw.tween_property(camera, "global_position", Vector2(320.0, 82.0), 5.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		sky_tw.tween_property(camera, "zoom", Vector2(1.60, 1.60), 5.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await sky_tw.finished
+
+	await get_tree().create_timer(0.6).timeout
+
+	# 5. White butterfly passes by, turns, and flies toward the screen until filling it completely.
+	if butterfly != null:
+		var bfly_aura: Polygon2D = butterfly.get_node_or_null("AuraGlow") as Polygon2D
+		butterfly.z_index = 40
+		butterfly.scale = Vector2(1.15, 1.15)
+		butterfly.speed_scale = 1.0
+		butterfly.position = Vector2(540.0, 62.0)
+		butterfly.modulate = Color(1.0, 1.0, 1.0, 0.0)
+		butterfly.show()
+		butterfly.play(&"fly")
+
+		var pass_1: Tween = create_tween().set_parallel()
+		pass_1.tween_property(butterfly, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
+		pass_1.tween_property(butterfly, "position", Vector2(360.0, 56.0), 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await pass_1.finished
+
+		var pass_2: Tween = create_tween()
+		pass_2.tween_property(butterfly, "position", Vector2(210.0, 76.0), 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await pass_2.finished
+
+		var turn_tw: Tween = create_tween().set_parallel()
+		turn_tw.tween_property(butterfly, "position", Vector2(320.0, 82.0), 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		turn_tw.tween_property(butterfly, "scale", Vector2(1.65, 1.65), 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await turn_tw.finished
+
+		butterfly.speed_scale = 1.45
+		var swoop_tw: Tween = create_tween().set_parallel()
+		swoop_tw.tween_property(butterfly, "scale", Vector2(44.0, 44.0), 1.55).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+		swoop_tw.tween_property(butterfly, "position", Vector2(320.0, 82.0), 1.55).set_trans(Tween.TRANS_SINE)
+		if bfly_aura != null:
+			swoop_tw.tween_property(bfly_aura, "color", Color(0.95, 0.98, 1.0, 1.0), 0.45).set_delay(1.05)
+		await swoop_tw.finished
+
+		await get_tree().create_timer(0.18).timeout
+
+	# 6. Full-screen blackout, then fade in the final ending panel.
+	if s5_blackout != null:
+		s5_blackout.color = Color(0.0, 0.0, 0.0, 0.0)
+		s5_blackout.show()
+		var blk_tw: Tween = create_tween()
+		blk_tw.tween_property(s5_blackout, "color:a", 1.0, 0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		await blk_tw.finished
+	if butterfly != null:
+		var bfly_aura_reset: Polygon2D = butterfly.get_node_or_null("AuraGlow") as Polygon2D
+		butterfly.hide()
+		butterfly.scale = Vector2(1.5, 1.5)
+		butterfly.z_index = 6
+		butterfly.speed_scale = 1.0
+		if bfly_aura_reset != null:
+			bfly_aura_reset.color = Color(0.65, 0.92, 1.0, 0.28)
+
+	await get_tree().create_timer(1.1).timeout
+
+	Director.busy = false
+	_stage5_end_ready = true
+	if s5_end_panel != null:
+		s5_end_panel.modulate.a = 0.0
+		s5_end_panel.show()
+		var panel_tw: Tween = create_tween()
+		panel_tw.tween_property(s5_end_panel, "modulate:a", 1.0, 0.65).set_trans(Tween.TRANS_SINE)
+		await panel_tw.finished
+
+func _configure_stage5_end_panel() -> void:
+	if s5_title_label != null:
+		s5_title_label.text = GameState.translate_key("UI_STAGE5_COMPLETE_TITLE", "Tamat — Datang Apa Adanya")
+	if s5_desc_label != null:
+		s5_desc_label.text = GameState.translate_key("UI_STAGE5_COMPLETE_DESC", "Raka memilih berhenti mengulang waktu demi kesempurnaan. Hari ini tetap berantakan, tetapi ia tetap datang menemui Laura apa adanya.")
+	if s5_replay_s5_btn != null:
+		s5_replay_s5_btn.text = GameState.translate_key("UI_BTN_REPLAY_STAGE5", "[1] Mainkan Ulang Stage 5")
+		if not s5_replay_s5_btn.pressed.is_connected(_replay_stage_5):
+			s5_replay_s5_btn.pressed.connect(_replay_stage_5)
+	if s5_replay_s4_btn != null:
+		s5_replay_s4_btn.text = GameState.translate_key("UI_BTN_REPLAY_S4_FROM_S5", "[2] Mainkan Ulang Stage 4")
+		if not s5_replay_s4_btn.pressed.is_connected(_replay_stage_4_from_s5):
+			s5_replay_s4_btn.pressed.connect(_replay_stage_4_from_s5)
+	if s5_back_prolog_btn != null:
+		s5_back_prolog_btn.text = GameState.translate_key("UI_BTN_BACK_PROLOG_S5", "[3] Mainkan Ulang dari Prolog")
+		if not s5_back_prolog_btn.pressed.is_connected(_replay_prolog):
+			s5_back_prolog_btn.pressed.connect(_replay_prolog)
+
+func _replay_stage_5() -> void:
+	if _stage5_transitioning:
+		return
+	_stage5_transitioning = true
+	if s5_end_panel != null:
+		s5_end_panel.hide()
+	if s5_blackout != null:
+		s5_blackout.hide()
+	GameState.start_stage_5(1)
+	Director.change_room("res://levels/stage_5/stage5_storm_scene.tscn", "SpawnEntry")
+
+func _replay_stage_4_from_s5() -> void:
+	if _stage5_transitioning:
+		return
+	_stage5_transitioning = true
+	if s5_end_panel != null:
+		s5_end_panel.hide()
+	if s5_blackout != null:
+		s5_blackout.hide()
+	GameState.start_stage_4(1)
+	Director.change_room("res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")

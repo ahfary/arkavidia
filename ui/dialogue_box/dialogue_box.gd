@@ -19,11 +19,6 @@ signal choice_selected(choice_index: int)
 const CHOICE_NORMAL_TEX: Texture2D = preload("res://assets/ui/choice_button_normal_9patch.png")
 const CHOICE_ACTIVE_TEX: Texture2D = preload("res://assets/ui/choice_button_active_9patch.png")
 
-const PORTRAIT_PATHS: Dictionary = {
-	"pak_budi": "res://assets/char.png",
-	"ibu_kos": "res://assets/sprites/placeholder_ibu_kos.png",
-}
-
 const PORTRAIT_ATLASES: Dictionary = {
 	"mc": {
 		"path": "res://assets/sprites/characters/protagonist_interview_spritesheet.png",
@@ -272,29 +267,20 @@ func _clear_choices() -> void:
 		child.queue_free()
 
 func _update_portrait(portrait_id: String) -> void:
-	if portrait_id.is_empty():
+	if portrait_id.is_empty() or not PORTRAIT_ATLASES.has(portrait_id):
 		portrait_frame.visible = false
 		portrait_rect.texture = null
 		return
-	if PORTRAIT_ATLASES.has(portrait_id):
-		var spec: Dictionary = PORTRAIT_ATLASES[portrait_id] as Dictionary
-		var atlas_path: String = String(spec.get("path", ""))
-		if (portrait_id == "mc" or portrait_id == "mc_worried") and GameState != null and GameState.get_outfit() == "casual":
-			atlas_path = "res://assets/sprites/characters/protagonist_casual_spritesheet.png"
-		if ResourceLoader.exists(atlas_path):
-			var atlas: AtlasTexture = AtlasTexture.new()
-			atlas.atlas = load(atlas_path) as Texture2D
-			atlas.region = spec.get("region", Rect2(0, 0, 32, 32)) as Rect2
-			portrait_rect.texture = atlas
-			portrait_frame.visible = atlas.atlas != null
-			return
-	if not PORTRAIT_PATHS.has(portrait_id):
-		portrait_frame.visible = false
-		portrait_rect.texture = null
-		return
-	var tex_path: String = String(PORTRAIT_PATHS[portrait_id])
-	if ResourceLoader.exists(tex_path):
-		portrait_rect.texture = load(tex_path) as Texture2D
-		portrait_frame.visible = portrait_rect.texture != null
+	var spec: Dictionary = PORTRAIT_ATLASES[portrait_id] as Dictionary
+	var atlas_path: String = String(spec.get("path", ""))
+	if (portrait_id == "mc" or portrait_id == "mc_worried") and GameState != null and GameState.get_outfit() == "casual":
+		atlas_path = "res://assets/sprites/characters/protagonist_casual_spritesheet.png"
+	if ResourceLoader.exists(atlas_path):
+		var atlas: AtlasTexture = AtlasTexture.new()
+		atlas.atlas = load(atlas_path) as Texture2D
+		atlas.region = spec.get("region", Rect2(0, 0, 32, 32)) as Rect2
+		portrait_rect.texture = atlas
+		portrait_frame.visible = atlas.atlas != null
 	else:
 		portrait_frame.visible = false
+		portrait_rect.texture = null

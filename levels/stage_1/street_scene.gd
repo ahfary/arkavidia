@@ -26,17 +26,9 @@ const CASUAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist
 @onready var copet_anim: AnimatedSprite2D = get_node_or_null("CopetActor/AnimatedSprite2D") as AnimatedSprite2D
 @onready var catch_area: Area2D = get_node_or_null("CopetActor/CatchArea") as Area2D
 @onready var copet_marker: Label = get_node_or_null("CopetActor/MarkerLabel") as Label
-@onready var s1_end_panel: PanelContainer = get_node_or_null("Stage1EndOverlay/EndPanel") as PanelContainer
-@onready var s1_title_label: Label = get_node_or_null("Stage1EndOverlay/EndPanel/Margin/VBox/TitleLabel") as Label
-@onready var s1_desc_label: Label = get_node_or_null("Stage1EndOverlay/EndPanel/Margin/VBox/DescLabel") as Label
-@onready var s1_replay_btn: Button = get_node_or_null("Stage1EndOverlay/EndPanel/Margin/VBox/BtnReplayStage1") as Button
-@onready var s1_stage2_btn: Button = get_node_or_null("Stage1EndOverlay/EndPanel/Margin/VBox/BtnStage2Preview") as Button
-@onready var s1_prolog_btn: Button = get_node_or_null("Stage1EndOverlay/EndPanel/Margin/VBox/BtnBackProlog") as Button
 
 var _blocking_portal_dialogue: bool = false
 var _stage1_ending_running: bool = false
-var _stage1_end_ready: bool = false
-var _transitioning: bool = false
 var _chase_mode: int = 0
 var _chase_elapsed: float = 0.0
 var _copet_dir: float = -1.0
@@ -47,8 +39,6 @@ var _s4_c2_perfume_noticed: bool = false
 var _s5_event_running: bool = false
 
 func _ready() -> void:
-	if s1_end_panel != null:
-		s1_end_panel.hide()
 	if extra_anim != null:
 		extra_anim.hide()
 	if hand_glow_light != null:
@@ -67,7 +57,6 @@ func _ready() -> void:
 	if catch_area != null and not catch_area.body_entered.is_connected(_on_catch_area_body_entered):
 		catch_area.body_entered.connect(_on_catch_area_body_entered)
 
-	_configure_stage1_end_panel()
 	_configure_doors_and_portals()
 
 	var is_stage1: bool = GameState.is_stage_1_active()
@@ -100,18 +89,12 @@ func _ready() -> void:
 	elif is_stage4 and s4_phase == 2:
 		if night_modulate != null:
 			night_modulate.color = Color(0.98, 0.90, 0.80, 1.0)
-	elif is_stage5 and s5_phase == 2:
+	elif is_stage5 and s5_phase == 3:
 		if night_modulate != null:
 			night_modulate.color = Color(0.95, 0.78, 0.66, 1.0)
 		if passing_npcs != null:
 			passing_npcs.hide()
 			passing_npcs.process_mode = Node.PROCESS_MODE_DISABLED
-		if park_portal != null:
-			park_portal.target_scene_path = "res://levels/stage_1/park_scene.tscn"
-			park_portal.target_spawn_name = "SpawnFromStreet"
-		if park_portal_marker != null:
-			park_portal_marker.add_theme_color_override("font_color", Color(0.45, 0.96, 0.55, 1.0))
-			park_portal_marker.show()
 	if puddle_hazard != null:
 		puddle_hazard.visible = (is_stage4 and s4_phase == 2 and GameState.get_stage_4_prep_cycle() >= 3)
 
@@ -149,16 +132,12 @@ func _ready() -> void:
 		await _enter_stage3_phase5()
 	elif is_stage4 and s4_phase == 2:
 		QuestManager.force_start_quest("stage4_2b_ke_kafe", true)
-	elif is_stage5 and s5_phase == 2:
-		QuestManager.force_start_quest("stage5_2_ke_taman", true)
+	elif is_stage5 and s5_phase == 3:
+		QuestManager.force_start_quest("stage5_2b_ke_kafe", true)
 
 	_refresh_door_markers()
 
 func _process(delta: float) -> void:
-	if GameState.is_stage_5_active() and GameState.get_stage_5_phase() == 2 and not _s5_event_running and not bool(GameState.get_flag("stage5_e2_done", false)) and not GameState.is_input_locked() and player != null and player.global_position.x >= 1560.0:
-		_play_stage5_e2_refuse_rewind()
-		return
-
 	if GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 2 and not _s4_event_running and not GameState.is_input_locked() and player != null:
 		var s4_cycle: int = GameState.get_stage_4_prep_cycle()
 		if s4_cycle == 1 and player.global_position.x >= 440.0:
@@ -218,22 +197,6 @@ func _process(delta: float) -> void:
 			if player != null and player.global_position.distance_to(copet_actor.global_position) <= 32.0:
 				_resolve_chase2_caught()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _stage1_end_ready and not _transitioning:
-		if event.is_action_pressed("choice_1"):
-			get_viewport().set_input_as_handled()
-			_replay_stage_1()
-			return
-		if event.is_action_pressed("choice_2"):
-			get_viewport().set_input_as_handled()
-			_launch_stage_2_preview()
-			return
-		if event.is_action_pressed("choice_3"):
-			get_viewport().set_input_as_handled()
-			_replay_from_prolog()
-			return
-	super._unhandled_input(event)
-
 func _configure_doors_and_portals() -> void:
 	if pintu_kos != null:
 		pintu_kos.custom_gate = _evaluate_kos_entrance_gate
@@ -255,9 +218,11 @@ func _configure_doors_and_portals() -> void:
 			pintu_minimarket.interacted.connect(_on_minimarket_interacted)
 
 	if pintu_kafe != null:
-		pintu_kafe.enabled = GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 2
+		pintu_kafe.enabled = (GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 2) or (GameState.is_stage_5_active() and GameState.get_stage_5_phase() == 3)
 		pintu_kafe.custom_gate = _evaluate_cafe_door_gate
 		pintu_kafe.custom_marker_check = _should_highlight_cafe_door
+		if not pintu_kafe.interacted.is_connected(_on_cafe_door_interacted):
+			pintu_kafe.interacted.connect(_on_cafe_door_interacted)
 		if not pintu_kafe.exit_completed.is_connected(_on_stage4_cafe_door_exited):
 			pintu_kafe.exit_completed.connect(_on_stage4_cafe_door_exited)
 
@@ -310,7 +275,7 @@ func _evaluate_kos_entrance_gate() -> Dictionary:
 	if _is_chase_locked():
 		return {"allowed": false, "dialogue_id": "", "notify_id": ""}
 	if GameState.is_stage_5_active():
-		return {"allowed": false, "dialogue_id": "stage5_street_go_park", "notify_id": ""}
+		return {"allowed": false, "dialogue_id": "stage5_street_go_cafe", "notify_id": ""}
 	if GameState.is_stage_4_active():
 		return {"allowed": false, "dialogue_id": "stage4_street_go_cafe", "notify_id": ""}
 	if GameState.is_stage_3_active():
@@ -345,7 +310,7 @@ func _evaluate_office_door_gate() -> Dictionary:
 	if _is_chase_locked():
 		return {"allowed": false, "dialogue_id": "", "notify_id": ""}
 	if GameState.is_stage_5_active():
-		return {"allowed": false, "dialogue_id": "stage5_street_go_park", "notify_id": ""}
+		return {"allowed": false, "dialogue_id": "stage5_street_go_cafe", "notify_id": ""}
 	if GameState.is_stage_4_active():
 		return {"allowed": false, "dialogue_id": "stage4_street_go_cafe", "notify_id": ""}
 	if GameState.is_stage_3_active():
@@ -379,7 +344,7 @@ func _evaluate_minimarket_gate() -> Dictionary:
 	if _is_chase_locked():
 		return {"allowed": false, "dialogue_id": "", "notify_id": ""}
 	if GameState.is_stage_5_active():
-		return {"allowed": false, "dialogue_id": "stage5_street_go_park", "notify_id": ""}
+		return {"allowed": false, "dialogue_id": "stage5_street_go_cafe", "notify_id": ""}
 	if GameState.is_stage_4_active():
 		return {"allowed": false, "dialogue_id": "stage4_street_go_cafe", "notify_id": ""}
 	if GameState.is_stage_3_active():
@@ -395,12 +360,18 @@ func _evaluate_cafe_door_gate() -> Dictionary:
 	if _is_chase_locked():
 		return {"allowed": false, "dialogue_id": "", "notify_id": ""}
 	if GameState.is_stage_5_active():
-		return {"allowed": false, "dialogue_id": "stage5_street_go_park", "notify_id": ""}
+		if GameState.get_stage_5_phase() == 3:
+			if not bool(GameState.get_flag("stage5_e2_done", false)):
+				return {"allowed": false, "dialogue_id": "", "notify_id": ""}
+			return {"allowed": true, "dialogue_id": "", "notify_id": "pintu_kafe_s5"}
+		return {"allowed": false, "dialogue_id": "stage5_street_go_cafe", "notify_id": ""}
 	if GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 2 and GameState.get_stage_4_prep_cycle() >= 4:
 		return {"allowed": true, "dialogue_id": "", "notify_id": "pintu_kafe"}
 	return {"allowed": false, "dialogue_id": "", "notify_id": ""}
 
 func _should_highlight_cafe_door() -> bool:
+	if GameState.is_stage_5_active():
+		return GameState.get_stage_5_phase() == 3
 	return (
 		GameState.is_stage_4_active()
 		and GameState.get_stage_4_phase() == 2
@@ -408,10 +379,16 @@ func _should_highlight_cafe_door() -> bool:
 		and QuestManager.is_quest_active("stage4_2b_ke_kafe")
 	)
 
+func _on_cafe_door_interacted(_actor: Node2D) -> void:
+	if GameState.is_stage_5_active() and GameState.get_stage_5_phase() == 3 and not bool(GameState.get_flag("stage5_e2_done", false)) and not _s5_event_running:
+		_play_stage5_e2_refuse_rewind()
+
 func _on_stage4_cafe_door_exited(_quest_id: String) -> void:
 	if GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 2:
 		GameState.set_flag("stage4_phase", 3)
 		GameState.set_flag("stage4_cafe_loop", 1)
+	elif GameState.is_stage_5_active() and GameState.get_stage_5_phase() == 3:
+		GameState.set_flag("stage5_phase", 4)
 
 func _on_outfit_changed(_outfit_id: String) -> void:
 	_sync_extra_outfit()
@@ -614,26 +591,27 @@ func _play_stage5_e2_refuse_rewind() -> void:
 
 	if player != null:
 		var start_x: float = player.global_position.x
-		var retreat_x: float = maxf(start_x - 72.0, 1280.0)
+		var retreat_x: float = maxf(start_x - 72.0, 960.0)
 		await _walk_stage5_cutscene_x(retreat_x, retreat_x + 16.0, 1.35, true)
 
 	await get_tree().create_timer(0.85).timeout
 	await DialogueManager.play_and_wait("stage5_e2_cancel_manual")
 
-	# Acceptance: MC turns back east toward Laura and takes a couple steady steps forward.
+	# Acceptance: MC turns back east toward the cafe entrance and walks inside anyway.
 	await get_tree().create_timer(0.45).timeout
 	if player_anim != null:
 		player_anim.flip_h = false
 	if player != null:
-		var forward_x: float = player.global_position.x + 26.0
-		await _walk_stage5_cutscene_x(forward_x, forward_x, 0.55, false)
+		var cafe_door_x: float = pintu_kafe.global_position.x if pintu_kafe != null else 1293.0
+		await _walk_stage5_cutscene_x(cafe_door_x, cafe_door_x, 0.90, false)
 
 	await DialogueManager.play_and_wait("stage5_e2_ya_udahlah")
-	if camera != null and player != null:
-		await Director.reset_camera(camera, player, 0.70)
+	QuestManager.notify_object_interacted("pintu_kafe_s5")
 	GameState.set_flag("stage5_e2_done", true)
+	GameState.set_flag("stage5_phase", 4)
 	Director.busy = false
 	_s5_event_running = false
+	Director.change_room("res://levels/stage_4/stage4_cafe_scene.tscn", "SpawnDoor")
 
 func _enter_stage3_phase5() -> void:
 	if not bool(GameState.get_flag("stage3_street_to_park_done", false)):
@@ -658,7 +636,7 @@ func _should_highlight_minimarket() -> bool:
 	)
 
 func _on_minimarket_interacted(_actor: Node2D) -> void:
-	if _stage1_ending_running or _stage1_end_ready:
+	if _stage1_ending_running:
 		return
 	if GameState.is_stage_1_active() and GameState.get_stage_1_phase() == 6 and not bool(GameState.get_flag("stage1_minimarket_done", false)):
 		_play_stage1_minimarket_ending()
@@ -735,15 +713,15 @@ func _on_park_portal_triggered(_target_scene_path: String, _target_spawn_name: S
 	elif GameState.is_stage_3_active() and GameState.get_stage_3_phase() == 5:
 		QuestManager.notify_location_reached("taman_s3")
 		GameState.start_stage_4(1)
-	elif GameState.is_stage_5_active() and GameState.get_stage_5_phase() == 2:
-		QuestManager.notify_location_reached("taman_s5")
-		GameState.set_flag("stage5_phase", 3)
 
 func _should_block_park_portal(body: Node2D) -> bool:
 	if _is_chase_locked():
 		return true
 	if GameState.is_stage_5_active():
-		return GameState.get_stage_5_phase() != 2
+		if not _blocking_portal_dialogue:
+			_blocking_portal_dialogue = true
+			_show_block_and_nudge(body, "stage5_street_go_cafe")
+		return true
 	if GameState.is_stage_4_active():
 		if not _blocking_portal_dialogue:
 			_blocking_portal_dialogue = true
@@ -791,52 +769,6 @@ func _refresh_door_markers() -> void:
 		pintu_minimarket.refresh_door_marker()
 	if pintu_kafe != null:
 		pintu_kafe.refresh_door_marker()
-
-func _configure_stage1_end_panel() -> void:
-	if s1_title_label != null:
-		s1_title_label.text = GameState.translate_key("UI_STAGE1_COMPLETE_TITLE", "Stage 1 Selesai — Copet Tertangkap!")
-	if s1_desc_label != null:
-		s1_desc_label.text = GameState.translate_key("UI_STAGE1_COMPLETE_DESC", "Raka menyelamatkan uang gajinya sekaligus membantu korban copet, dan membuka skill Lari [Shift].")
-	if s1_replay_btn != null:
-		s1_replay_btn.text = GameState.translate_key("UI_BTN_REPLAY_STAGE1", "[1] Mainkan Ulang Stage 1")
-		if not s1_replay_btn.pressed.is_connected(_replay_stage_1):
-			s1_replay_btn.pressed.connect(_replay_stage_1)
-	if s1_stage2_btn != null:
-		s1_stage2_btn.text = GameState.translate_key("UI_BTN_STAGE2_PREVIEW", "[2] Preview Stage 2: Gang Sempit")
-		if not s1_stage2_btn.pressed.is_connected(_launch_stage_2_preview):
-			s1_stage2_btn.pressed.connect(_launch_stage_2_preview)
-	if s1_prolog_btn != null:
-		s1_prolog_btn.text = GameState.translate_key("UI_BTN_BACK_PROLOG", "[3] Mainkan Ulang dari Prolog")
-		if not s1_prolog_btn.pressed.is_connected(_replay_from_prolog):
-			s1_prolog_btn.pressed.connect(_replay_from_prolog)
-
-func _replay_stage_1() -> void:
-	if _transitioning:
-		return
-	_transitioning = true
-	if s1_end_panel != null:
-		s1_end_panel.hide()
-	GameState.start_stage_1(1)
-	Director.change_room("res://levels/stage_1/park_scene.tscn", "BenchSpot")
-
-func _launch_stage_2_preview() -> void:
-	if _transitioning:
-		return
-	_transitioning = true
-	if s1_end_panel != null:
-		s1_end_panel.hide()
-	GameState.start_stage_2(2)
-	Director.change_room("res://levels/stage_2/stage2_alley_scene.tscn", "SpawnLeft")
-
-func _replay_from_prolog() -> void:
-	if _transitioning:
-		return
-	_transitioning = true
-	if s1_end_panel != null:
-		s1_end_panel.hide()
-	GameState.reset_run_state(true)
-	QuestManager.reset_all_quests()
-	Director.change_room("res://node_2d.tscn", "")
 
 func _is_chase_locked() -> bool:
 	return _chase_mode > 0 or _chase_resolving

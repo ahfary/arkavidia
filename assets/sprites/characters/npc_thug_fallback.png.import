@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvpuqfg4y5x2q"
-path="res://.godot/imported/bg_office_workspace_night.png-037f427225f1716217d64ece96013082.ctex"
+uid="uid://vvcins17q01p"
+path="res://.godot/imported/npc_thug_fallback.png-e18646f7f8a1b1a14d1863f0c4ccca68.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/bg_office_workspace_night.png"
-dest_files=["res://.godot/imported/bg_office_workspace_night.png-037f427225f1716217d64ece96013082.ctex"]
+source_file="res://assets/sprites/characters/npc_thug_fallback.png"
+dest_files=["res://.godot/imported/npc_thug_fallback.png-e18646f7f8a1b1a14d1863f0c4ccca68.ctex"]
 
 [params]
 

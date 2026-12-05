@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/enemies/enemy_thug.gd" id="1_thug"]
 [ext_resource type="Script" path="res://core/enemies/vision_cone.gd" id="2_cone"]
-[ext_resource type="Texture2D" uid="uid://b6r5uc2uv3w4l" path="res://assets/char.png" id="3_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc_thug_fallback.png" id="3_sprite"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="4_bold"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_thug_body"]

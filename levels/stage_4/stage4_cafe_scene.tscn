@@ -12,12 +12,13 @@
 [ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="10_hud"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="11_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="12_reg"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_kopi.png" id="13_kopi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_roti.png" id="14_roti"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cv_paper.tres" id="15_menu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cafe_coffee.png" id="13_kopi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cafe_toast.png" id="14_roti"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cv_paper.tres" id="15_menu"]
 [ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="16_panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="17_btn_n"]
 [ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="18_btn_a"]
+[ext_resource type="SpriteFrames" path="res://core/npc/butterfly_sprite_frames.tres" id="19_bfly"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(640, 262)
@@ -234,6 +235,19 @@ polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
 position = Vector2(560, 198)
 color = Color(1, 0.96, 0.86, 0.4)
 polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
+
+[node name="AngelButterfly" type="AnimatedSprite2D" parent="."]
+visible = false
+z_index = 6
+position = Vector2(540, 74)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("19_bfly")
+animation = &"fly"
+
+[node name="AuraGlow" type="Polygon2D" parent="AngelButterfly"]
+z_index = -1
+color = Color(0.65, 0.92, 1, 0.28)
+polygon = PackedVector2Array(-14, 0, -10, -10, 0, -14, 10, -10, 14, 0, 10, 10, 0, 14, -10, 10)
 
 [node name="BaristaActor" type="AnimatedSprite2D" parent="."]
 position = Vector2(576, 210)
@@ -490,10 +504,20 @@ theme_override_font_sizes/font_size = 7
 text = "Tekan [Space] / [E] di area hijau!"
 horizontal_alignment = 1
 
-[node name="Stage4EndOverlay" type="CanvasLayer" parent="."]
+[node name="Stage5EndOverlay" type="CanvasLayer" parent="."]
 layer = 30
 
-[node name="EndPanel" type="PanelContainer" parent="Stage4EndOverlay"]
+[node name="BlackoutRect" type="ColorRect" parent="Stage5EndOverlay"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="EndPanel" type="PanelContainer" parent="Stage5EndOverlay"]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
@@ -508,36 +532,36 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_s4_card")
 
-[node name="Margin" type="MarginContainer" parent="Stage4EndOverlay/EndPanel"]
+[node name="Margin" type="MarginContainer" parent="Stage5EndOverlay/EndPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 10
 
-[node name="VBox" type="VBoxContainer" parent="Stage4EndOverlay/EndPanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Stage5EndOverlay/EndPanel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="TitleLabel" type="Label" parent="Stage4EndOverlay/EndPanel/Margin/VBox"]
+[node name="TitleLabel" type="Label" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.42, 0.19, 0.07, 1)
 theme_override_fonts/font = ExtResource("11_bold")
 theme_override_font_sizes/font_size = 10
-text = "Stage 4 Selesai"
+text = "Tamat — Datang Apa Adanya"
 horizontal_alignment = 1
 
-[node name="DescLabel" type="Label" parent="Stage4EndOverlay/EndPanel/Margin/VBox"]
+[node name="DescLabel" type="Label" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
 custom_minimum_size = Vector2(288, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.18, 0.12, 0.09, 1)
 theme_override_fonts/font = ExtResource("12_reg")
 theme_override_font_sizes/font_size = 8
-text = "Setelah berkali-kali mengulang waktu karena lupa barang dan baju kotor, Raka tiba dengan rambut berantakan—dan Laura pun hanya memakai sebelah kaus kaki. Keduanya menikmati kencan yang tidak sempurna namun bahagia."
+text = "Raka memilih berhenti mengulang waktu demi kesempurnaan. Hari ini tetap berantakan, tetapi ia tetap datang menemui Laura apa adanya."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="BtnReplayStage4" type="Button" parent="Stage4EndOverlay/EndPanel/Margin/VBox"]
+[node name="BtnReplayStage5" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
 layout_mode = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
@@ -547,9 +571,9 @@ theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxTexture_s4_btn_n")
 theme_override_styles/hover = SubResource("StyleBoxTexture_s4_btn_a")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_s4_btn_a")
-text = "[1] Mainkan Ulang Stage 4"
+text = "[1] Mainkan Ulang Stage 5"
 
-[node name="BtnReplayStage3" type="Button" parent="Stage4EndOverlay/EndPanel/Margin/VBox"]
+[node name="BtnReplayStage4" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
 layout_mode = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
@@ -559,9 +583,9 @@ theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxTexture_s4_btn_n")
 theme_override_styles/hover = SubResource("StyleBoxTexture_s4_btn_a")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_s4_btn_a")
-text = "[2] Mainkan Ulang Stage 3"
+text = "[2] Mainkan Ulang Stage 4"
 
-[node name="BtnBackProlog" type="Button" parent="Stage4EndOverlay/EndPanel/Margin/VBox"]
+[node name="BtnBackProlog" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
 layout_mode = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)

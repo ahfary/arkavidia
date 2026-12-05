@@ -93,10 +93,33 @@ func _test_level_1_quest_success_and_perfect() -> void:
 
 func _test_retroactive_collect_and_npc_interaction_guard() -> void:
 	_reset_all()
+
+	var side_q: QuestData = QuestData.new()
+	side_q.id = "test_retro_delivery"
+	side_q.auto_complete = true
+	side_q.reward_items = ["teh_hangat"]
+
+	var obj_collect: QuestObjective = QuestObjective.new()
+	obj_collect.id = "ambil_kopi"
+	obj_collect.type = QuestObjective.ObjectiveType.COLLECT_ITEM
+	obj_collect.target_id = "kopi_sachet"
+	obj_collect.required_count = 1
+	obj_collect.check_existing_inventory = true
+
+	var obj_talk: QuestObjective = QuestObjective.new()
+	obj_talk.id = "antar_kopi"
+	obj_talk.type = QuestObjective.ObjectiveType.TALK_TO_NPC
+	obj_talk.target_id = "pak_budi"
+	obj_talk.required_item_id = "kopi_sachet"
+	obj_talk.consume_required_item = true
+	obj_talk.prerequisite_ids = ["ambil_kopi"]
+
+	side_q.objectives = [obj_collect, obj_talk]
+
 	_assert_eq(
-		QuestManager.get_npc_marker_state("pak_budi", ["side_kopi_budi"]),
+		QuestManager.get_npc_marker_state("pak_budi", ["test_retro_delivery"]),
 		QuestManager.MarkerState.QUEST_AVAILABLE,
-		"Pak Budi offers side quest initially"
+		"Pak Budi offers synthetic quest initially"
 	)
 
 	# Player already picked up coffee before talking to Pak Budi.
@@ -104,15 +127,15 @@ func _test_retroactive_collect_and_npc_interaction_guard() -> void:
 
 	# Simulate talking to Pak Budi and accepting quest during conversation.
 	var ctx: Dictionary = QuestManager.begin_npc_interaction("pak_budi")
-	QuestManager.start_quest_by_id("side_kopi_budi")
+	QuestManager.start_quest(side_q)
 	QuestManager.finish_npc_interaction("pak_budi", ctx)
 
-	var side_prog: QuestProgress = QuestManager.get_quest_progress("side_kopi_budi")
-	_assert_true(side_prog != null, "Side quest started")
+	var side_prog: QuestProgress = QuestManager.get_quest_progress("test_retro_delivery")
+	_assert_true(side_prog != null, "Synthetic delivery quest started")
 	_assert_true(side_prog.is_objective_completed("ambil_kopi"), "Retroactive inventory item completes ambil_kopi")
 	_assert_true(not side_prog.is_objective_completed("antar_kopi"), "Same conversation does not auto-complete antar_kopi")
 	_assert_eq(
-		QuestManager.get_npc_marker_state("pak_budi", ["side_kopi_budi"]),
+		QuestManager.get_npc_marker_state("pak_budi", ["test_retro_delivery"]),
 		QuestManager.MarkerState.OBJECTIVE_TARGET,
 		"Pak Budi marker switches to OBJECTIVE_TARGET when player holds coffee"
 	)
@@ -120,7 +143,7 @@ func _test_retroactive_collect_and_npc_interaction_guard() -> void:
 	# Next interaction with Pak Budi delivers and consumes coffee, completing quest and granting reward.
 	var ctx2: Dictionary = QuestManager.begin_npc_interaction("pak_budi")
 	QuestManager.finish_npc_interaction("pak_budi", ctx2)
-	_assert_true(QuestManager.is_quest_completed("side_kopi_budi"), "Side quest completed on second talk")
+	_assert_true(QuestManager.is_quest_completed("test_retro_delivery"), "Synthetic quest completed on second talk")
 	_assert_eq(GameState.get_item_count("kopi_sachet"), 0, "Coffee consumed on delivery")
 	_assert_eq(GameState.get_item_count("teh_hangat"), 1, "Reward item granted on completion")
 
@@ -410,10 +433,10 @@ func _test_live_scene_integration() -> void:
 		park_root.queue_free()
 		await get_tree().process_frame
 
-	# Verify AudioManager plays Backsound 1.wav with adjusted volume.
-	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/Backsound 1.wav", "AudioManager loads Backsound 1.wav")
-	_assert_true(AudioManager.is_bgm_playing(), "AudioManager plays Backsound 1.wav automatically")
-	_assert_true(AudioManager.get_bgm_volume_db() < 0.0, "AudioManager lowers Backsound 1 volume below 0 dB")
+	# Verify AudioManager plays bgm_daily_01.wav with adjusted volume.
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/bgm_daily_01.wav", "AudioManager loads bgm_daily_01.wav")
+	_assert_true(AudioManager.is_bgm_playing(), "AudioManager plays bgm_daily_01.wav automatically")
+	_assert_true(AudioManager.get_bgm_volume_db() < 0.0, "AudioManager lowers bgm_daily_01 volume below 0 dB")
 	var prev_db: float = AudioManager.get_bgm_volume_db()
 	AudioManager.set_bgm_volume_db(-18.0)
 	_assert_eq(AudioManager.get_bgm_volume_db(), -18.0, "AudioManager adjusts BGM volume cleanly")
@@ -619,7 +642,10 @@ func _test_dash_instakill_and_cooldown() -> void:
 		"res://node_2d.tscn",
 		"res://levels/stage_1/street_scene.tscn",
 		"res://levels/stage_1/park_scene.tscn",
-		"res://levels/stage_2/combat_sandbox.tscn",
+		"res://levels/stage_2/stage2_alley_scene.tscn",
+		"res://levels/stage_3/stage3_office_scene.tscn",
+		"res://levels/stage_4/stage4_cafe_scene.tscn",
+		"res://levels/stage_5/stage5_storm_scene.tscn",
 	]:
 		var packed_sc: PackedScene = load(scene_path) as PackedScene
 		_assert_true(packed_sc != null, "%s loads for animation check" % scene_path)
@@ -639,22 +665,22 @@ func _test_music_playlist_and_location_banner() -> void:
 	_reset_all()
 	Director.busy = false
 
-	# Verify playlist contains both Backsound 1 and Backsound 2 and loops 1 -> 2 -> 1.
+	# Verify playlist contains both bgm_daily_01 and bgm_daily_02 and loops 1 -> 2 -> 1.
 	var playlist: Array[String] = AudioManager.get_playlist()
 	_assert_eq(playlist.size(), 2, "AudioManager playlist has 2 tracks")
-	_assert_eq(playlist[0], "res://assets/audio/Backsound 1.wav", "Playlist track 1 is Backsound 1.wav")
-	_assert_eq(playlist[1], "res://assets/audio/Backsound 2.wav", "Playlist track 2 is Backsound 2.wav")
+	_assert_eq(playlist[0], "res://assets/audio/bgm_daily_01.wav", "Playlist track 1 is bgm_daily_01.wav")
+	_assert_eq(playlist[1], "res://assets/audio/bgm_daily_02.wav", "Playlist track 2 is bgm_daily_02.wav")
 
 	AudioManager.start_playlist(0)
-	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/Backsound 1.wav", "Playlist starts on Backsound 1.wav")
-	_assert_true(AudioManager.is_bgm_playing(), "Backsound 1 plays")
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/bgm_daily_01.wav", "Playlist starts on bgm_daily_01.wav")
+	_assert_true(AudioManager.is_bgm_playing(), "bgm_daily_01 plays")
 
 	AudioManager._on_bgm_finished()
-	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/Backsound 2.wav", "Finishing track 1 advances to Backsound 2.wav")
-	_assert_true(AudioManager.is_bgm_playing(), "Backsound 2 plays")
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/bgm_daily_02.wav", "Finishing track 1 advances to bgm_daily_02.wav")
+	_assert_true(AudioManager.is_bgm_playing(), "bgm_daily_02 plays")
 
 	AudioManager._on_bgm_finished()
-	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/Backsound 1.wav", "Finishing track 2 loops back to Backsound 1.wav")
+	_assert_eq(AudioManager.get_current_bgm_path(), "res://assets/audio/bgm_daily_01.wav", "Finishing track 2 loops back to bgm_daily_01.wav")
 
 	# Verify place name translations and scene exports.
 	_assert_eq(tr("LOC_KOST"), "Kos", "LOC_KOST translates to Kos")
@@ -749,16 +775,16 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 	_assert_eq(tr("LOC_OFFICE"), "Kantor Bos", "Boss office location name loaded")
 	_assert_eq(tr("LOC_OFFICE_WORK"), "Ruang Kerja", "Workspace location name loaded")
 
-	# 2. Verify CV uses bottom-right small paper in Objek.png and Trash uses Objek.png.
-	var cv_tex: AtlasTexture = load("res://assets/sprites/cv_paper.tres") as AtlasTexture
-	_assert_true(cv_tex != null and cv_tex.atlas.resource_path.ends_with("assets/sprites/props/Objek.png"), "CV uses assets/sprites/props/Objek.png")
+	# 2. Verify CV uses bottom-right small paper in prop_room_objects_sheet.png and Trash uses it.
+	var cv_tex: AtlasTexture = load("res://assets/sprites/props/prop_cv_paper.tres") as AtlasTexture
+	_assert_true(cv_tex != null and cv_tex.atlas.resource_path.ends_with("assets/sprites/props/prop_room_objects_sheet.png"), "CV uses assets/sprites/props/prop_room_objects_sheet.png")
 	if cv_tex != null:
-		_assert_eq(cv_tex.region, Rect2(144, 146, 15, 12), "CV crops bottom-right small paper from Objek.png")
+		_assert_eq(cv_tex.region, Rect2(144, 146, 15, 12), "CV crops bottom-right small paper from prop_room_objects_sheet.png")
 
 	var trash_packed: PackedScene = load("res://core/interaction/trash_pile.tscn") as PackedScene
 	var trash_inst: TrashPile = trash_packed.instantiate() as TrashPile
 	var trash_sprite: Sprite2D = trash_inst.get_node_or_null("Sprite2D") as Sprite2D
-	_assert_true(trash_sprite != null and trash_sprite.texture.resource_path.ends_with("assets/sprites/props/Objek.png"), "TrashPile uses assets/sprites/props/Objek.png")
+	_assert_true(trash_sprite != null and trash_sprite.texture.resource_path.ends_with("assets/sprites/props/prop_room_objects_sheet.png"), "TrashPile uses assets/sprites/props/prop_room_objects_sheet.png")
 	trash_inst.queue_free()
 
 	# 3. Verify CV unlocks after street cutscene while Trash remains locked until park cutscene.
@@ -1073,7 +1099,6 @@ func _test_stage1_copet_storyline_and_assets() -> void:
 	_assert_true(night_mod != null and night_mod.color.b > night_mod.color.r, "Stage 1 Phase 6 applies night blue lighting to StreetScene")
 	_assert_true(minimarket != null and minimarket.custom_marker_check.call(), "PintuMinimarket shows objective marker when heading to buy dinner")
 	_assert_true(kantor_door != null and not bool(kantor_door.custom_gate.call().get("allowed", true)), "PintuKantor blocks entry during Stage 1 night")
-	_assert_true(street_s1.get_node_or_null("Stage1EndOverlay/EndPanel") != null, "StreetScene has Stage1EndOverlay completion panel")
 	_assert_true(street_s1.get_node_or_null("CopetActor/CatchArea") != null, "StreetScene has CopetActor and CatchArea for street pursuit")
 	_assert_true(street_s1.get_node_or_null("KorbanActor") != null, "StreetScene has KorbanActor for catch-up scene")
 	street_s1.queue_free()
@@ -1343,7 +1368,6 @@ func _test_stage2_laura_storyline_and_combat() -> void:
 	await get_tree().process_frame
 	var p5_kasur: Interactable = kos_p5.get_node_or_null("Kasur") as Interactable
 	_assert_true(p5_kasur != null and p5_kasur.interactable_id == "kasur_s2_end" and p5_kasur.can_interact(null), "Phase 5 configures bed for Stage 2 sleep finale")
-	_assert_true(kos_p5.get_node_or_null("Stage2EndOverlay/EndPanel") != null, "Kos scene includes Stage2EndOverlay")
 	DialogueManager.close_dialogue()
 	Director.busy = false
 	kos_p5.queue_free()
@@ -1402,7 +1426,7 @@ func _test_outfit_consistency_and_stage3_office() -> void:
 		"res://data/quests/stage3_2_cari_dokumen.tres",
 		"res://data/quests/stage3_4_multitasking.tres",
 		"res://data/quests/stage3_4b_cukup.tres",
-		"res://data/quests/stage3_5_pulang_lelah.tres"
+		"res://data/quests/stage3_5_ke_taman.tres"
 	]:
 		_assert_true(ResourceLoader.exists(quest_path), "Stage 3 quest exists: " + quest_path)
 
@@ -1928,7 +1952,6 @@ func _test_stage3_park_bridge_and_stage4_cafe() -> void:
 		"CafeHUD/StatusPanel",
 		"CafeHUD/TrayMinigamePanel/Margin/VBox/BarTrack/GreenZone",
 		"CafeHUD/TrayMinigamePanel/Margin/VBox/BarTrack/Cursor",
-		"Stage4EndOverlay/EndPanel",
 	]:
 		_assert_true(cafe_s4.get_node_or_null(node_path) != null, "Stage 4 Cafe has " + node_path)
 	var messy_hair: Node2D = cafe_s4.get_node_or_null("CharacterBody2D/MessyHairProp") as Node2D
@@ -1980,7 +2003,8 @@ func _test_stage5_biggest_storm_and_ending() -> void:
 	for qid: String in [
 		"stage5_1_badai_kantor",
 		"stage5_1b_pilah_tugas",
-		"stage5_2_ke_taman",
+		"stage5_2_istirahat_kos",
+		"stage5_2b_ke_kafe",
 		"stage5_3_datang_apa_adanya",
 	]:
 		_assert_true(QuestManager.get_quest_data(qid) != null, "QuestManager loads %s.tres" % qid)
@@ -1988,17 +2012,18 @@ func _test_stage5_biggest_storm_and_ending() -> void:
 	for dlg_id: String in [
 		"stage5_bs1_intro",
 		"stage5_bs2_escalation_1",
-		"stage5_bs2_overload",
-		"stage5_bs3_try_fast",
-		"stage5_bs3_stop",
+		"stage5_bs3_exhausted",
 		"stage5_bs3_laura_memory",
 		"stage5_bs3_realize",
 		"stage5_bs4_calm_start",
 		"stage5_bs4_admin_done",
 		"stage5_bs4_boundary",
 		"stage5_bs5_boss_check",
+		"stage5_bs5_head_home",
+		"stage5_home_tired",
+		"stage5_kos_rest_first",
 		"stage5_e1_laura_msg",
-		"stage5_street_go_park",
+		"stage5_street_go_cafe",
 		"stage5_e2_messy_check",
 		"stage5_e2_cancel_rewind",
 		"stage5_e2_walk_back_tempt",
@@ -2035,15 +2060,16 @@ func _test_stage5_biggest_storm_and_ending() -> void:
 		"CoworkerActor",
 		"RekanBActor",
 		"BossActor",
+		"LauraSoulEntity",
 		"Spots/SpotAdminDesk",
 		"Spots/SpotDimasDesk",
 		"Spots/SpotMCDesk",
 		"Spots/SpotRinaDesk",
 		"Spots/SpotRekanBDesk",
+		"StormHUD/StressTintRect",
 		"StormHUD/WorkStatusPanel",
 		"StormHUD/TaskListPanel",
 		"StormHUD/WorkMinigamePanel",
-		"StormHUD/LauraMemoryOverlay",
 		"StormHUD/TriageOverlay",
 	]:
 		_assert_true(storm_s5.get_node_or_null(node_path) != null, "Stage 5 Storm has " + node_path)
@@ -2084,6 +2110,19 @@ func _test_stage5_biggest_storm_and_ending() -> void:
 	_assert_true(bool(storm_s5.call("is_triage_ready")), "Triage ready once all 3 extra requests crossed off")
 	_assert_true(bool(storm_s5.call("confirm_triage")), "Confirm triage succeeds when ready")
 	_assert_true(not bool(storm_s5.call("is_triage_active")) and not GameState.menu_active, "Confirm triage closes overlay and unlocks movement")
+
+	var init_tasks: Array = storm_s5.get("_storm_tasks") as Array
+	_assert_eq(init_tasks.size(), 1, "Stage 5 Biggest Storm starts simple with 1 task")
+	storm_s5.call("complete_storm_task_and_multiply")
+	_assert_eq((storm_s5.get("_storm_tasks") as Array).size(), 2, "Completing 1 task adds 2 tasks (active = 2)")
+	storm_s5.call("complete_storm_task_and_multiply")
+	_assert_eq((storm_s5.get("_storm_tasks") as Array).size(), 3, "Second completion brings active tasks to 3")
+	storm_s5.call("complete_storm_task_and_multiply")
+	_assert_eq((storm_s5.get("_storm_tasks") as Array).size(), 4, "Third completion brings active tasks to 4")
+	_assert_true(float(storm_s5.get("_ambient_shake")) > 0.0, "Absurd task pile activates gentle screen shake")
+	storm_s5.call("run_laura_auto_triage", true)
+	_assert_true(bool(storm_s5.call("is_triage_ready")), "Laura auto-triage crosses out all non-core tasks")
+
 	DialogueManager.close_dialogue()
 	Director.busy = false
 	storm_s5.queue_free()
@@ -2099,37 +2138,55 @@ func _test_stage5_biggest_storm_and_ending() -> void:
 	storm_p3.queue_free()
 	await get_tree().process_frame
 
-	# 3. Verify Stage 5 Phase 2 Street dusk walk (E2) & unblocked ParkPortal -> Phase 3.
+	# 3. Verify Stage 5 Phase 2 Home rest & interrupted by Laura text -> Phase 3.
 	GameState.start_stage_5(2)
+	var kos_s5: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_s5)
+	await get_tree().process_frame
+	var kasur_s5: Interactable = kos_s5.get_node_or_null("Kasur") as Interactable
+	_assert_true(kasur_s5 != null and kasur_s5.enabled, "Stage 5 Phase 2 enables bed for resting")
+	var kos_gate_p2: Dictionary = kos_s5.call("_evaluate_kos_door_gate") as Dictionary
+	_assert_true(not bool(kos_gate_p2.get("allowed", true)) and String(kos_gate_p2.get("dialogue_id", "")) == "stage5_kos_rest_first", "Stage 5 Phase 2 locks kos door until resting")
+	GameState.set_flag("stage5_phase", 3)
+	var kos_gate_p3: Dictionary = kos_s5.call("_evaluate_kos_door_gate") as Dictionary
+	_assert_true(bool(kos_gate_p3.get("allowed", false)), "Stage 5 Phase 3 unlocks kos door after Laura text")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_s5.queue_free()
+	await get_tree().process_frame
+
+	# 4. Verify Stage 5 Phase 3 Street rush -> PintuKafe hesitation gate -> Phase 4.
+	GameState.start_stage_5(3)
 	var street_s5: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
 	add_child(street_s5)
 	await get_tree().process_frame
-	_assert_true(street_s5.get_node_or_null("SpawnStage5Walk") != null, "StreetScene has SpawnStage5Walk marker")
-	_assert_true(not bool(street_s5.call("_should_block_park_portal", null)), "Stage 5 Phase 2 allows walking through ParkPortal")
-	street_s5.call("_on_park_portal_triggered", "res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
-	_assert_eq(GameState.get_stage_5_phase(), 3, "Crossing ParkPortal in Stage 5 Phase 2 advances to Phase 3")
+	var cafe_door_s5: RoomExitDoor = street_s5.get_node_or_null("PintuKafe") as RoomExitDoor
+	_assert_true(cafe_door_s5 != null and cafe_door_s5.enabled, "Stage 5 Phase 3 enables PintuKafe")
+	_assert_true(bool(street_s5.call("_should_block_park_portal", null)), "Stage 5 Phase 3 blocks ParkPortal and points to Cafe")
+	DialogueManager.close_dialogue()
+	var cafe_gate_pre: Dictionary = street_s5.call("_evaluate_cafe_door_gate") as Dictionary
+	_assert_true(not bool(cafe_gate_pre.get("allowed", true)), "Stage 5 Phase 3 holds PintuKafe entry until hesitation finishes")
+	GameState.set_flag("stage5_e2_done", true)
+	var cafe_gate_post: Dictionary = street_s5.call("_evaluate_cafe_door_gate") as Dictionary
+	_assert_true(bool(cafe_gate_post.get("allowed", false)) and String(cafe_gate_post.get("notify_id", "")) == "pintu_kafe_s5", "Stage 5 Phase 3 allows entering PintuKafe after hesitation")
 	DialogueManager.close_dialogue()
 	Director.busy = false
 	street_s5.queue_free()
 	await get_tree().process_frame
 
-	# 4. Verify Stage 5 Phase 3 Park Ending (E3/E4) pre-seats Laura, has Stage5EndOverlay, and skips Prolog butterfly.
-	GameState.start_stage_5(3)
-	GameState.set_flag("office_rejected_done", true)
-	GameState.set_flag("park_cutscene_done", false)
-	var park_s5: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
-	add_child(park_s5)
+	# 5. Verify Stage 5 Phase 4 Cafe Ending (E3/E4): keeps Stage 5 active, has butterfly & blackout overlay.
+	GameState.start_stage_5(4)
+	var cafe_s5: Node2D = (load("res://levels/stage_4/stage4_cafe_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(cafe_s5)
 	await get_tree().process_frame
-	var laura_s5: Node2D = park_s5.get_node_or_null("LauraActor") as Node2D
-	_assert_true(laura_s5 != null and laura_s5.visible, "Stage 5 Park pre-seats visible LauraActor on bench")
-	_assert_true(park_s5.get_node_or_null("Stage5EndOverlay/EndPanel") != null, "ParkScene has Stage5EndOverlay/EndPanel")
-	var blackout_s5: ColorRect = park_s5.get_node_or_null("Stage5EndOverlay/BlackoutRect") as ColorRect
-	_assert_true(blackout_s5 != null and not blackout_s5.visible, "ParkScene has hidden Stage5EndOverlay/BlackoutRect")
-	var bfly_s5: Node2D = park_s5.get_node_or_null("AngelButterfly") as Node2D
-	_assert_true(bfly_s5 != null and not bfly_s5.visible, "Stage 5 Park skips Prolog butterfly cutscene")
+	_assert_true(GameState.is_stage_5_active() and not GameState.is_stage_4_active(), "Stage 5 Phase 4 stays in Stage 5 mode inside cafe")
+	_assert_true(cafe_s5.get_node_or_null("AngelButterfly") != null, "CafeScene has AngelButterfly for Stage 5 ending")
+	_assert_true(cafe_s5.get_node_or_null("Stage5EndOverlay/EndPanel") != null, "CafeScene has Stage5EndOverlay/EndPanel")
+	var blackout_s5: ColorRect = cafe_s5.get_node_or_null("Stage5EndOverlay/BlackoutRect") as ColorRect
+	_assert_true(blackout_s5 != null and not blackout_s5.visible, "CafeScene has hidden Stage5EndOverlay/BlackoutRect")
 	DialogueManager.close_dialogue()
 	Director.busy = false
-	park_s5.queue_free()
+	cafe_s5.queue_free()
 	await get_tree().process_frame
 
 	GameState.reset_run_state(true)

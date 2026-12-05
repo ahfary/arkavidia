@@ -21,20 +21,11 @@ extends StageArea
 @onready var passing_npcs: Node2D = get_node_or_null("PassingNPCs") as Node2D
 @onready var quest_hud: CanvasLayer = get_node_or_null("QuestHUD") as CanvasLayer
 @onready var portal_marker: Label = get_node_or_null("StreetPortal/MarkerLabel") as Label
-@onready var s5_blackout: ColorRect = get_node_or_null("Stage5EndOverlay/BlackoutRect") as ColorRect
-@onready var s5_end_panel: PanelContainer = get_node_or_null("Stage5EndOverlay/EndPanel") as PanelContainer
-@onready var s5_title_label: Label = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/TitleLabel") as Label
-@onready var s5_desc_label: Label = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/DescLabel") as Label
-@onready var s5_replay_s5_btn: Button = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/BtnReplayStage5") as Button
-@onready var s5_replay_s4_btn: Button = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/BtnReplayStage4") as Button
-@onready var s5_back_prolog_btn: Button = get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/BtnBackProlog") as Button
 
 const FORMAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_extra_frames.tres")
 const CASUAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_extra_frames.tres")
 
 var _bfly_bob_tween: Tween = null
-var _stage5_end_ready: bool = false
-var _stage5_transitioning: bool = false
 
 func _ready() -> void:
 	_sync_sit_outfit()
@@ -54,13 +45,6 @@ func _ready() -> void:
 		copet_marker.hide()
 	if laura_actor != null:
 		laura_actor.hide()
-	if s5_blackout != null:
-		s5_blackout.hide()
-		s5_blackout.color = Color(0.0, 0.0, 0.0, 0.0)
-	if s5_end_panel != null:
-		s5_end_panel.modulate.a = 1.0
-		s5_end_panel.hide()
-	_configure_stage5_end_panel()
 
 	var is_stage1: bool = GameState.is_stage_1_active()
 	var is_stage2: bool = GameState.is_stage_2_active()
@@ -69,12 +53,10 @@ func _ready() -> void:
 	var is_stage5: bool = GameState.is_stage_5_active()
 	var s1_phase: int = GameState.get_stage_1_phase() if is_stage1 else 0
 	var s4_phase: int = GameState.get_stage_4_phase() if is_stage4 else 0
-	var s5_phase: int = GameState.get_stage_5_phase() if is_stage5 else 0
 	var s1_payday_scene: bool = is_stage1 and s1_phase == 1 and not bool(GameState.get_flag("stage1_park_intro_done", false))
 	var s1_chase1_scene: bool = is_stage1 and s1_phase == 3
 	var s1_chase2_scene: bool = is_stage1 and s1_phase == 5
 	var s4_meet_laura: bool = is_stage4 and s4_phase == 1
-	var s5_ending: bool = is_stage5 and s5_phase == 3
 
 	var should_play_butterfly_scene: bool = (
 		not is_stage1
@@ -85,24 +67,20 @@ func _ready() -> void:
 		and bool(GameState.get_flag("office_rejected_done", false))
 		and not bool(GameState.get_flag("park_cutscene_done", false))
 	)
-	if (should_play_butterfly_scene or s1_payday_scene or s1_chase1_scene or s1_chase2_scene or s4_meet_laura or s5_ending) and passing_npcs != null:
+	if (should_play_butterfly_scene or s1_payday_scene or s1_chase1_scene or s1_chase2_scene or s4_meet_laura) and passing_npcs != null:
 		passing_npcs.hide()
 		passing_npcs.process_mode = Node.PROCESS_MODE_DISABLED
 
 	_prepare_stage1_before_fade(s1_payday_scene, s1_chase1_scene, s1_chase2_scene)
 	if s4_meet_laura:
 		_prepare_stage4_before_fade()
-	elif s5_ending:
-		_prepare_stage5_ending_before_fade()
 
 	await super._ready()
 
 	if not is_stage1 and not is_stage2 and not is_stage3 and not is_stage4 and not is_stage5 and QuestManager.is_quest_active("prolog_5_ke_taman"):
 		QuestManager.notify_location_reached("taman")
 
-	if s5_ending:
-		await _play_stage5_ending_cutscene()
-	elif s4_meet_laura:
+	if s4_meet_laura:
 		await _play_stage4_park_laura_cutscene()
 	elif s1_payday_scene:
 		await _play_stage1_park_payday_cutscene()
@@ -114,22 +92,6 @@ func _ready() -> void:
 		await _play_park_butterfly_cutscene()
 
 	_refresh_portal_marker()
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _stage5_end_ready and not _stage5_transitioning:
-		if event.is_action_pressed("choice_1"):
-			get_viewport().set_input_as_handled()
-			_replay_stage_5()
-			return
-		if event.is_action_pressed("choice_2"):
-			get_viewport().set_input_as_handled()
-			_replay_stage_4()
-			return
-		if event.is_action_pressed("choice_3"):
-			get_viewport().set_input_as_handled()
-			_replay_prolog()
-			return
-	super._unhandled_input(event)
 
 func _play_park_butterfly_cutscene() -> void:
 	Director.busy = true
@@ -518,199 +480,3 @@ func _sync_sit_outfit() -> void:
 	var target: SpriteFrames = FORMAL_EXTRA_FRAMES if GameState.get_outfit() == "formal" else CASUAL_EXTRA_FRAMES
 	if sit_sprite.sprite_frames != target:
 		sit_sprite.sprite_frames = target
-
-func _prepare_stage5_ending_before_fade() -> void:
-	_set_cutscene_hud_visible(false)
-	if time_modulate != null:
-		time_modulate.color = Color(0.96, 0.76, 0.62, 1.0)
-	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
-	if laura_actor != null:
-		laura_actor.position = Vector2(bench_pos.x + 26.0, bench_pos.y)
-		laura_actor.modulate.a = 1.0
-		laura_actor.show()
-		_set_actor_state(laura_anim, &"sit", true)
-	if player != null:
-		var spawn_street: Marker2D = get_node_or_null("SpawnFromStreet") as Marker2D
-		player.global_position = spawn_street.global_position if spawn_street != null else Vector2(76.0, 282.0)
-	if player_anim != null:
-		player_anim.show()
-		_set_actor_state(player_anim, &"idle", false)
-	if sit_sprite != null:
-		sit_sprite.hide()
-
-func _play_stage5_ending_cutscene() -> void:
-	Director.busy = true
-	QuestManager.force_start_quest("stage5_3_datang_apa_adanya", true)
-	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
-	var mc_seat_pos: Vector2 = Vector2(bench_pos.x - 16.0, bench_pos.y)
-
-	if camera != null and player != null:
-		camera.top_level = true
-		camera.global_position = player.global_position
-
-	# 1. MC walks up to Laura on the dusk bench into a warm two-shot.
-	if player != null and player_anim != null:
-		player.call("set_cutscene_animation", &"walk", false)
-		var walk_tw: Tween = create_tween().set_parallel()
-		walk_tw.tween_property(player, "global_position", mc_seat_pos, 1.9).set_trans(Tween.TRANS_LINEAR)
-		if camera != null:
-			walk_tw.tween_property(camera, "global_position", Vector2(bench_pos.x + 6.0, 232.0), 1.9).set_trans(Tween.TRANS_SINE)
-			walk_tw.tween_property(camera, "zoom", Vector2(1.48, 1.48), 1.9).set_trans(Tween.TRANS_SINE)
-		await walk_tw.finished
-		player.call("clear_cutscene_animation")
-		player.global_position = mc_seat_pos
-		if player_anim != null:
-			player_anim.flip_h = false
-
-	# 2. E3 greeting: Laura jokes he walked through a storm -> "Duduk, sini."
-	if laura_anim != null:
-		_set_actor_state(laura_anim, &"talk", true)
-	await DialogueManager.play_and_wait("stage5_e3_meet_laura")
-	if laura_anim != null:
-		_set_actor_state(laura_anim, &"sit", true)
-
-	# 3. MC sits beside Laura; cozy medium two-shot for casual talk.
-	if sit_sprite != null:
-		if player_anim != null:
-			player_anim.hide()
-		sit_sprite.flip_h = false
-		sit_sprite.show()
-		sit_sprite.play(&"sit")
-	QuestManager.notify_object_interacted("laura_ending")
-	GameState.set_flag("stage5_ending_done", true)
-
-	if camera != null:
-		await Director.focus_camera(camera, Vector2(bench_pos.x + 6.0, 224.0), Vector2(1.60, 1.60), 0.85)
-	await DialogueManager.play_and_wait("stage5_e3_casual_talk")
-
-	await get_tree().create_timer(1.1).timeout
-
-	# 4. E4 Final Shot: slooow upward camera lift toward the dusk sky while keeping zoom 1.60.
-	if camera != null:
-		camera.limit_top = -20
-		var sky_tw: Tween = create_tween().set_parallel()
-		sky_tw.tween_property(camera, "global_position", Vector2(320.0, 82.0), 5.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		sky_tw.tween_property(camera, "zoom", Vector2(1.60, 1.60), 5.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await sky_tw.finished
-
-	await get_tree().create_timer(0.6).timeout
-
-	# 5. White butterfly passes across the sky, turns, and flies toward the screen until filling it.
-	if butterfly != null:
-		var bfly_aura: Polygon2D = butterfly.get_node_or_null("AuraGlow") as Polygon2D
-		butterfly.z_index = 40
-		butterfly.scale = Vector2(1.15, 1.15)
-		butterfly.speed_scale = 1.0
-		butterfly.position = Vector2(540.0, 62.0)
-		butterfly.modulate = Color(1.0, 1.0, 1.0, 0.0)
-		butterfly.show()
-		butterfly.play(&"fly")
-
-		var pass_1: Tween = create_tween().set_parallel()
-		pass_1.tween_property(butterfly, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
-		pass_1.tween_property(butterfly, "position", Vector2(360.0, 56.0), 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await pass_1.finished
-
-		var pass_2: Tween = create_tween()
-		pass_2.tween_property(butterfly, "position", Vector2(210.0, 76.0), 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await pass_2.finished
-
-		var turn_tw: Tween = create_tween().set_parallel()
-		turn_tw.tween_property(butterfly, "position", Vector2(320.0, 82.0), 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		turn_tw.tween_property(butterfly, "scale", Vector2(1.65, 1.65), 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await turn_tw.finished
-
-		butterfly.speed_scale = 1.45
-		var swoop_tw: Tween = create_tween().set_parallel()
-		swoop_tw.tween_property(butterfly, "scale", Vector2(44.0, 44.0), 1.55).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-		swoop_tw.tween_property(butterfly, "position", Vector2(320.0, 82.0), 1.55).set_trans(Tween.TRANS_SINE)
-		if bfly_aura != null:
-			swoop_tw.tween_property(bfly_aura, "color", Color(0.95, 0.98, 1.0, 1.0), 0.45).set_delay(1.05)
-		await swoop_tw.finished
-
-		await get_tree().create_timer(0.18).timeout
-
-	# 6. Full-screen blackout, then fade in the final ending card.
-	if s5_blackout != null:
-		s5_blackout.color = Color(0.0, 0.0, 0.0, 0.0)
-		s5_blackout.show()
-		var blk_tw: Tween = create_tween()
-		blk_tw.tween_property(s5_blackout, "color:a", 1.0, 0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		await blk_tw.finished
-	if butterfly != null:
-		var bfly_aura_reset: Polygon2D = butterfly.get_node_or_null("AuraGlow") as Polygon2D
-		butterfly.hide()
-		butterfly.scale = Vector2(1.5, 1.5)
-		butterfly.z_index = 6
-		butterfly.speed_scale = 1.0
-		if bfly_aura_reset != null:
-			bfly_aura_reset.color = Color(0.65, 0.92, 1.0, 0.28)
-
-	await get_tree().create_timer(1.1).timeout
-
-	Director.busy = false
-	_stage5_end_ready = true
-	if s5_end_panel != null:
-		s5_end_panel.modulate.a = 0.0
-		s5_end_panel.show()
-		var panel_tw: Tween = create_tween()
-		panel_tw.tween_property(s5_end_panel, "modulate:a", 1.0, 0.65).set_trans(Tween.TRANS_SINE)
-		await panel_tw.finished
-
-func _configure_stage5_end_panel() -> void:
-	if s5_title_label != null:
-		s5_title_label.text = GameState.translate_key("UI_STAGE5_COMPLETE_TITLE", "Tamat — Datang Apa Adanya")
-	if s5_desc_label != null:
-		s5_desc_label.text = GameState.translate_key("UI_STAGE5_COMPLETE_DESC", "Raka memilih berhenti mengulang waktu demi kesempurnaan. Hari ini tetap berantakan, tetapi ia tetap datang menemui Laura apa adanya.")
-	if s5_replay_s5_btn != null:
-		s5_replay_s5_btn.text = GameState.translate_key("UI_BTN_REPLAY_STAGE5", "[1] Mainkan Ulang Stage 5")
-		if not s5_replay_s5_btn.pressed.is_connected(_replay_stage_5):
-			s5_replay_s5_btn.pressed.connect(_replay_stage_5)
-	if s5_replay_s4_btn != null:
-		s5_replay_s4_btn.text = GameState.translate_key("UI_BTN_REPLAY_S4_FROM_S5", "[2] Mainkan Ulang Stage 4")
-		if not s5_replay_s4_btn.pressed.is_connected(_replay_stage_4):
-			s5_replay_s4_btn.pressed.connect(_replay_stage_4)
-	if s5_back_prolog_btn != null:
-		s5_back_prolog_btn.text = GameState.translate_key("UI_BTN_BACK_PROLOG_S5", "[3] Mainkan Ulang dari Prolog")
-		if not s5_back_prolog_btn.pressed.is_connected(_replay_prolog):
-			s5_back_prolog_btn.pressed.connect(_replay_prolog)
-
-func _replay_stage_5() -> void:
-	if _stage5_transitioning:
-		return
-	_stage5_transitioning = true
-	if s5_blackout != null:
-		s5_blackout.hide()
-		s5_blackout.color = Color(0.0, 0.0, 0.0, 0.0)
-	if s5_end_panel != null:
-		s5_end_panel.modulate.a = 1.0
-		s5_end_panel.hide()
-	GameState.start_stage_5(1)
-	Director.change_room("res://levels/stage_5/stage5_storm_scene.tscn", "SpawnEntry")
-
-func _replay_stage_4() -> void:
-	if _stage5_transitioning:
-		return
-	_stage5_transitioning = true
-	if s5_blackout != null:
-		s5_blackout.hide()
-		s5_blackout.color = Color(0.0, 0.0, 0.0, 0.0)
-	if s5_end_panel != null:
-		s5_end_panel.modulate.a = 1.0
-		s5_end_panel.hide()
-	GameState.start_stage_4(1)
-	Director.change_room("res://levels/stage_1/park_scene.tscn", "SpawnFromStreet")
-
-func _replay_prolog() -> void:
-	if _stage5_transitioning:
-		return
-	_stage5_transitioning = true
-	if s5_blackout != null:
-		s5_blackout.hide()
-		s5_blackout.color = Color(0.0, 0.0, 0.0, 0.0)
-	if s5_end_panel != null:
-		s5_end_panel.modulate.a = 1.0
-		s5_end_panel.hide()
-	GameState.reset_run_state(true)
-	QuestManager.reset_all_quests()
-	Director.change_room("res://node_2d.tscn", "")

@@ -11,9 +11,6 @@
 [ext_resource type="PackedScene" path="res://core/npc/passing_npc.tscn" id="9_pnpc"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="10_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="11_reg"]
-[ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="12_panel"]
-[ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="13_btn_norm"]
-[ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="14_btn_act"]
 [ext_resource type="SpriteFrames" path="res://core/npc/copet_sprite_frames.tres" id="15_copet"]
 [ext_resource type="SpriteFrames" path="res://core/npc/korban_sprite_frames.tres" id="16_korban"]
 [ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="17_pextra"]
@@ -44,39 +41,6 @@ radius = 30.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_catch"]
 radius = 28.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s1_card"]
-texture = ExtResource("12_panel")
-texture_margin_left = 6.0
-texture_margin_top = 6.0
-texture_margin_right = 6.0
-texture_margin_bottom = 6.0
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s1_btn_n"]
-texture = ExtResource("13_btn_norm")
-texture_margin_left = 8.0
-texture_margin_top = 4.0
-texture_margin_right = 6.0
-texture_margin_bottom = 4.0
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s1_btn_a"]
-texture = ExtResource("14_btn_act")
-texture_margin_left = 8.0
-texture_margin_top = 4.0
-texture_margin_right = 6.0
-texture_margin_bottom = 4.0
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
 
 [node name="StreetScene" type="Node2D"]
 y_sort_enabled = true
@@ -339,9 +303,6 @@ position = Vector2(684, 276)
 [node name="SpawnFromCafe" type="Marker2D" parent="."]
 position = Vector2(1293, 276)
 
-[node name="SpawnStage5Walk" type="Marker2D" parent="."]
-position = Vector2(1260, 276)
-
 [node name="PuddleHazard" type="Node2D" parent="."]
 visible = false
 z_index = -1
@@ -470,85 +431,3 @@ limit_right = 1920
 limit_bottom = 320
 
 [node name="QuestHUD" parent="." instance=ExtResource("6_hud")]
-
-[node name="Stage1EndOverlay" type="CanvasLayer" parent="."]
-layer = 30
-
-[node name="EndPanel" type="PanelContainer" parent="Stage1EndOverlay"]
-visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -78.0
-offset_right = 180.0
-offset_bottom = 78.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_s1_card")
-
-[node name="Margin" type="MarginContainer" parent="Stage1EndOverlay/EndPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 4
-
-[node name="VBox" type="VBoxContainer" parent="Stage1EndOverlay/EndPanel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="TitleLabel" type="Label" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.42, 0.19, 0.07, 1)
-theme_override_fonts/font = ExtResource("10_bold")
-theme_override_font_sizes/font_size = 10
-text = "Stage 1 Selesai — Copet Tertangkap!"
-horizontal_alignment = 1
-
-[node name="DescLabel" type="Label" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.12, 0.09, 1)
-theme_override_fonts/font = ExtResource("11_reg")
-theme_override_font_sizes/font_size = 8
-text = "Raka menyelamatkan uang gajinya sekaligus membantu korban copet, dan membuka skill Lari [Shift]."
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="BtnReplayStage1" type="Button" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
-layout_mode = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
-theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
-theme_override_fonts/font = ExtResource("11_reg")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxTexture_s1_btn_n")
-theme_override_styles/hover = SubResource("StyleBoxTexture_s1_btn_a")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_s1_btn_a")
-text = "[1] Mainkan Ulang Stage 1"
-
-[node name="BtnStage2Preview" type="Button" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
-layout_mode = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
-theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
-theme_override_fonts/font = ExtResource("11_reg")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxTexture_s1_btn_n")
-theme_override_styles/hover = SubResource("StyleBoxTexture_s1_btn_a")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_s1_btn_a")
-text = "[2] Preview Stage 2: Gang Sempit"
-
-[node name="BtnBackProlog" type="Button" parent="Stage1EndOverlay/EndPanel/Margin/VBox"]
-layout_mode = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
-theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
-theme_override_fonts/font = ExtResource("11_reg")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxTexture_s1_btn_n")
-theme_override_styles/hover = SubResource("StyleBoxTexture_s1_btn_a")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_s1_btn_a")
-text = "[3] Mainkan Ulang dari Prolog"

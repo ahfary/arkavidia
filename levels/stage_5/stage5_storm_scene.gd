@@ -1,5 +1,6 @@
-# Stage 5 Storm Scene: Biggest Storm task overload, Laura memory beat, interactive responsibility
-# triage UI, calm core work with healthy boundaries, right-side Boss BS-5 check, and E1 Laura text.
+# Stage 5 Storm Scene: Completion-driven Biggest Storm ("Complete 1 -> Add 2"), gentle & angry
+# shakes + red stress tint, exhaustion pause, blue soul-Laura auto-triage, calm core work with
+# healthy boundaries, right-side Boss BS-5 check, and transition back home.
 extends StageArea
 
 signal triage_confirmed()
@@ -11,7 +12,8 @@ const FONT_REG: FontFile = preload("res://assets/fonts/Silkscreen-Regular.ttf")
 const FONT_BOLD: FontFile = preload("res://assets/fonts/Silkscreen-Bold.ttf")
 
 const LIGHT_MORNING: Color = Color(1.0, 1.0, 1.0, 1.0)
-const LIGHT_STRESS: Color = Color(0.95, 0.87, 0.84, 1.0)
+const LIGHT_EXHAUSTED: Color = Color(0.76, 0.78, 0.86, 1.0)
+const LIGHT_SOUL_BLUE: Color = Color(0.82, 0.90, 1.0, 1.0)
 const LIGHT_CALM_AFTERNOON: Color = Color(1.0, 0.93, 0.84, 1.0)
 
 const TASK_KEYS: Array[String] = [
@@ -24,6 +26,19 @@ const TASK_KEYS: Array[String] = [
 	"UI_S5_TASK_7",
 	"UI_S5_TASK_8",
 	"UI_S5_TASK_9",
+	"UI_S5_TASK_10",
+	"UI_S5_TASK_11",
+	"UI_S5_TASK_12",
+	"UI_S5_TASK_13",
+]
+
+const _STORM_WAVE_PAIRS: Array = [
+	[{"key": "UI_S5_TASK_2", "core": true}, {"key": "UI_S5_TASK_4", "core": false}],
+	[{"key": "UI_S5_TASK_3", "core": true}, {"key": "UI_S5_TASK_6", "core": false}],
+	[{"key": "UI_S5_TASK_5", "core": false}, {"key": "UI_S5_TASK_7", "core": false}],
+	[{"key": "UI_S5_TASK_8", "core": false}, {"key": "UI_S5_TASK_9", "core": false}],
+	[{"key": "UI_S5_TASK_10", "core": false}, {"key": "UI_S5_TASK_11", "core": false}],
+	[{"key": "UI_S5_TASK_12", "core": false}, {"key": "UI_S5_TASK_13", "core": false}],
 ]
 
 const NOTIF_KEYS: Array[String] = [
@@ -45,6 +60,10 @@ const NOTIF_KEYS: Array[String] = [
 @onready var coworker_actor: AnimatedSprite2D = get_node_or_null("CoworkerActor") as AnimatedSprite2D
 @onready var rekan_b_actor: AnimatedSprite2D = get_node_or_null("RekanBActor") as AnimatedSprite2D
 @onready var boss_actor: AnimatedSprite2D = get_node_or_null("BossActor") as AnimatedSprite2D
+@onready var laura_soul: Node2D = get_node_or_null("LauraSoulEntity") as Node2D
+@onready var laura_soul_anim: AnimatedSprite2D = get_node_or_null("LauraSoulEntity/AnimatedSprite2D") as AnimatedSprite2D
+@onready var laura_soul_aura: Polygon2D = get_node_or_null("LauraSoulEntity/SoulAura") as Polygon2D
+@onready var laura_soul_wisps: Node2D = get_node_or_null("LauraSoulEntity/SoulWisps") as Node2D
 @onready var messy_papers: Node2D = get_node_or_null("MessyPapers") as Node2D
 
 @onready var spot_admin_desk: Interactable = $Spots/SpotAdminDesk
@@ -53,6 +72,7 @@ const NOTIF_KEYS: Array[String] = [
 @onready var spot_rina_desk: Interactable = $Spots/SpotRinaDesk
 @onready var spot_rekan_b_desk: Interactable = $Spots/SpotRekanBDesk
 
+@onready var stress_tint: ColorRect = get_node_or_null("StormHUD/StressTintRect") as ColorRect
 @onready var status_panel: PanelContainer = get_node_or_null("StormHUD/WorkStatusPanel") as PanelContainer
 @onready var status_label: Label = get_node_or_null("StormHUD/WorkStatusPanel/Margin/StatusLabel") as Label
 @onready var tasklist_panel: PanelContainer = get_node_or_null("StormHUD/TaskListPanel") as PanelContainer
@@ -67,9 +87,6 @@ const NOTIF_KEYS: Array[String] = [
 @onready var mg_cursor: ColorRect = get_node_or_null("StormHUD/WorkMinigamePanel/Margin/VBox/BarTrack/Cursor") as ColorRect
 @onready var mg_feedback_label: Label = get_node_or_null("StormHUD/WorkMinigamePanel/Margin/VBox/FeedbackLabel") as Label
 
-@onready var laura_memory_overlay: Control = get_node_or_null("StormHUD/LauraMemoryOverlay") as Control
-@onready var laura_memory_tag: Label = get_node_or_null("StormHUD/LauraMemoryOverlay/MemoryBanner/HBox/MemoryTag") as Label
-
 @onready var triage_overlay: PanelContainer = get_node_or_null("StormHUD/TriageOverlay") as PanelContainer
 @onready var triage_title_label: Label = get_node_or_null("StormHUD/TriageOverlay/Margin/VBox/TitleLabel") as Label
 @onready var triage_hint_label: Label = get_node_or_null("StormHUD/TriageOverlay/Margin/VBox/HintLabel") as Label
@@ -79,22 +96,22 @@ const NOTIF_KEYS: Array[String] = [
 @onready var quest_hud: CanvasLayer = get_node_or_null("QuestHUD") as CanvasLayer
 
 var _storm_phase: int = 1
-var _timed_round_active: bool = false
-var _round_time: float = 0.0
-var _escalate_timer: float = 0.0
-var _visible_task_count: int = 3
+var _storm_tasks: Array[Dictionary] = []
+var _storm_completions: int = 0
 var _notif_idx: int = 0
 var _escalation_beat_shown: bool = false
-var _p1_interactions: int = 0
-var _p2_interactions: int = 0
 var _resolving_sequence: bool = false
+var _ambient_shake: float = 0.0
+var _pulse_shake_timer: float = 0.0
+var _base_red_alpha: float = 0.0
+var _soul_float_t: float = 0.0
 
 # Calm Phase 3 completion flags.
 var _calm_mc_hits: int = 0
 var _calm_admin_done: bool = false
 var _calm_boundary_done: bool = false
 
-# Interactive Triage UI state.
+# Interactive / Laura-driven Triage UI state.
 var _triage_active: bool = false
 var _triage_items: Array[Dictionary] = []
 var _triage_buttons: Array[Button] = []
@@ -120,6 +137,11 @@ func _ready() -> void:
 		GameState.start_stage_5(1)
 	_storm_phase = clampi(int(GameState.get_flag("stage5_storm_phase", 1)), 1, 3)
 
+	# Initialize storm task list synchronously so frame-1 assertions see 1 simple task immediately.
+	if _storm_phase != 3:
+		_storm_tasks = [{"key": "UI_S5_TASK_1", "core": true, "crossed": false}]
+		_storm_completions = 0
+
 	if background != null:
 		background.texture = BG_OFFICE
 	if dimas_actor != null:
@@ -133,16 +155,19 @@ func _ready() -> void:
 		boss_actor.hide()
 		boss_actor.flip_h = false
 		boss_actor.position = Vector2(604.0, 240.0)
+	if laura_soul != null:
+		laura_soul.hide()
+		laura_soul.modulate.a = 0.0
 	if messy_papers != null:
 		messy_papers.hide()
+	if stress_tint != null:
+		stress_tint.color = Color(0.85, 0.14, 0.12, 0.0)
 	if status_panel != null:
 		status_panel.hide()
 	if tasklist_panel != null:
 		tasklist_panel.hide()
 	if mg_panel != null:
 		mg_panel.hide()
-	if laura_memory_overlay != null:
-		laura_memory_overlay.hide()
 	if triage_overlay != null:
 		triage_overlay.hide()
 	if triage_confirm_btn != null and not triage_confirm_btn.pressed.is_connected(confirm_triage):
@@ -160,8 +185,6 @@ func _ready() -> void:
 
 	if _storm_phase == 3:
 		await _start_storm_calm_phase(true)
-	elif _storm_phase == 2:
-		await _start_storm_attempt_2(true)
 	else:
 		await _start_storm_attempt_1()
 
@@ -187,25 +210,36 @@ func _process(delta: float) -> void:
 		if mg_hint_label != null:
 			mg_hint_label.text = GameState.translate_key("UI_S3_MG_SLOWMO", "[Q] Slow-Mo!") if TimeManager.is_slow_mo_active() else "[Space / E]"
 
-	if not _timed_round_active or _resolving_sequence or GameState.is_input_locked():
-		return
+	if _pulse_shake_timer > 0.0:
+		_pulse_shake_timer = maxf(0.0, _pulse_shake_timer - delta)
+	elif camera != null:
+		if _ambient_shake > 0.0 and not _resolving_sequence:
+			camera.offset = Vector2(
+				_rng.randf_range(-_ambient_shake, _ambient_shake),
+				_rng.randf_range(-_ambient_shake * 0.7, _ambient_shake * 0.7)
+			)
+		elif not _resolving_sequence and camera.offset != Vector2.ZERO:
+			camera.offset = Vector2.ZERO
 
-	var q_delta: float = TimeManager.get_quest_timer_delta(delta)
-	_round_time = maxf(0.0, _round_time - q_delta)
-	_escalate_timer += q_delta
-	var step_interval: float = 3.2 if _storm_phase == 2 else 4.2
-	if _escalate_timer >= step_interval and _visible_task_count < TASK_KEYS.size():
-		_escalate_timer = 0.0
-		_escalate_task_list(2)
-
-	_update_timed_status_ui()
-
-	if _round_time <= 0.0:
-		_timed_round_active = false
-		if _storm_phase == 1:
-			_play_overload_rewind()
-		elif _storm_phase == 2:
-			_play_stop_and_triage_beat()
+	if laura_soul != null and laura_soul.visible:
+		_soul_float_t += delta
+		var bob_y: float = -45.0 + sin(_soul_float_t * 2.2) * 3.0
+		if laura_soul_anim != null:
+			laura_soul_anim.position.y = bob_y
+		if laura_soul_aura != null:
+			laura_soul_aura.position.y = bob_y
+		if laura_soul_wisps != null:
+			laura_soul_wisps.position.y = bob_y
+			var w_idx: int = 0
+			for wisp: Node in laura_soul_wisps.get_children():
+				if wisp is Node2D:
+					var base_x: float = [-18.0, 20.0, 14.0][w_idx % 3]
+					var base_wy: float = [-12.0, -20.0, 16.0][w_idx % 3]
+					(wisp as Node2D).position = Vector2(
+						base_x + cos(_soul_float_t * 1.9 + float(w_idx) * 2.1) * 3.5,
+						base_wy + sin(_soul_float_t * 2.5 + float(w_idx) * 1.7) * 4.0
+					)
+				w_idx += 1
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _restarting or _triage_active or GameState.is_input_locked():
@@ -314,7 +348,7 @@ func _mg_update_labels(feedback_text: String, feedback_color: Color) -> void:
 		mg_feedback_label.add_theme_color_override("font_color", feedback_color)
 
 # ---------------------------------------------------------------------------
-# Interactive Responsibility Triage UI
+# Responsibility Triage UI (Interactive Helpers + Laura Soul Auto-Triage)
 # ---------------------------------------------------------------------------
 func is_triage_active() -> bool:
 	return _triage_active
@@ -338,6 +372,7 @@ func open_triage_ui() -> void:
 	if triage_warn_label != null:
 		triage_warn_label.text = ""
 	if triage_confirm_btn != null:
+		triage_confirm_btn.show()
 		triage_confirm_btn.text = GameState.translate_key("UI_S5_TRIAGE_CONFIRM", "Lanjut Kerja Tenang")
 
 	_rebuild_triage_buttons()
@@ -382,6 +417,86 @@ func confirm_triage() -> bool:
 	triage_confirmed.emit()
 	return true
 
+func run_laura_auto_triage(instant: bool = false) -> void:
+	_triage_items = [
+		{"key": "UI_S5_TASK_1", "core": true, "crossed": false},
+		{"key": "UI_S5_TASK_2", "core": true, "crossed": false},
+		{"key": "UI_S5_TASK_3", "core": true, "crossed": false},
+	]
+	var added_extras: Dictionary = {}
+	for t: Dictionary in _storm_tasks:
+		var t_key: String = String(t.get("key", ""))
+		if not bool(t.get("core", false)) and not t_key.is_empty() and not added_extras.has(t_key):
+			added_extras[t_key] = true
+			_triage_items.append({"key": t_key, "core": false, "crossed": false})
+
+	for fallback_key: String in ["UI_S5_TASK_4", "UI_S5_TASK_6", "UI_S5_TASK_7"]:
+		if added_extras.size() >= 3:
+			break
+		if not added_extras.has(fallback_key):
+			added_extras[fallback_key] = true
+			_triage_items.append({"key": fallback_key, "core": false, "crossed": false})
+
+	if triage_title_label != null:
+		triage_title_label.text = GameState.translate_key("UI_S5_LAURA_SORT_TITLE", "Laura Memilah Tugas...")
+	if triage_hint_label != null:
+		triage_hint_label.text = GameState.translate_key("UI_S5_LAURA_SORT_HINT", "Laura mencoret permintaan yang bukan tanggung jawabmu.")
+	if triage_warn_label != null:
+		triage_warn_label.text = ""
+	if triage_confirm_btn != null:
+		triage_confirm_btn.hide()
+
+	_rebuild_triage_buttons()
+	_refresh_triage_ui()
+
+	if instant:
+		for i: int in range(_triage_items.size()):
+			if not bool(_triage_items[i].get("core", false)):
+				_triage_items[i]["crossed"] = true
+		_storm_tasks = _triage_items.duplicate(true)
+		_refresh_triage_ui()
+		_refresh_task_list_from_items()
+		if triage_overlay != null:
+			triage_overlay.hide()
+		if triage_confirm_btn != null:
+			triage_confirm_btn.show()
+		return
+
+	if triage_overlay != null:
+		triage_overlay.modulate.a = 0.0
+		triage_overlay.show()
+		var card_in: Tween = triage_overlay.create_tween()
+		card_in.tween_property(triage_overlay, "modulate:a", 1.0, 0.35)
+		await card_in.finished
+
+	for i: int in range(_triage_items.size()):
+		if bool(_triage_items[i].get("core", false)):
+			continue
+		await get_tree().create_timer(0.48).timeout
+		_triage_items[i]["crossed"] = true
+		_storm_tasks = _triage_items.duplicate(true)
+		_refresh_triage_ui()
+		_refresh_task_list_from_items()
+		if i < _triage_buttons.size() and _triage_buttons[i] != null:
+			var btn: Button = _triage_buttons[i]
+			btn.modulate = Color(0.55, 0.88, 1.0, 1.0)
+			var b_tw: Tween = btn.create_tween()
+			b_tw.tween_property(btn, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.32)
+		if laura_soul_aura != null:
+			var aura_tw: Tween = laura_soul_aura.create_tween()
+			aura_tw.tween_property(laura_soul_aura, "scale", Vector2(1.25, 1.25), 0.18).set_trans(Tween.TRANS_SINE)
+			aura_tw.tween_property(laura_soul_aura, "scale", Vector2(1.0, 1.0), 0.22).set_trans(Tween.TRANS_SINE)
+
+	await get_tree().create_timer(0.65).timeout
+	if triage_overlay != null:
+		var card_out: Tween = triage_overlay.create_tween()
+		card_out.tween_property(triage_overlay, "modulate:a", 0.0, 0.30)
+		await card_out.finished
+		triage_overlay.hide()
+		triage_overlay.modulate.a = 1.0
+	if triage_confirm_btn != null:
+		triage_confirm_btn.show()
+
 func _rebuild_triage_buttons() -> void:
 	_triage_buttons.clear()
 	if triage_items_box == null:
@@ -412,7 +527,7 @@ func _refresh_triage_ui() -> void:
 			btn.add_theme_color_override("font_color", Color(0.14, 0.34, 0.16, 1.0))
 		elif is_crossed:
 			btn.text = "[X] ~ %s ~" % base_label
-			btn.add_theme_color_override("font_color", Color(0.48, 0.42, 0.38, 0.72))
+			btn.add_theme_color_override("font_color", Color(0.32, 0.48, 0.68, 0.78))
 		else:
 			btn.text = "[ ] " + base_label
 			btn.add_theme_color_override("font_color", Color(0.22, 0.14, 0.10, 1.0))
@@ -421,7 +536,7 @@ func _refresh_triage_ui() -> void:
 		triage_confirm_btn.disabled = not is_triage_ready()
 
 # ---------------------------------------------------------------------------
-# Stage 5 Storm Phases (BS-1/2 Overload -> BS-3 Stop & Triage -> BS-4/5 & E1)
+# Stage 5 Storm Phases (Simple 1 Task -> +2 Multiplication -> Exhaustion & Soul Laura -> Calm)
 # ---------------------------------------------------------------------------
 func _start_storm_attempt_1() -> void:
 	_reset_storm_round(1)
@@ -438,115 +553,200 @@ func _start_storm_attempt_1() -> void:
 
 	_set_hud_visible(true)
 	QuestManager.force_start_quest("stage5_1_badai_kantor", true)
-	_visible_task_count = 3
-	_round_time = 24.0
-	_timed_round_active = true
-	_refresh_task_list(false)
-	_enable_all_storm_spots()
+	_storm_tasks = [{"key": "UI_S5_TASK_1", "core": true, "crossed": false}]
+	_storm_completions = 0
+	_refresh_task_list_from_items()
+	_configure_storm_spots_for_wave()
 	if tasklist_panel != null:
 		tasklist_panel.show()
-	_update_timed_status_ui()
+	_update_storm_status_ui()
 	Director.busy = false
 
-func _start_storm_attempt_2(reset_pos: bool) -> void:
-	_reset_storm_round(2)
-	if reset_pos and player != null:
-		player.global_position = Vector2(64.0, 284.0)
-	GameState.set_flag("stage5_phase", 1)
-	GameState.set_flag("stage5_storm_phase", 2)
-	Director.busy = true
-	_set_hud_visible(false)
+func complete_storm_task_and_multiply(spot: Interactable = null) -> void:
+	if _storm_tasks.size() > 0:
+		var remove_idx: int = 0
+		if _storm_completions >= 2:
+			for i: int in range(_storm_tasks.size()):
+				if not bool(_storm_tasks[i].get("core", false)):
+					remove_idx = i
+					break
+		elif spot != null and (spot == spot_dimas_desk or spot == spot_rina_desk or spot == spot_rekan_b_desk):
+			for i: int in range(_storm_tasks.size()):
+				if not bool(_storm_tasks[i].get("core", false)):
+					remove_idx = i
+					break
+		_storm_tasks.remove_at(remove_idx)
+
+	var wave_idx: int = clampi(_storm_completions, 0, _STORM_WAVE_PAIRS.size() - 1)
+	var pair: Array = _STORM_WAVE_PAIRS[wave_idx]
+	for entry: Variant in pair:
+		if entry is Dictionary:
+			var d: Dictionary = entry as Dictionary
+			_storm_tasks.append({
+				"key": String(d.get("key", "")),
+				"core": bool(d.get("core", false)),
+				"crossed": false,
+			})
+
+	_storm_completions += 1
+
+	var nkey: String = NOTIF_KEYS[_notif_idx % NOTIF_KEYS.size()]
+	_notif_idx += 1
+	_push_notif(GameState.translate_key(nkey, nkey))
+	var coworkers: Array[AnimatedSprite2D] = [dimas_actor, coworker_actor, rekan_b_actor]
+	var actor: AnimatedSprite2D = coworkers[_notif_idx % coworkers.size()]
+	if actor != null:
+		Director.show_actor_emote(actor, "!")
+
+	if _storm_completions >= 3 and messy_papers != null:
+		messy_papers.show()
+
+	_configure_storm_spots_for_wave()
+	_refresh_task_list_from_items()
+	_update_storm_status_ui()
+
+	if _storm_completions == 3:
+		_ambient_shake = 0.75
+	elif _storm_completions == 4:
+		_ambient_shake = 1.25
+		_trigger_mc_angry_pulse(1)
+	elif _storm_completions == 5:
+		_ambient_shake = 1.80
+		if player_anim != null:
+			player_anim.speed_scale = 0.85
+		_trigger_mc_angry_pulse(2)
+	elif _storm_completions >= 6:
+		_ambient_shake = 2.15
+		_trigger_mc_angry_pulse(3)
+
+func _trigger_mc_angry_pulse(level: int) -> void:
+	var lv: int = clampi(level, 1, 3)
+	_base_red_alpha = [0.0, 0.07, 0.13, 0.18][lv]
+	var flash_alpha: float = [0.0, 0.18, 0.28, 0.36][lv]
+
+	if stress_tint != null:
+		stress_tint.color = Color(0.85, 0.14, 0.12, flash_alpha)
+		var red_tw: Tween = stress_tint.create_tween()
+		red_tw.tween_property(stress_tint, "color:a", _base_red_alpha, 0.45).set_trans(Tween.TRANS_SINE)
+
+	if camera != null:
+		_pulse_shake_timer = 0.45
+		Director.shake_camera(camera, 1.8 + float(lv) * 1.1, 0.32 + float(lv) * 0.05)
+
+	if player != null:
+		Director.show_actor_emote(player, "!")
 
 	if player_anim != null:
-		player_anim.speed_scale = 0.85
-	if messy_papers != null:
-		messy_papers.show()
+		var shudder_tw: Tween = player_anim.create_tween()
+		shudder_tw.tween_property(player_anim, "position:x", -3.5, 0.05)
+		shudder_tw.tween_property(player_anim, "position:x", 3.5, 0.05)
+		shudder_tw.tween_property(player_anim, "position:x", -3.0, 0.05)
+		shudder_tw.tween_property(player_anim, "position:x", 2.5, 0.05)
+		shudder_tw.tween_property(player_anim, "position:x", 0.0, 0.05)
+
+func _play_exhaustion_and_laura_soul_beat() -> void:
+	if _resolving_sequence:
+		return
+	_resolving_sequence = true
+	_ambient_shake = 0.0
+	_pulse_shake_timer = 0.0
+	_base_red_alpha = 0.0
+	close_work_minigame()
+	_disable_all_spots()
+	Director.busy = true
+	if status_panel != null:
+		status_panel.hide()
+	_set_hud_visible(false)
+	if TimeManager.is_slow_mo_active():
+		TimeManager.deactivate_slow_mo()
+
+	if camera != null:
+		camera.offset = Vector2.ZERO
+	if stress_tint != null:
+		var red_out: Tween = stress_tint.create_tween()
+		red_out.tween_property(stress_tint, "color:a", 0.0, 0.4)
 	if time_modulate != null:
-		time_modulate.color = LIGHT_STRESS
+		var dim_tw: Tween = time_modulate.create_tween()
+		dim_tw.tween_property(time_modulate, "color", LIGHT_EXHAUSTED, 0.6).set_trans(Tween.TRANS_SINE)
 
-	await DialogueManager.play_and_wait("stage5_bs3_try_fast")
-	if camera != null and player != null:
-		await Director.reset_camera(camera, player, 0.45)
+	# 1. MC freezes in exhaustion, slumping slightly with heavy breathing.
+	if player != null:
+		player.velocity = Vector2.ZERO
+		Director.show_actor_emote(player, "...")
+	if player_anim != null:
+		player_anim.speed_scale = 0.55
+		player_anim.play(&"idle")
+		var slump_tw: Tween = player_anim.create_tween().set_parallel()
+		slump_tw.tween_property(player_anim, "position:y", -26.0, 0.45).set_trans(Tween.TRANS_SINE)
+		slump_tw.tween_property(player_anim, "rotation_degrees", 8.0, 0.45).set_trans(Tween.TRANS_SINE)
+		await slump_tw.finished
+		var breath_tw: Tween = player_anim.create_tween()
+		breath_tw.tween_property(player_anim, "position:y", -27.5, 0.45).set_trans(Tween.TRANS_SINE)
+		breath_tw.tween_property(player_anim, "position:y", -26.0, 0.45).set_trans(Tween.TRANS_SINE)
+		breath_tw.tween_property(player_anim, "position:y", -27.5, 0.45).set_trans(Tween.TRANS_SINE)
+		breath_tw.tween_property(player_anim, "position:y", -26.0, 0.45).set_trans(Tween.TRANS_SINE)
+		await breath_tw.finished
 
-	_set_hud_visible(true)
-	QuestManager.force_start_quest("stage5_1_badai_kantor", true)
-	_visible_task_count = 6
-	_round_time = 16.0
-	_timed_round_active = true
-	_refresh_task_list(false)
-	_enable_all_storm_spots()
-	if tasklist_panel != null:
-		tasklist_panel.show()
-	_update_timed_status_ui()
-	Director.busy = false
+	await DialogueManager.play_and_wait("stage5_bs3_exhausted")
 
-func _play_overload_rewind() -> void:
-	if _resolving_sequence:
-		return
-	_resolving_sequence = true
-	_timed_round_active = false
-	close_work_minigame()
-	_disable_all_spots()
-	Director.busy = true
-	_set_hud_visible(false)
-	if status_panel != null:
-		status_panel.hide()
-	if TimeManager.is_slow_mo_active():
-		TimeManager.deactivate_slow_mo()
-
-	await DialogueManager.play_and_wait("stage5_bs2_overload")
-	await _play_mid_office_rewind(func() -> void:
-		if player != null:
-			player.global_position = Vector2(64.0, 284.0)
-		_clear_notifs()
-	)
-	await _start_storm_attempt_2(false)
-
-func _play_stop_and_triage_beat() -> void:
-	if _resolving_sequence:
-		return
-	_resolving_sequence = true
-	_timed_round_active = false
-	close_work_minigame()
-	_disable_all_spots()
-	Director.busy = true
-	_set_hud_visible(false)
-	if status_panel != null:
-		status_panel.hide()
-	if TimeManager.is_slow_mo_active():
-		TimeManager.deactivate_slow_mo()
-
-	# Sudden silence: clear notifications and slowly zoom out showing MC small amidst the storm.
+	# 2. Sudden silence: clear notifs, keep overwhelming task pile visible, pause for 2.0s.
 	_clear_notifs()
 	if camera != null:
-		await Director.focus_camera(camera, Vector2(320.0, 180.0), Vector2.ONE, 1.1)
-	await get_tree().create_timer(1.1).timeout
+		await Director.focus_camera(camera, Vector2(320.0, 210.0), Vector2(1.22, 1.22), 1.1)
+	await get_tree().create_timer(2.0).timeout
 
-	await DialogueManager.play_and_wait("stage5_bs3_stop")
+	# 3. Blue, soul-like Laura materializes softly beside MC.
+	var soul_x: float = 380.0
+	if player != null:
+		soul_x = player.global_position.x + 68.0 if player.global_position.x <= 440.0 else player.global_position.x - 68.0
+		if laura_soul != null:
+			laura_soul.position = Vector2(soul_x, player.global_position.y)
+	if laura_soul_anim != null and player != null:
+		laura_soul_anim.flip_h = soul_x > player.global_position.x
+		laura_soul_anim.play(&"idle")
+	if time_modulate != null:
+		var blue_tw: Tween = time_modulate.create_tween()
+		blue_tw.tween_property(time_modulate, "color", LIGHT_SOUL_BLUE, 1.0).set_trans(Tween.TRANS_SINE)
+	if laura_soul != null:
+		laura_soul.modulate.a = 0.0
+		laura_soul.show()
+		var soul_in: Tween = laura_soul.create_tween()
+		soul_in.tween_property(laura_soul, "modulate:a", 0.85, 1.1).set_trans(Tween.TRANS_SINE)
+		await soul_in.finished
 
-	if laura_memory_tag != null:
-		laura_memory_tag.text = GameState.translate_key("UI_S5_LAURA_MEM_TAG", "Ingatan — Taman")
-	if laura_memory_overlay != null:
-		laura_memory_overlay.modulate.a = 0.0
-		laura_memory_overlay.show()
-		var mem_in: Tween = laura_memory_overlay.create_tween()
-		mem_in.tween_property(laura_memory_overlay, "modulate:a", 1.0, 0.45)
-		await mem_in.finished
-
-	await DialogueManager.play_and_wait("stage5_bs3_laura_memory")
-
-	if laura_memory_overlay != null:
-		var mem_out: Tween = laura_memory_overlay.create_tween()
-		mem_out.tween_property(laura_memory_overlay, "modulate:a", 0.0, 0.4)
-		await mem_out.finished
-		laura_memory_overlay.hide()
+	# MC lifts his head to face Laura; soft two-shot conversation.
+	if player_anim != null:
+		var stand_tw: Tween = player_anim.create_tween().set_parallel()
+		stand_tw.tween_property(player_anim, "position:y", -30.0, 0.35).set_trans(Tween.TRANS_SINE)
+		stand_tw.tween_property(player_anim, "rotation_degrees", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
+		await stand_tw.finished
+		player_anim.speed_scale = 1.0
+		if player != null:
+			player_anim.flip_h = soul_x < player.global_position.x
 
 	if camera != null and player != null:
-		await Director.focus_camera(camera, Vector2(player.global_position.x, 226.0), Vector2(1.48, 1.48), 0.65)
-	await DialogueManager.play_and_wait("stage5_bs3_realize")
+		await Director.focus_camera(camera, Vector2((player.global_position.x + soul_x) * 0.5, 224.0), Vector2(1.42, 1.42), 0.75)
 
-	open_triage_ui()
-	await triage_confirmed
+	if laura_soul_anim != null:
+		laura_soul_anim.play(&"talk")
+	await DialogueManager.play_and_wait("stage5_bs3_laura_memory")
+	if laura_soul_anim != null:
+		laura_soul_anim.play(&"idle")
+
+	# 4. Laura steps in and crosses out all unnecessary tasks on the list one by one.
+	await run_laura_auto_triage(false)
+
+	if laura_soul_anim != null:
+		laura_soul_anim.play(&"talk")
+	await DialogueManager.play_and_wait("stage5_bs3_realize")
+	if laura_soul_anim != null:
+		laura_soul_anim.play(&"idle")
+
+	if laura_soul != null:
+		var soul_out: Tween = laura_soul.create_tween()
+		soul_out.tween_property(laura_soul, "modulate:a", 0.0, 0.9).set_trans(Tween.TRANS_SINE)
+		await soul_out.finished
+		laura_soul.hide()
 
 	await _start_storm_calm_phase(false)
 
@@ -561,14 +761,28 @@ func _start_storm_calm_phase(reset_pos: bool) -> void:
 
 	if player_anim != null:
 		player_anim.speed_scale = 1.0
+		player_anim.position = Vector2(0.0, -30.0)
+		player_anim.rotation_degrees = 0.0
 	if messy_papers != null:
 		messy_papers.hide()
 	if time_modulate != null:
 		var calm_tw: Tween = time_modulate.create_tween()
 		calm_tw.tween_property(time_modulate, "color", LIGHT_CALM_AFTERNOON, 0.85).set_trans(Tween.TRANS_SINE)
 
-	_visible_task_count = 6
-	_refresh_task_list(true)
+	if _storm_tasks.is_empty():
+		_storm_tasks = [
+			{"key": "UI_S5_TASK_1", "core": true, "crossed": false},
+			{"key": "UI_S5_TASK_2", "core": true, "crossed": false},
+			{"key": "UI_S5_TASK_3", "core": true, "crossed": false},
+			{"key": "UI_S5_TASK_4", "core": false, "crossed": true},
+			{"key": "UI_S5_TASK_6", "core": false, "crossed": true},
+			{"key": "UI_S5_TASK_7", "core": false, "crossed": true},
+		]
+	else:
+		for i: int in range(_storm_tasks.size()):
+			if not bool(_storm_tasks[i].get("core", false)):
+				_storm_tasks[i]["crossed"] = true
+	_refresh_task_list_from_items()
 	if tasklist_panel != null:
 		tasklist_panel.show()
 	if camera != null and player != null:
@@ -581,6 +795,17 @@ func _start_storm_calm_phase(reset_pos: bool) -> void:
 	_configure_calm_spots()
 	_show_static_status(GameState.translate_key("UI_S5_CALM_STATUS", "Kerjakan tugas inti dengan tenang & beri batas wajar ke rekan."))
 	Director.busy = false
+
+func _configure_storm_spots_for_wave() -> void:
+	_disable_all_spots()
+	_enable_spot(spot_mc_desk, "PROMPT_WORK")
+	if _storm_completions >= 1:
+		_enable_spot(spot_admin_desk, "PROMPT_DELIVER")
+		_enable_spot(spot_dimas_desk, "PROMPT_HELP")
+	if _storm_completions >= 2:
+		_enable_spot(spot_rina_desk, "PROMPT_HELP")
+	if _storm_completions >= 3:
+		_enable_spot(spot_rekan_b_desk, "PROMPT_HELP")
 
 func _configure_calm_spots() -> void:
 	_disable_all_spots()
@@ -644,17 +869,13 @@ func _play_bs5_and_e1_transition() -> void:
 	if player_anim != null:
 		player_anim.show()
 
-	# E1: Laura's text buzzes on MC's phone -> head to the park.
-	_push_notif(GameState.translate_key("UI_S5_NOTIF_6", "[Pesan] Laura: Kamu jadi ke taman sore ini?"))
-	if player != null:
-		Director.show_actor_emote(player, "!")
-	await get_tree().create_timer(0.45).timeout
-	await DialogueManager.play_and_wait("stage5_e1_laura_msg")
+	# Head home tired first; Laura's text arrives later while MC is about to rest.
+	await DialogueManager.play_and_wait("stage5_bs5_head_home")
 
 	GameState.set_flag("stage5_phase", 2)
 	GameState.set_flag("stage5_storm_done", true)
 	Director.busy = false
-	Director.change_room("res://levels/stage_1/street_scene.tscn", "SpawnStage5Walk")
+	Director.change_room("res://node_2d.tscn", "SpawnFromStreet")
 
 # ---------------------------------------------------------------------------
 # Spot Interactions & Escalation
@@ -668,38 +889,33 @@ func _on_spot_interacted(_actor: Node2D, spot: Interactable) -> void:
 		await _handle_storm_spot(spot)
 
 func _handle_storm_spot(spot: Interactable) -> void:
+	var speed: float = clampf(0.95 + float(_storm_completions) * 0.08, 0.95, 1.40)
+	var zone_w: float = clampf(0.25 - float(_storm_completions) * 0.015, 0.17, 0.25)
 	open_work_minigame(
 		GameState.translate_key(spot.display_name_key, spot.interactable_id),
 		1,
-		1.15 if _storm_phase == 1 else 1.28,
-		0.22 if _storm_phase == 1 else 0.19,
+		speed,
+		zone_w,
 		Callable(),
 		func() -> void:
 			await _on_storm_task_step(spot)
 	)
 
 func _on_storm_task_step(spot: Interactable) -> void:
-	if _storm_phase == 1:
-		_p1_interactions += 1
-		if spot == spot_mc_desk or spot == spot_admin_desk:
-			QuestManager.notify_object_interacted("s5_core_work")
-		else:
-			QuestManager.notify_object_interacted("s5_extra_req")
-		_escalate_task_list(2)
-		if not _escalation_beat_shown:
-			_escalation_beat_shown = true
-			_timed_round_active = false
-			Director.busy = true
-			await DialogueManager.play_and_wait("stage5_bs2_escalation_1")
-			Director.busy = false
-			_timed_round_active = true
-		if _p1_interactions >= 3:
-			await _play_overload_rewind()
-	elif _storm_phase == 2:
-		_p2_interactions += 1
-		_escalate_task_list(2)
-		if _p2_interactions >= 3:
-			await _play_stop_and_triage_beat()
+	if spot == spot_mc_desk or spot == spot_admin_desk:
+		QuestManager.notify_object_interacted("s5_core_work")
+	else:
+		QuestManager.notify_object_interacted("s5_extra_req")
+
+	complete_storm_task_and_multiply(spot)
+
+	if _storm_completions == 3 and not _escalation_beat_shown:
+		_escalation_beat_shown = true
+		Director.busy = true
+		await DialogueManager.play_and_wait("stage5_bs2_escalation_1")
+		Director.busy = false
+	elif _storm_completions >= 6:
+		await _play_exhaustion_and_laura_soul_beat()
 
 func _handle_calm_spot(spot: Interactable) -> void:
 	if spot == spot_mc_desk and _calm_mc_hits < 2:
@@ -740,36 +956,29 @@ func _check_calm_all_done() -> void:
 	if _calm_mc_hits >= 2 and _calm_admin_done and _calm_boundary_done:
 		await _play_bs5_and_e1_transition()
 
-func _escalate_task_list(add_count: int) -> void:
-	_visible_task_count = mini(TASK_KEYS.size(), _visible_task_count + add_count)
-	_refresh_task_list(false)
-	var nkey: String = NOTIF_KEYS[_notif_idx % NOTIF_KEYS.size()]
-	_notif_idx += 1
-	_push_notif(GameState.translate_key(nkey, nkey))
-	var coworkers: Array[AnimatedSprite2D] = [dimas_actor, coworker_actor, rekan_b_actor]
-	var actor: AnimatedSprite2D = coworkers[_notif_idx % coworkers.size()]
-	if actor != null:
-		Director.show_actor_emote(actor, "!")
-
-func _refresh_task_list(crossed_extras: bool) -> void:
+func _refresh_task_list_from_items() -> void:
+	var active_count: int = 0
+	for t: Dictionary in _storm_tasks:
+		if not bool(t.get("crossed", false)):
+			active_count += 1
 	if tasklist_header != null:
-		var count_shown: int = 3 if crossed_extras else _visible_task_count
-		tasklist_header.text = GameState.translate_key("UI_S5_TASKLIST_HEADER", "Daftar Tugas (%d)") % count_shown
+		tasklist_header.text = GameState.translate_key("UI_S5_TASKLIST_HEADER", "Daftar Tugas (%d)") % active_count
 	if task_rows_box == null:
 		return
 	for child: Node in task_rows_box.get_children():
 		task_rows_box.remove_child(child)
 		child.queue_free()
 
-	for i: int in range(mini(_visible_task_count, TASK_KEYS.size())):
+	for t: Dictionary in _storm_tasks:
 		var lbl: Label = Label.new()
-		var text_val: String = GameState.translate_key(TASK_KEYS[i], TASK_KEYS[i])
+		var key_str: String = String(t.get("key", ""))
+		var text_val: String = GameState.translate_key(key_str, key_str)
 		lbl.add_theme_font_override("font", FONT_REG)
 		lbl.add_theme_font_size_override("font_size", 6)
-		if crossed_extras and i >= 3:
-			lbl.text = "x " + text_val
-			lbl.add_theme_color_override("font_color", Color(0.55, 0.58, 0.65, 0.55))
-		elif i < 3:
+		if bool(t.get("crossed", false)):
+			lbl.text = "x ~ %s ~" % text_val
+			lbl.add_theme_color_override("font_color", Color(0.55, 0.72, 0.90, 0.55))
+		elif bool(t.get("core", false)):
 			lbl.text = "• " + text_val
 			lbl.add_theme_color_override("font_color", Color(0.62, 0.96, 0.68, 1.0))
 		else:
@@ -778,7 +987,7 @@ func _refresh_task_list(crossed_extras: bool) -> void:
 		task_rows_box.add_child(lbl)
 
 # ---------------------------------------------------------------------------
-# Boss Entrance (From Right, Facing Left), Mid-Office Rewind & Shared Helpers
+# Boss Entrance (From Right, Facing Left) & Shared Helpers
 # ---------------------------------------------------------------------------
 func _enter_boss_npc() -> void:
 	if boss_actor == null:
@@ -806,69 +1015,39 @@ func _exit_boss_npc() -> void:
 	boss_actor.hide()
 	boss_actor.flip_h = false
 
-func _play_mid_office_rewind(on_peak: Callable = Callable()) -> void:
-	close_work_minigame()
-	if player_anim != null:
-		player_anim.hide()
-	if extra_anim != null:
-		extra_anim.flip_h = false
-		extra_anim.show()
-		extra_anim.play(&"hand_action")
-	await get_tree().create_timer(0.42).timeout
-	if extra_anim != null:
-		extra_anim.play(&"hand_glow")
-	if hand_glow_light != null:
-		hand_glow_light.modulate.a = 0.0
-		hand_glow_light.scale = Vector2(0.6, 0.6)
-		hand_glow_light.show()
-		var tw: Tween = hand_glow_light.create_tween().set_parallel()
-		tw.tween_property(hand_glow_light, "modulate:a", 1.0, 0.35)
-		tw.tween_property(hand_glow_light, "scale", Vector2(1.3, 1.3), 0.35)
-		await tw.finished
-
-	await Director.play_time_travel_surge(true)
-	if hand_glow_light != null:
-		hand_glow_light.hide()
-	if extra_anim != null:
-		extra_anim.hide()
-	if player_anim != null:
-		player_anim.show()
-	if on_peak.is_valid():
-		on_peak.call()
-	await Director.fade_in()
-
 func _reset_storm_round(phase_num: int) -> void:
 	_resolving_sequence = false
-	_timed_round_active = false
 	_storm_phase = phase_num
-	_escalate_timer = 0.0
-	_p1_interactions = 0
-	_p2_interactions = 0
+	_ambient_shake = 0.0
+	_pulse_shake_timer = 0.0
+	_base_red_alpha = 0.0
 	_calm_mc_hits = 0
 	_calm_admin_done = false
 	_calm_boundary_done = false
 	close_work_minigame()
 	if TimeManager.is_slow_mo_active():
 		TimeManager.deactivate_slow_mo()
+	if camera != null:
+		camera.offset = Vector2.ZERO
+	if stress_tint != null:
+		stress_tint.color.a = 0.0
 	if extra_anim != null:
 		extra_anim.hide()
 	if hand_glow_light != null:
 		hand_glow_light.hide()
+	if laura_soul != null:
+		laura_soul.hide()
 	if player_anim != null:
 		player_anim.show()
 		player_anim.flip_h = false
+		player_anim.speed_scale = 1.0
+		player_anim.position = Vector2(0.0, -30.0)
+		player_anim.rotation_degrees = 0.0
 
 func _connect_spots() -> void:
 	for sp: Interactable in [spot_admin_desk, spot_dimas_desk, spot_mc_desk, spot_rina_desk, spot_rekan_b_desk]:
 		if sp != null and not sp.interacted.is_connected(_on_spot_interacted):
 			sp.interacted.connect(_on_spot_interacted.bind(sp))
-
-func _enable_all_storm_spots() -> void:
-	_enable_spot(spot_mc_desk, "PROMPT_WORK")
-	_enable_spot(spot_admin_desk, "PROMPT_DELIVER")
-	_enable_spot(spot_dimas_desk, "PROMPT_HELP")
-	_enable_spot(spot_rina_desk, "PROMPT_HELP")
-	_enable_spot(spot_rekan_b_desk, "PROMPT_HELP")
 
 func _disable_all_spots() -> void:
 	for sp: Interactable in [spot_admin_desk, spot_dimas_desk, spot_mc_desk, spot_rina_desk, spot_rekan_b_desk]:
@@ -892,12 +1071,12 @@ func _set_spot_marker(sp: Interactable, visible_flag: bool) -> void:
 	if lbl != null:
 		lbl.visible = visible_flag
 
-func _update_timed_status_ui() -> void:
+func _update_storm_status_ui() -> void:
 	if status_panel != null:
 		status_panel.show()
 	if status_label != null:
-		var fmt: String = GameState.translate_key("UI_S5_CLOCK_FMT", "Percobaan %d  |  Sisa: %.0fs  |  Tugas: %d")
-		status_label.text = fmt % [_storm_phase, _round_time, _visible_task_count]
+		var fmt: String = GameState.translate_key("UI_S5_STORM_STATUS_FMT", "Tugas Aktif: %d  |  Selesai: %d")
+		status_label.text = fmt % [_storm_tasks.size(), _storm_completions]
 
 func _show_static_status(text_str: String) -> void:
 	if status_panel != null:

@@ -425,6 +425,9 @@ func start_stage_5(start_phase: int = 1, start_storm: int = 0) -> void:
 	if start_phase >= 2:
 		set_flag("stage5_storm_done", true)
 	if start_phase >= 3:
+		set_flag("stage5_home_intro_done", true)
+		set_flag("stage5_text_received", true)
+	if start_phase >= 4:
 		set_flag("stage5_e2_done", true)
 
 func is_stage_5_active() -> bool:

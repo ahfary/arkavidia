@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqmngugopvuit"
-path="res://.godot/imported/kertas_lamaran_spritesheet.png-fcc833a99df5e4722990ee31d829d67f.ctex"
+uid="uid://bapkt0cvof4qa"
+path="res://.godot/imported/prop_room_objects_sheet.png-3e30d470a7fbffe6151514b7d1fdb30c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/props/kertas_lamaran_spritesheet.png"
-dest_files=["res://.godot/imported/kertas_lamaran_spritesheet.png-fcc833a99df5e4722990ee31d829d67f.ctex"]
+source_file="res://assets/sprites/props/prop_room_objects_sheet.png"
+dest_files=["res://.godot/imported/prop_room_objects_sheet.png-3e30d470a7fbffe6151514b7d1fdb30c.ctex"]
 
 [params]
 

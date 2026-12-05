@@ -3,21 +3,21 @@
 [ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
 [ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
 
-[sub_resource type="Resource" id="Resource_rest_s3"]
+[sub_resource type="Resource" id="Resource_s5_cafe"]
 script = ExtResource("2_qobj")
-id = "s3_burnout_done"
-description_key = "OBJ_S3_5_REST"
+id = "masuk_kafe_s5"
+description_key = "OBJ_S5_2B_CAFE"
 type = 2
-target_id = "s3_burnout_end"
+target_id = "pintu_kafe_s5"
 required_count = 1
 
 [resource]
 script = ExtResource("1_qdata")
-id = "stage3_5_pulang_lelah"
-title_key = "QUEST_S3_5_TITLE"
-description_key = "QUEST_S3_5_DESC"
-stage_tag = "Stage 3-5"
-objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_rest_s3")])
+id = "stage5_2b_ke_kafe"
+title_key = "QUEST_S5_2B_TITLE"
+description_key = "QUEST_S5_2B_DESC"
+stage_tag = "Stage 5-3"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_s5_cafe")])
 auto_complete = true
 time_limit_seconds = 0.0
 allow_partial_on_timeout = false

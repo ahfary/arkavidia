@@ -32,9 +32,10 @@ const STAGE_PRESETS: Array[Dictionary] = [
 	{"id": "stage4_2b", "label": "Stage 4-2B - Cycle 3 (Fall/Stain)", "scene": "res://node_2d.tscn", "spawn": "BedWakeSpawn", "stage": 4, "phase": 2, "loop": 3},
 	{"id": "stage4_3", "label": "Stage 4-3 - Cafe Date (Imperfect)", "scene": "res://levels/stage_4/stage4_cafe_scene.tscn", "spawn": "SpawnDoor", "stage": 4, "phase": 3, "loop": 1},
 	{"id": "stage5_1", "label": "Stage 5-1 - Biggest Storm", "scene": "res://levels/stage_5/stage5_storm_scene.tscn", "spawn": "SpawnEntry", "stage": 5, "phase": 1, "loop": 1},
-	{"id": "stage5_1b", "label": "Stage 5-1B - Storm Calm/Triage", "scene": "res://levels/stage_5/stage5_storm_scene.tscn", "spawn": "SpawnEntry", "stage": 5, "phase": 1, "loop": 3},
-	{"id": "stage5_2", "label": "Stage 5-2 - Evening Walk (E2)", "scene": "res://levels/stage_1/street_scene.tscn", "spawn": "SpawnStage5Walk", "stage": 5, "phase": 2},
-	{"id": "stage5_3", "label": "Stage 5-3 - Park Ending (E3/E4)", "scene": "res://levels/stage_1/park_scene.tscn", "spawn": "SpawnFromStreet", "stage": 5, "phase": 3},
+	{"id": "stage5_1b", "label": "Stage 5-1B - Storm Calm", "scene": "res://levels/stage_5/stage5_storm_scene.tscn", "spawn": "SpawnEntry", "stage": 5, "phase": 1, "loop": 3},
+	{"id": "stage5_2", "label": "Stage 5-2 - Home Rest & Text", "scene": "res://node_2d.tscn", "spawn": "SpawnFromStreet", "stage": 5, "phase": 2},
+	{"id": "stage5_3", "label": "Stage 5-3 - Rush to Cafe (E2)", "scene": "res://levels/stage_1/street_scene.tscn", "spawn": "SpawnFromBedroom", "stage": 5, "phase": 3},
+	{"id": "stage5_4", "label": "Stage 5-4 - Cafe Ending (E3/E4)", "scene": "res://levels/stage_4/stage4_cafe_scene.tscn", "spawn": "SpawnDoor", "stage": 5, "phase": 4},
 ]
 
 var _root: Control = null

@@ -137,15 +137,6 @@
       }
     ]
   },
-  "stage1_kos_need_door_first": {
-    "lines": [
-      {
-        "speaker": "SPEAKER_MC",
-        "portrait": "mc_worried",
-        "text": "DLG_S1_2_NEED_DOOR"
-      }
-    ]
-  },
   "stage1_kos_need_sleep_first": {
     "lines": [
       {

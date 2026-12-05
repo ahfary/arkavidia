@@ -521,12 +521,17 @@
       }
     ]
   },
-  "prolog_office_return_future": {
+  "raka_door_locked": {
     "lines": [
       {
         "speaker": "SPEAKER_MC",
-        "portrait": "mc",
-        "text": "DLG_P9_RETURN_FUTURE"
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_RAKA_DOOR_LOCKED"
       }
     ]
   },

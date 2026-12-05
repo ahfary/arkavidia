@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cr1e6i80ub8oa"
-path="res://.godot/imported/Objek.png-9547328097520315710f805d92c1b4ef.ctex"
+uid="uid://h1xtjg85xoer"
+path="res://.godot/imported/prop_cafe_coffee.png-689a287cf573848cdc6fe4d494abab04.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/props/Objek.png"
-dest_files=["res://.godot/imported/Objek.png-9547328097520315710f805d92c1b4ef.ctex"]
+source_file="res://assets/sprites/props/prop_cafe_coffee.png"
+dest_files=["res://.godot/imported/prop_cafe_coffee.png-689a287cf573848cdc6fe4d494abab04.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rimf2dpbvaqx"
-path="res://.godot/imported/placeholder_roti.png-24eb242fc8b3e956c40ac6253c53f949.ctex"
+uid="uid://vjry6uqihd3q"
+path="res://.godot/imported/prop_cafe_toast.png-a48b0a0d38d292149aecd0b5b1ea0dd2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/placeholder_roti.png"
-dest_files=["res://.godot/imported/placeholder_roti.png-24eb242fc8b3e956c40ac6253c53f949.ctex"]
+source_file="res://assets/sprites/props/prop_cafe_toast.png"
+dest_files=["res://.godot/imported/prop_cafe_toast.png-a48b0a0d38d292149aecd0b5b1ea0dd2.ctex"]
 
 [params]
 

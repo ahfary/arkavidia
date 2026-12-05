@@ -5,7 +5,7 @@
 [ext_resource type="SpriteFrames" path="res://core/npc/boss_sprite_frames.tres" id="3_boss"]
 [ext_resource type="SpriteFrames" path="res://core/player/protagonist_interview_frames.tres" id="4_mcwalk"]
 [ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="5_mcsit"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cv_paper.tres" id="6_cv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cv_paper.tres" id="6_cv"]
 [ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="7_hud"]
 
 [node name="OfficeBossScene" type="Node2D"]

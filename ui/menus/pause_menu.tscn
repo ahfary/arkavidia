@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/pause_menu.gd" id="1_pause"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="3_reg"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 80
+script = ExtResource("1_pause")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.09, 0.62)
+
+[node name="CenterCard" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -116.0
+offset_top = -107.0
+offset_right = 116.0
+offset_bottom = 107.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Root/CenterCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="MainPauseView" type="VBoxContainer" parent="Root/CenterCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TitleLabel" type="Label" parent="Root/CenterCard/Margin/MainPauseView"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 9
+text = "Permainan Dijeda"
+horizontal_alignment = 1
+
+[node name="BtnResume" type="Button" parent="Root/CenterCard/Margin/MainPauseView"]
+layout_mode = 2
+text = "Lanjutkan"
+
+[node name="BtnSave" type="Button" parent="Root/CenterCard/Margin/MainPauseView"]
+layout_mode = 2
+text = "Simpan Permainan"
+
+[node name="BtnLoad" type="Button" parent="Root/CenterCard/Margin/MainPauseView"]
+layout_mode = 2
+text = "Muat Permainan"
+
+[node name="BtnTutorial" type="Button" parent="Root/CenterCard/Margin/MainPauseView"]
+layout_mode = 2
+text = "Tutorial"
+
+[node name="BtnMainMenu" type="Button" parent="Root/CenterCard/Margin/MainPauseView"]
+layout_mode = 2
+text = "Menu Utama"
+
+[node name="BtnExit" type="Button" parent="Root/CenterCard/Margin/MainPauseView"]
+layout_mode = 2
+text = "Keluar Game"
+
+[node name="SlotsView" type="VBoxContainer" parent="Root/CenterCard/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SlotsTitleLabel" type="Label" parent="Root/CenterCard/Margin/SlotsView"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 9
+text = "Simpan Permainan"
+horizontal_alignment = 1
+
+[node name="SlotsBox" type="VBoxContainer" parent="Root/CenterCard/Margin/SlotsView"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="SlotsStatusLabel" type="Label" parent="Root/CenterCard/Margin/SlotsView"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_reg")
+theme_override_font_sizes/font_size = 7
+horizontal_alignment = 1
+
+[node name="BtnSlotsBack" type="Button" parent="Root/CenterCard/Margin/SlotsView"]
+layout_mode = 2
+text = "Kembali"
+
+[node name="TutorialView" type="VBoxContainer" parent="Root/CenterCard/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TutorialTitleLabel" type="Label" parent="Root/CenterCard/Margin/TutorialView"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 9
+text = "Tutorial & Kontrol"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Root/CenterCard/Margin/TutorialView"]
+custom_minimum_size = Vector2(0, 146)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TutorialContent" type="VBoxContainer" parent="Root/CenterCard/Margin/TutorialView/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="BtnTutorialBack" type="Button" parent="Root/CenterCard/Margin/TutorialView"]
+layout_mode = 2
+text = "Kembali"

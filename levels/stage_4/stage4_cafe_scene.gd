@@ -752,13 +752,7 @@ func _play_stage5_cafe_ending() -> void:
 	await get_tree().create_timer(1.1).timeout
 
 	Director.busy = false
-	_stage5_end_ready = true
-	if s5_end_panel != null:
-		s5_end_panel.modulate.a = 0.0
-		s5_end_panel.show()
-		var panel_tw: Tween = create_tween()
-		panel_tw.tween_property(s5_end_panel, "modulate:a", 1.0, 0.65).set_trans(Tween.TRANS_SINE)
-		await panel_tw.finished
+	SaveManager.open_credits()
 
 func _configure_stage5_end_panel() -> void:
 	if s5_title_label != null:

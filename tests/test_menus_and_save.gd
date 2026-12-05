@@ -1,0 +1,187 @@
+# Automated test suite for MainMenu, PauseMenu, SaveManager round-trip, and CreditsScreen.
+extends Node
+
+const MAIN_MENU_SCENE: PackedScene = preload("res://ui/menus/main_menu.tscn")
+const CREDITS_SCENE: PackedScene = preload("res://ui/menus/credits_screen.tscn")
+const TEST_SAVE_DIR: String = "user://test_saves_arkavidia"
+
+var _failures: Array[String] = []
+var _passed: int = 0
+
+func _ready() -> void:
+	await get_tree().process_frame
+	print("=== RUNNING MENU, SAVE/LOAD & CREDITS TESTS ===")
+
+	await _test_save_and_load_round_trip()
+	await _test_main_menu_views()
+	await _test_pause_menu_lifecycle()
+	await _test_credits_screen_sections()
+
+	print("=== MENU/SAVE TEST SUMMARY: %d passed, %d failed ===" % [_passed, _failures.size()])
+	for err: String in _failures:
+		push_error("TEST FAILURE: " + err)
+	if _failures.is_empty():
+		print("ALL MENU, SAVE/LOAD & CREDITS TESTS PASSED!")
+	if DisplayServer.get_name() == "headless":
+		get_tree().quit(0 if _failures.is_empty() else 1)
+
+func _assert_true(cond: bool, msg: String) -> void:
+	if cond:
+		_passed += 1
+	else:
+		_failures.append(msg)
+		print("FAIL: " + msg)
+
+func _assert_eq(actual: Variant, expected: Variant, msg: String) -> void:
+	if actual == expected:
+		_passed += 1
+	else:
+		var detail: String = "%s (expected=%s, actual=%s)" % [msg, str(expected), str(actual)]
+		_failures.append(detail)
+		print("FAIL: " + detail)
+
+func _reset_all() -> void:
+	if PauseMenu != null and PauseMenu.is_open():
+		PauseMenu.close_pause()
+	get_tree().paused = false
+	DialogueManager.close_dialogue()
+	GameState.reset_run_state(true)
+	QuestManager.reset_all_quests()
+	Director.busy = false
+
+func _test_save_and_load_round_trip() -> void:
+	_reset_all()
+	var prev_dir: String = SaveManager.save_dir
+	SaveManager.save_dir = TEST_SAVE_DIR
+	SaveManager.delete_slot(1)
+
+	GameState.start_stage_2(4, false)
+	GameState.add_item("kunci_kost", 1)
+	GameState.set_flag("custom_test_flag", "ok")
+	GameState.set_outfit_from_wardrobe("formal")
+	GameState.record_quest_outcome("prolog_0_ganti_baju", QuestProgress.Outcome.PERFECT)
+
+	QuestManager.start_quest_by_id("side_bersihin_sampah")
+	QuestManager.notify_object_interacted("sampah")
+	QuestManager.start_quest_by_id("prolog_0_ganti_baju")
+	QuestManager.notify_object_interacted("lemari_ganti_baju")
+
+	var saved: bool = SaveManager.save_game(1)
+	_assert_true(saved, "SaveManager.save_game(1) writes save slot JSON")
+	_assert_true(SaveManager.has_save(1), "Save slot 1 exists after save")
+
+	var info: Dictionary = SaveManager.get_slot_info(1)
+	_assert_true(bool(info.get("exists", false)), "get_slot_info reports existing save")
+	_assert_eq(String(info.get("chapter_key", "")), "CHAPTER_STAGE_2", "Slot metadata records Stage 2 chapter key")
+
+	# Wipe runtime state completely before loading without changing away from test scene.
+	GameState.reset_run_state(true)
+	QuestManager.reset_all_quests()
+	_assert_true(not GameState.has_item("kunci_kost"), "State cleared before load")
+
+	var loaded: bool = SaveManager.load_game(1, false)
+	_assert_true(loaded, "SaveManager.load_game(1, false) restores state")
+	_assert_true(GameState.has_item("kunci_kost"), "Inventory item restored from save")
+	_assert_eq(String(GameState.get_flag("custom_test_flag", "")), "ok", "Story flag restored from save")
+	_assert_eq(GameState.get_outfit(), "formal", "Outfit restored from save")
+	_assert_true(GameState.has_skill("dash"), "Unlocked skill restored from save")
+	_assert_eq(GameState.get_quest_outcome("prolog_0_ganti_baju"), QuestProgress.Outcome.PERFECT, "Quest outcome restored")
+
+	var active_prog: QuestProgress = QuestManager.get_quest_progress("side_bersihin_sampah")
+	_assert_true(active_prog != null, "Active quest restored from save")
+	if active_prog != null:
+		_assert_eq(active_prog.get_objective_count("bersihkan_sampah"), 1, "Active quest objective count restored")
+	_assert_true(QuestManager.is_quest_completed("prolog_0_ganti_baju"), "Completed quest restored from save")
+
+	SaveManager.delete_slot(1)
+	_assert_true(not SaveManager.has_save(1), "SaveManager.delete_slot(1) removes save file")
+	SaveManager.save_dir = prev_dir
+	_reset_all()
+
+func _test_main_menu_views() -> void:
+	_reset_all()
+	var prev_dir: String = SaveManager.save_dir
+	SaveManager.save_dir = TEST_SAVE_DIR
+	SaveManager.delete_slot(1)
+
+	var menu: Control = MAIN_MENU_SCENE.instantiate() as Control
+	add_child(menu)
+	await get_tree().process_frame
+	Director.busy = false
+
+	_assert_eq(String(menu.call("get_active_view")), "root", "MainMenu starts on root view")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/RootButtons/BtnStart") != null, "MainMenu has Start button")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/RootButtons/BtnTutorial") != null, "MainMenu has Tutorial button")
+	_assert_true(menu.get_node_or_null("MenuCard/Margin/RootButtons/BtnExit") != null, "MainMenu has Exit button")
+
+	menu.call("show_start_submenu")
+	_assert_eq(String(menu.call("get_active_view")), "start", "MainMenu switches to Start submenu")
+	var btn_new: Button = menu.get_node_or_null("MenuCard/Margin/StartSubmenu/BtnNewGame") as Button
+	var btn_load: Button = menu.get_node_or_null("MenuCard/Margin/StartSubmenu/BtnLoadGame") as Button
+	_assert_true(btn_new != null and btn_load != null, "Start submenu has New Game and Load Game buttons")
+	_assert_true(btn_load.disabled, "Load Game button disabled when no save exists")
+
+	menu.call("show_load_slots")
+	_assert_eq(String(menu.call("get_active_view")), "load", "MainMenu switches to Load Slots view")
+
+	menu.call("show_tutorial")
+	_assert_eq(String(menu.call("get_active_view")), "tutorial", "MainMenu switches to Tutorial view")
+	var tut_box: VBoxContainer = menu.get_node_or_null("MenuCard/Margin/TutorialView/Scroll/TutorialContent") as VBoxContainer
+	_assert_true(tut_box != null and tut_box.get_child_count() >= 6, "Tutorial view populates controls & systems")
+
+	menu.queue_free()
+	SaveManager.save_dir = prev_dir
+	await get_tree().process_frame
+
+func _test_pause_menu_lifecycle() -> void:
+	_reset_all()
+	_assert_true(PauseMenu != null, "PauseMenu autoload is registered")
+	if PauseMenu == null:
+		return
+
+	PauseMenu.open_pause()
+	_assert_true(PauseMenu.is_open(), "PauseMenu opens cleanly")
+	_assert_true(get_tree().paused, "PauseMenu pauses SceneTree when open")
+	_assert_true(GameState.menu_active, "PauseMenu sets GameState.menu_active")
+	_assert_eq(PauseMenu.get_active_view(), "main", "PauseMenu starts on main view")
+
+	PauseMenu.show_slots_view("save")
+	_assert_eq(PauseMenu.get_active_view(), "save", "PauseMenu switches to Save slots view")
+	PauseMenu.show_slots_view("load")
+	_assert_eq(PauseMenu.get_active_view(), "load", "PauseMenu switches to Load slots view")
+	PauseMenu.show_tutorial()
+	_assert_eq(PauseMenu.get_active_view(), "tutorial", "PauseMenu switches to Tutorial view")
+
+	PauseMenu.close_pause()
+	_assert_true(not PauseMenu.is_open(), "PauseMenu closes cleanly")
+	_assert_true(not get_tree().paused, "PauseMenu unpauses SceneTree on close")
+	_assert_true(not GameState.menu_active, "PauseMenu restores GameState.menu_active on close")
+
+func _test_credits_screen_sections() -> void:
+	_reset_all()
+	var credits: Control = CREDITS_SCENE.instantiate() as Control
+	add_child(credits)
+	await get_tree().process_frame
+	Director.busy = false
+
+	var keys: Array[String] = credits.call("get_section_keys")
+	var expected_keys: Array[String] = [
+		"CREDITS_SEC_CORE",
+		"CREDITS_SEC_TECH",
+		"CREDITS_SEC_ART",
+		"CREDITS_SEC_AUDIO",
+		"CREDITS_SEC_QA",
+		"CREDITS_SEC_ASSETS",
+		"CREDITS_SEC_THANKS",
+	]
+	_assert_eq(keys, expected_keys, "CreditsScreen contains all 7 requested credit categories")
+	for k: String in expected_keys:
+		_assert_true(tr(k) != k, "Credit section key '%s' is localized" % k)
+
+	credits.call("skip_to_end")
+	_assert_true(bool(credits.call("is_finished")), "CreditsScreen skip_to_end marks credits finished")
+	var end_panel: Control = credits.get_node_or_null("EndButtonsPanel") as Control
+	_assert_true(end_panel != null and end_panel.visible, "CreditsScreen reveals post-credits buttons")
+
+	credits.queue_free()
+	await get_tree().process_frame

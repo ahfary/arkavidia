@@ -404,6 +404,79 @@ func reset_all_quests() -> void:
 	focused_quest_id = ""
 	quests_changed.emit()
 
+func serialize_state() -> Dictionary:
+	return {
+		"focused_quest_id": focused_quest_id,
+		"active_quests": _serialize_progress_map(active_quests),
+		"completed_quests": _serialize_progress_map(completed_quests),
+		"failed_quests": _serialize_progress_map(failed_quests),
+	}
+
+func deserialize_state(data: Dictionary) -> void:
+	active_quests.clear()
+	completed_quests.clear()
+	failed_quests.clear()
+	focused_quest_id = String(data.get("focused_quest_id", ""))
+
+	var raw_active: Variant = data.get("active_quests", {})
+	if raw_active is Dictionary:
+		_deserialize_progress_map(raw_active as Dictionary, active_quests)
+
+	var raw_completed: Variant = data.get("completed_quests", {})
+	if raw_completed is Dictionary:
+		_deserialize_progress_map(raw_completed as Dictionary, completed_quests)
+
+	var raw_failed: Variant = data.get("failed_quests", {})
+	if raw_failed is Dictionary:
+		_deserialize_progress_map(raw_failed as Dictionary, failed_quests)
+
+	if not focused_quest_id.is_empty() and not active_quests.has(focused_quest_id):
+		focused_quest_id = String(active_quests.keys()[0]) if not active_quests.is_empty() else ""
+	quests_changed.emit()
+
+func _serialize_progress_map(source: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for qid_var: Variant in source.keys():
+		var qid: String = String(qid_var)
+		var progress: QuestProgress = source[qid_var] as QuestProgress
+		if progress == null:
+			continue
+		out[qid] = {
+			"status": int(progress.status),
+			"outcome": int(progress.outcome),
+			"objective_counts": progress.objective_counts.duplicate(),
+			"objective_completed": progress.objective_completed.duplicate(),
+			"time_remaining": progress.time_remaining,
+		}
+	return out
+
+func _deserialize_progress_map(raw_map: Dictionary, target: Dictionary) -> void:
+	for qid_var: Variant in raw_map.keys():
+		var qid: String = String(qid_var)
+		var quest: QuestData = get_quest_data(qid)
+		if quest == null:
+			continue
+		var entry_var: Variant = raw_map[qid_var]
+		if not (entry_var is Dictionary):
+			continue
+		var entry: Dictionary = entry_var as Dictionary
+		var progress: QuestProgress = QuestProgress.new(quest)
+		progress.status = int(entry.get("status", int(QuestProgress.Status.ACTIVE))) as QuestProgress.Status
+		progress.outcome = int(entry.get("outcome", int(QuestProgress.Outcome.NONE))) as QuestProgress.Outcome
+		progress.time_remaining = float(entry.get("time_remaining", progress.time_remaining))
+
+		var raw_counts: Variant = entry.get("objective_counts", {})
+		if raw_counts is Dictionary:
+			for obj_id_var: Variant in (raw_counts as Dictionary).keys():
+				progress.objective_counts[String(obj_id_var)] = int((raw_counts as Dictionary)[obj_id_var])
+
+		var raw_done: Variant = entry.get("objective_completed", {})
+		if raw_done is Dictionary:
+			for obj_id_var: Variant in (raw_done as Dictionary).keys():
+				progress.objective_completed[String(obj_id_var)] = bool((raw_done as Dictionary)[obj_id_var])
+
+		target[qid] = progress
+
 func _on_item_added(item_id: String, amount: int) -> void:
 	_apply_item_collected(item_id, amount)
 

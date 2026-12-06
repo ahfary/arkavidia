@@ -146,10 +146,6 @@ text = "Permainan Baru"
 layout_mode = 2
 text = "Muat Permainan"
 
-[node name="BtnFreeRoam" type="Button" parent="MenuCard/Margin/StartSubmenu"]
-layout_mode = 2
-text = "Jelajah Bebas"
-
 [node name="StartStatus" type="Label" parent="MenuCard/Margin/StartSubmenu"]
 visible = false
 layout_mode = 2

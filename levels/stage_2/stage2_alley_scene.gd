@@ -9,6 +9,7 @@ const CINEMATIC_BAR_HEIGHT: float = 30.0
 @onready var bat_prop: Node2D = get_node_or_null("CharacterBody2D/BatProp") as Node2D
 @onready var camera: Camera2D = get_node_or_null("CharacterBody2D/Camera2D") as Camera2D
 @onready var night_modulate: CanvasModulate = get_node_or_null("NightModulate") as CanvasModulate
+@onready var sky_clouds: Node2D = get_node_or_null("SkyClouds") as Node2D
 @onready var laura_lamp_pool: Polygon2D = get_node_or_null("StreetlightPools/LauraLampPool") as Polygon2D
 @onready var warm_motes: Node2D = get_node_or_null("WarmMotes") as Node2D
 @onready var laura_actor: Node2D = get_node_or_null("LauraActor") as Node2D
@@ -71,7 +72,12 @@ func _ready() -> void:
 	else:
 		await _run_phase4_intro()
 
+func _exit_tree() -> void:
+	if GameState != null:
+		GameState.set_flag("combat_enabled", false)
+
 func _process(delta: float) -> void:
+	_animate_sky_clouds(delta)
 	if _motes_active:
 		_animate_warm_motes(delta)
 
@@ -172,10 +178,7 @@ func _configure_phase_before_fade() -> void:
 			if bag_spr != null:
 				bag_spr.modulate.a = 0.0
 		if bat_prop != null:
-			bat_prop.show()
-			var bat_spr: CanvasItem = bat_prop.get_node_or_null("BatSprite") as CanvasItem
-			if bat_spr != null:
-				bat_spr.modulate.a = 1.0
+			bat_prop.hide()
 		GameState.unlock_skill("dash")
 		GameState.set_flag("combat_enabled", true)
 		if QuestManager != null:
@@ -276,22 +279,9 @@ func _trigger_boss_cue() -> void:
 		await Director.reset_camera(camera, player, 0.55)
 	Director.busy = false
 
-func _on_player_attack_started(atk_dir: Vector2) -> void:
-	if bat_prop == null or not bat_prop.visible:
-		return
-	var bat_spr: CanvasItem = bat_prop.get_node_or_null("BatSprite") as CanvasItem
-	if bat_spr != null:
-		# Hide the carried side-bat prop briefly because the attack animation draws the swung bat.
-		bat_spr.modulate.a = 0.0
-		var restore_tw: Tween = bat_spr.create_tween()
-		restore_tw.tween_interval(0.28)
-		restore_tw.tween_property(bat_spr, "modulate:a", 1.0, 0.02)
-	var dir_sign: float = -1.0 if atk_dir.x < 0.0 else 1.0
-	bat_prop.position.x = 9.0 * dir_sign
-	bat_prop.rotation = -0.7 * dir_sign
-	var tw: Tween = bat_prop.create_tween()
-	tw.tween_property(bat_prop, "rotation", 1.35 * dir_sign, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(bat_prop, "rotation", 0.0, 0.14).set_trans(Tween.TRANS_SINE)
+func _on_player_attack_started(_atk_dir: Vector2) -> void:
+	if bat_prop != null:
+		bat_prop.hide()
 
 func _on_player_died() -> void:
 	_on_enemy_caught_player(null)
@@ -324,15 +314,16 @@ func _play_s2_fail_defeat_sequence() -> void:
 		var vig_tw: Tween = vignette_overlay.create_tween()
 		vig_tw.tween_property(vignette_overlay, "color", Color(0.14, 0.02, 0.04, 0.48), 0.45)
 
-	# Knock MC back onto the ground.
+	# Knock MC back onto the ground using the sprite's fall animation.
 	if player != null:
+		player.call("set_cutscene_animation", &"fall", false)
 		var knock_tw: Tween = create_tween()
 		knock_tw.tween_property(player, "global_position:x", maxf(90.0, player.global_position.x - 28.0), 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if player_anim != null:
-		var fall_tw: Tween = player_anim.create_tween().set_parallel()
-		fall_tw.tween_property(player_anim, "rotation_degrees", -82.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		fall_tw.tween_property(player_anim, "position:y", -12.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		fall_tw.tween_property(player_anim, "modulate", Color(0.80, 0.66, 0.66, 1.0), 0.24)
+		player_anim.rotation_degrees = 0.0
+		player_anim.position.y = -30.0
+		var fall_tw: Tween = player_anim.create_tween()
+		fall_tw.tween_property(player_anim, "modulate", Color(0.84, 0.70, 0.70, 1.0), 0.24)
 
 	await get_tree().create_timer(0.55).timeout
 	await DialogueManager.play_and_wait("stage2_alley_fail_defeated")
@@ -355,11 +346,14 @@ func _play_s2_fail_defeat_sequence() -> void:
 	await get_tree().create_timer(0.55).timeout
 	if camera != null and player != null:
 		Director.start_camera_tween(camera, Vector2(player.global_position.x, 234.0), Vector2(1.42, 1.42), 0.9)
+	if player != null:
+		player.call("reset_health")
+		player.call("clear_cutscene_animation")
 	if player_anim != null:
-		var rise_tw: Tween = player_anim.create_tween().set_parallel()
-		rise_tw.tween_property(player_anim, "rotation_degrees", 0.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		rise_tw.tween_property(player_anim, "position:y", -30.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		rise_tw.tween_property(player_anim, "modulate", Color(0.92, 0.88, 0.88, 1.0), 1.1)
+		player_anim.rotation_degrees = 0.0
+		player_anim.position.y = -30.0
+		var rise_tw: Tween = player_anim.create_tween()
+		rise_tw.tween_property(player_anim, "modulate", Color(0.92, 0.88, 0.88, 1.0), 0.75).set_trans(Tween.TRANS_SINE)
 		await rise_tw.finished
 	await get_tree().create_timer(0.45).timeout
 
@@ -386,7 +380,7 @@ func _play_s2_fail_defeat_sequence() -> void:
 	GameState.set_flag("combat_enabled", false)
 
 	Director.busy = false
-	Director.change_room("res://levels/stage_1/street_scene.tscn", "SpawnFromPark")
+	Director.change_room("res://levels/stage_1/street_scene.tscn", "SpawnFromAlley")
 
 func _show_phase4_retry() -> void:
 	_resolving_sequence = true
@@ -447,6 +441,10 @@ func _play_s2_victory_laura_cutscene() -> void:
 	_resolving_sequence = true
 	Director.busy = true
 	GameState.set_flag("combat_enabled", false)
+	if player != null and player.has_method("set_visual_variant"):
+		player.call("set_visual_variant", "")
+	if paper_bag_prop != null:
+		paper_bag_prop.hide()
 
 	if quest_hud != null:
 		quest_hud.visible = false
@@ -618,3 +616,18 @@ func _spawn_coin_visual(from_pos: Vector2, to_pos: Vector2) -> void:
 	tw.tween_property(coin, "global_position", to_pos, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(coin, "modulate:a", 0.0, 0.45).set_delay(0.25)
 	tw.tween_callback(coin.queue_free)
+
+func _animate_sky_clouds(delta: float) -> void:
+	if sky_clouds == null:
+		return
+	var w_delta: float = TimeManager.get_world_delta(delta) if TimeManager != null else delta
+	var idx: int = 0
+	for child: Node in sky_clouds.get_children():
+		var cloud: Sprite2D = child as Sprite2D
+		if cloud == null:
+			continue
+		var spd: float = 4.2 + float(idx % 4) * 0.95
+		cloud.position.x += spd * w_delta
+		if cloud.position.x > 1970.0:
+			cloud.position.x = -50.0
+		idx += 1

@@ -588,8 +588,13 @@ func _test_dash_instakill_and_cooldown() -> void:
 
 	await get_tree().physics_frame
 	_assert_true(not bool(player.call("can_dash")), "Dash is locked at the beginning of the game")
+	_assert_true(not bool(player.call("can_attack")), "Attack (Space) is locked outside thug combat")
 	GameState.set_dev_mode(true)
 	_assert_true(bool(player.call("can_dash")), "Player can dash when dev mode (P) is enabled")
+	_assert_true(not bool(player.call("can_attack")), "Attack (Space) remains locked even in dev mode unless combat_enabled is true")
+	GameState.set_flag("combat_enabled", true)
+	_assert_true(bool(player.call("can_attack")), "Attack (Space) unlocks only when combat_enabled is true")
+	GameState.set_flag("combat_enabled", false)
 
 	_assert_true(dash_skill.duration >= 0.35, "Dash duration is extended for longer range")
 	_assert_true(float(player.get("dash_speed")) < 420.0, "Dash speed is slower and smoother")
@@ -665,6 +670,21 @@ func _test_dash_instakill_and_cooldown() -> void:
 					_assert_eq(sf.get_frame_count(anim_name), expected_cnt, "%s %s animation has all %d frames" % [scene_path, String(anim_name), expected_cnt])
 					_assert_true(sf.get_animation_loop(anim_name), "%s %s animation loops cleanly" % [scene_path, String(anim_name)])
 			inst.queue_free()
+	# Verify defeated player (_hp <= 0) stays in &'fall' instead of reverting to idle in _physics_process.
+	var fall_arena: Node2D = Node2D.new()
+	add_child(fall_arena)
+	var fall_player: CharacterBody2D = CharacterBody2D.new()
+	fall_player.set_script(load("res://character_body_2d.gd") as Script)
+	var fall_anim: AnimatedSprite2D = AnimatedSprite2D.new()
+	fall_anim.name = "AnimatedSprite2D"
+	fall_anim.sprite_frames = load("res://core/player/player_sprite_frames.tres") as SpriteFrames
+	fall_player.add_child(fall_anim)
+	fall_arena.add_child(fall_player)
+	await get_tree().physics_frame
+	fall_player.call("take_damage", 1)
+	await get_tree().physics_frame
+	_assert_eq(fall_anim.animation, &"fall", "Defeated player holds &'fall' animation across physics frames")
+	fall_arena.queue_free()
 	await get_tree().process_frame
 
 func _test_music_playlist_and_location_banner() -> void:
@@ -1129,12 +1149,26 @@ func _test_stage1_copet_storyline_and_assets() -> void:
 	_assert_true(ws_sc.get_node_or_null("EndOverlay/EndPanel/Margin/VBox/BtnNextStage") != null, "OfficeWorkspaceScene has BtnNextStage button")
 	ws_sc.queue_free()
 
-	# 4. Verify ParkScene Stage 1 actors (CopetActor, KorbanActor, NewspaperProp).
+	# 4. Verify ParkScene Stage 1 actors (CopetActor, KorbanActor, NewspaperProp) & Stage 1-1 keeps MC on BenchSpot.
 	var park_sc: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
 	_assert_true(park_sc.get_node_or_null("CopetActor/CatchArea") != null, "ParkScene has CopetActor and CatchArea")
 	_assert_true(park_sc.get_node_or_null("KorbanActor") != null, "ParkScene has KorbanActor")
 	_assert_true(park_sc.get_node_or_null("CharacterBody2D/SitSprite/NewspaperProp") != null, "ParkScene has NewspaperProp disguise on SitSprite")
 	park_sc.queue_free()
+
+	GameState.start_stage_1(1)
+	Director.next_spawn = "SpawnFromStreet"
+	var park_s1_1: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_s1_1)
+	await get_tree().process_frame
+	var s1_1_player: Node2D = park_s1_1.get_node_or_null("CharacterBody2D") as Node2D
+	var s1_1_bench: Marker2D = park_s1_1.get_node_or_null("BenchSpot") as Marker2D
+	_assert_true(s1_1_player != null and s1_1_bench != null and s1_1_player.global_position.distance_to(s1_1_bench.global_position) < 4.0, "Stage 1-1 ParkScene keeps MC on BenchSpot instead of SpawnFromStreet")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	Director.next_spawn = ""
+	park_s1_1.queue_free()
+	await get_tree().process_frame
 
 	# 5. Verify Stage 1 Bedroom Phase 2 & Phase 6 configuration + Run skill unlock.
 	GameState.start_stage_1(2)
@@ -1369,6 +1403,8 @@ func _test_stage2_laura_storyline_and_combat() -> void:
 	add_child(alley)
 	await get_tree().process_frame
 	var alley_bg: Sprite2D = alley.get_node_or_null("Background") as Sprite2D
+	var alley_clouds: Node2D = alley.get_node_or_null("SkyClouds") as Node2D
+	_assert_true(alley_clouds != null and alley_clouds.get_child_count() >= 6, "Stage 2 Alley displays SkyClouds sky decoration")
 	_assert_true(alley_bg != null and alley_bg.texture.resource_path.ends_with("bg_stage2_dark_alley.png"), "Stage 2 alley uses bg_stage2_dark_alley.png")
 	_assert_true(alley.get_node_or_null("LauraActor") != null, "Stage 2 alley has LauraActor")
 	var alley_boss: EnemyThug = alley.get_node_or_null("Enemies/BossPreman") as EnemyThug
@@ -1583,7 +1619,7 @@ func _test_outfit_consistency_and_stage3_office() -> void:
 		var s3_desk: Sprite2D = office_p2.get_node_or_null("SceneObjects/" + desk_name) as Sprite2D
 		_assert_true(s3_desk != null and is_equal_approx(s3_desk.position.y, 283.0), "Stage 3 Office has SceneObjects/%s at y=283" % desk_name)
 	var s3_boss: AnimatedSprite2D = office_p2.get_node_or_null("BossActor") as AnimatedSprite2D
-	_assert_true(s3_boss != null and s3_boss.z_index == 0 and s3_boss.position.y < 283.0, "Stage 3 BossActor Y-sorts behind desks (z=0, y < 283)")
+	_assert_true(s3_boss != null and s3_boss.z_index == 0 and s3_boss.position.y > 283.0, "Stage 3 BossActor Y-sorts in front of desks (z=0, y > 283)")
 	DialogueManager.close_dialogue()
 	Director.busy = false
 	office_p2.queue_free()
@@ -2046,6 +2082,7 @@ func _test_stage3_park_bridge_and_stage4_cafe() -> void:
 	var messy_hair: Node2D = cafe_s4.get_node_or_null("CharacterBody2D/MessyHairProp") as Node2D
 	_assert_true(messy_hair != null and messy_hair.visible, "MessyHairProp is visible on arrival at cafe")
 	_assert_true(cafe_s4.get_node_or_null("SpillMark") == null, "Legacy SpillMark removed from cafe scene")
+	_assert_true(cafe_s4.get_node_or_null("CafeDecor/VasePot") == null, "Yellow table vase plant removed from Stage 4 Cafe")
 
 	var cafe_sit_casual: AnimatedSprite2D = cafe_s4.get_node_or_null("CharacterBody2D/SitSprite") as AnimatedSprite2D
 	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_casual_messy_extra_frames.tres"), "Cafe SitSprite syncs casual messy outfit on hurried arrival")
@@ -2154,7 +2191,6 @@ func _test_stage5_biggest_storm_and_ending() -> void:
 		"TimeModulate",
 		"DimasActor",
 		"CoworkerActor",
-		"RekanBActor",
 		"BossActor",
 		"LauraSoulEntity",
 		"Spots/SpotAdminDesk",
@@ -2169,10 +2205,11 @@ func _test_stage5_biggest_storm_and_ending() -> void:
 		"StormHUD/TriageOverlay",
 	]:
 		_assert_true(storm_s5.get_node_or_null(node_path) != null, "Stage 5 Storm has " + node_path)
+	_assert_true(storm_s5.get_node_or_null("RekanBActor") == null, "Stage 5 Storm removes stray RekanBActor")
 
 	var boss_s5: Node2D = storm_s5.get_node_or_null("BossActor") as Node2D
 	_assert_true(boss_s5 != null and boss_s5.position.x >= 560.0, "Stage 5 BossActor spawns on right side facing left")
-	_assert_true(boss_s5 != null and boss_s5.z_index == 0 and boss_s5.position.y < 283.0, "Stage 5 BossActor Y-sorts behind desks (z=0, y < 283)")
+	_assert_true(boss_s5 != null and boss_s5.z_index == 0 and boss_s5.position.y > 283.0, "Stage 5 BossActor Y-sorts in front of desks (z=0, y > 283)")
 	for desk_name: String in ["OfficeDesk1", "OfficeDesk2", "OfficeDesk3"]:
 		var s5_desk: Sprite2D = storm_s5.get_node_or_null("SceneObjects/" + desk_name) as Sprite2D
 		_assert_true(s5_desk != null and is_equal_approx(s5_desk.position.y, 283.0), "Stage 5 Storm has SceneObjects/%s at y=283" % desk_name)
@@ -3053,7 +3090,7 @@ func _test_beta_economy_and_minigames() -> void:
 	var office_s3_ch: Node2D = (load("res://levels/stage_3/stage3_office_scene.tscn") as PackedScene).instantiate() as Node2D
 	add_child(office_s3_ch)
 	await get_tree().process_frame
-	_assert_eq(int(office_s3_ch.call("resolve_l3_choice_target_loop", true)), 6, "Stage 3 Office accept choice skips frustration straight to Loop 6 (Enlightenment)")
+	_assert_eq(int(office_s3_ch.call("resolve_l3_choice_target_loop", true)), 0, "Stage 3 Office accept choice finishes Stage 3 immediately without rewind")
 	_assert_eq(int(office_s3_ch.call("resolve_l3_choice_target_loop", false)), 4, "Stage 3 Office rewind choice proceeds into Loop 4")
 	DialogueManager.close_dialogue()
 	Director.busy = false
@@ -3167,6 +3204,15 @@ func _test_beta_economy_and_minigames() -> void:
 	Director.busy = false
 	kos_s4_0.queue_free()
 	await get_tree().process_frame
+	var park_s4_0: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_s4_0)
+	await get_tree().process_frame
+	var s4_0_passers: Node2D = park_s4_0.get_node_or_null("PassingNPCs") as Node2D
+	var s4_0_rina: Node2D = park_s4_0.get_node_or_null("FreeRoamRina") as Node2D
+	_assert_true(s4_0_passers != null and not s4_0_passers.visible, "Stage 4 Phase 0 keeps park PassingNPCs hidden after Laura leaves")
+	_assert_true(s4_0_rina != null and not s4_0_rina.visible, "Stage 4 Phase 0 keeps park FreeRoamRina hidden after Laura leaves")
+	park_s4_0.queue_free()
+	await get_tree().process_frame
 
 	_reset_all()
 	Director.busy = false
@@ -3177,7 +3223,12 @@ func _test_beta_economy_and_minigames() -> void:
 	await get_tree().process_frame
 	var office_s5_0: RoomExitDoor = st_s5_0.get_node_or_null("PintuKantor") as RoomExitDoor
 	_assert_true(office_s5_0 != null and office_s5_0.next_scene_path == "res://levels/stage_5/stage5_storm_scene.tscn", "Stage 5 Phase 0 PintuKantor routes to Stage 5 Storm")
-	_assert_true(bool(st_s5_0.call("_evaluate_office_door_gate").get("allowed", false)), "Stage 5 Phase 0 allows entering Office Door manually")
+	GameState.set_outfit_from_wardrobe("casual")
+	var s5_casual_gate: Dictionary = st_s5_0.call("_evaluate_office_door_gate") as Dictionary
+	_assert_true(not bool(s5_casual_gate.get("allowed", true)), "Stage 5 Phase 0 blocks PintuKantor when wearing casual outfit")
+	_assert_eq(String(s5_casual_gate.get("dialogue_id", "")), "office_need_formal_block", "Stage 5 Phase 0 casual block uses office_need_formal_block")
+	GameState.set_outfit_from_wardrobe("formal")
+	_assert_true(bool(st_s5_0.call("_evaluate_office_door_gate").get("allowed", false)), "Stage 5 Phase 0 allows entering Office Door manually in formal outfit")
 	DialogueManager.close_dialogue()
 	Director.busy = false
 	st_s5_0.queue_free()
@@ -3415,8 +3466,8 @@ func _test_park_street_visual_polish() -> void:
 
 	var sit_spr: AnimatedSprite2D = park_sc.get_node_or_null("CharacterBody2D/SitSprite") as AnimatedSprite2D
 	var paper_prop: Sprite2D = park_sc.get_node_or_null("CharacterBody2D/SitSprite/NewspaperProp") as Sprite2D
-	_assert_true(sit_spr != null and sit_spr.position.y <= -38.0, "Park SitSprite raised to rest cleanly on bench seat")
-	_assert_true(paper_prop != null and paper_prop.scale.x <= 0.75 and paper_prop.scale.y <= 0.75, "Park NewspaperProp reduced to natural proportion")
+	_assert_true(sit_spr != null and is_equal_approx(sit_spr.position.y, -39.0), "Park SitSprite aligned to rest cleanly on bench seat")
+	_assert_true(paper_prop != null and paper_prop.scale.x >= 1.2 and paper_prop.scale.y >= 1.2, "Park NewspaperProp enlarged for pickpocket readability")
 
 	var fr_laura: Node2D = park_sc.get_node_or_null("FreeRoamLaura") as Node2D
 	var fr_rina: Node2D = park_sc.get_node_or_null("FreeRoamRina") as Node2D
@@ -3424,10 +3475,10 @@ func _test_park_street_visual_polish() -> void:
 	_assert_true(fr_rina != null and fr_rina.position.x <= 140.0, "FreeRoamRina aligned over ParkBench1")
 	if fr_laura != null:
 		var l_spr: AnimatedSprite2D = fr_laura.get_child(0) as AnimatedSprite2D
-		_assert_true(l_spr != null and l_spr.position.y <= -54.0, "FreeRoamLaura sit sprite raised onto bench seat")
+		_assert_true(l_spr != null and is_equal_approx(l_spr.position.y, -58.5), "FreeRoamLaura sit sprite aligned onto bench seat")
 	if fr_rina != null:
 		var r_spr: AnimatedSprite2D = fr_rina.get_child(0) as AnimatedSprite2D
-		_assert_true(r_spr != null and r_spr.position.y <= -54.0, "FreeRoamRina sit sprite raised onto bench seat")
+		_assert_true(r_spr != null and is_equal_approx(r_spr.position.y, -58.5), "FreeRoamRina sit sprite aligned onto bench seat")
 
 	var park_appearances: Dictionary = {}
 	var park_passers: Node = park_sc.get_node_or_null("PassingNPCs")
@@ -3473,9 +3524,25 @@ func _test_park_street_visual_polish() -> void:
 					street_appearances[at.atlas.resource_path + "|" + str(at.region)] = true
 					if at.atlas.resource_path.ends_with("npc_street_pedestrians.png"):
 						civ_rows[int(at.region.position.y)] = true
+	_assert_true(street_sc.get_node_or_null("PassingNPCs/WargaKantor") == null, "StreetScene removes HRD WargaKantor from office front")
 	_assert_true(civ_rows.size() == 3, "StreetScene PassingNPCs use all 3 rows of npc_street_pedestrians.png")
-	_assert_true(street_appearances.size() >= 6, "StreetScene PassingNPCs populate town with diverse NPC sprites")
+	_assert_true(street_appearances.size() >= 4, "StreetScene PassingNPCs populate town with civilian + cafe NPC sprites")
+	var alley_door: RoomExitDoor = street_sc.get_node_or_null("PintuGang") as RoomExitDoor
+	var alley_spawn: Marker2D = street_sc.get_node_or_null("SpawnFromAlley") as Marker2D
+	var park_sign: Node2D = street_sc.get_node_or_null("ParkDirectionSign") as Node2D
+	_assert_true(alley_door != null and is_equal_approx(alley_door.position.x, 1330.0), "StreetScene places PintuGang at bus shelter alley gap (x=1330)")
+	_assert_true(alley_door != null and alley_door.next_scene_path == "res://levels/stage_2/stage2_alley_scene.tscn", "PintuGang routes to stage2_alley_scene.tscn")
+	_assert_true(alley_spawn != null and is_equal_approx(alley_spawn.position.x, 1330.0), "StreetScene defines SpawnFromAlley at x=1330")
+	_assert_true(park_sign != null, "StreetScene displays ParkDirectionSign guiding player right toward Park")
+	var street_clouds: Node2D = street_sc.get_node_or_null("SkyClouds") as Node2D
+	_assert_true(street_clouds != null and street_clouds.get_child_count() >= 6, "StreetScene displays SkyClouds sky decoration")
 	street_sc.queue_free()
 	await get_tree().process_frame
+
+	GameState.set_outfit_from_wardrobe("formal")
+	var kos_rewind: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	kos_rewind.call("_prepare_past_timeline_state")
+	_assert_eq(GameState.get_outfit(), "casual", "First Prolog finger-snap rewind resets MC outfit to casual")
+	kos_rewind.queue_free()
 
 	_reset_all()

@@ -166,7 +166,8 @@ func _test_main_menu_views() -> void:
 	var btn_new: Button = menu.get_node_or_null("MenuCard/Margin/StartSubmenu/BtnNewGame") as Button
 	var btn_load: Button = menu.get_node_or_null("MenuCard/Margin/StartSubmenu/BtnLoadGame") as Button
 	var btn_free: Button = menu.get_node_or_null("MenuCard/Margin/StartSubmenu/BtnFreeRoam") as Button
-	_assert_true(btn_new != null and btn_load != null and btn_free != null, "Start submenu has New Game, Load Game, and Free Roam buttons")
+	_assert_true(btn_new != null and btn_load != null, "Start submenu has New Game and Load Game buttons")
+	_assert_true(btn_free == null, "Start submenu hides removed Free Roam button")
 	_assert_true(btn_load.disabled, "Load Game button disabled when no save exists")
 
 	menu.call("show_load_slots")
@@ -179,6 +180,9 @@ func _test_main_menu_views() -> void:
 	_assert_true(menu.get_node_or_null("MenuCard/Margin/SettingsView/SfxRow/SfxSlider") != null, "Settings has SfxSlider")
 	_assert_true(menu.get_node_or_null("MenuCard/Margin/SettingsView/ToggleRow/CheckMute") != null, "Settings has Mute toggle")
 	_assert_true(menu.get_node_or_null("MenuCard/Margin/SettingsView/ToggleRow/CheckFullscreen") != null, "Settings has Fullscreen toggle")
+	menu.call("show_root")
+	var menu_card: Control = menu.get_node_or_null("MenuCard") as Control
+	_assert_true(menu_card != null and is_equal_approx(menu_card.offset_left, -menu_card.offset_right), "MenuCard stays horizontally centered after shrinking back from Settings")
 
 	menu.queue_free()
 	SaveManager.save_dir = prev_dir

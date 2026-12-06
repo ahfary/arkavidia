@@ -25,13 +25,17 @@ const FONT_REG: FontFile = preload("res://assets/fonts/Silkscreen-Regular.ttf")
 @onready var camera: Camera2D = get_node_or_null("CharacterBody2D/Camera2D") as Camera2D
 @onready var quest_hud: CanvasLayer = get_node_or_null("QuestHUD") as CanvasLayer
 @onready var night_modulate: CanvasModulate = get_node_or_null("NightModulate") as CanvasModulate
+@onready var sky_clouds: Node2D = get_node_or_null("SkyClouds") as Node2D
 @onready var passing_npcs: Node2D = get_node_or_null("PassingNPCs") as Node2D
 @onready var pintu_kos: RoomExitDoor = $PintuMasukKos
 @onready var pintu_kantor: RoomExitDoor = get_node_or_null("PintuKantor") as RoomExitDoor
 @onready var pintu_minimarket: RoomExitDoor = get_node_or_null("PintuMinimarket") as RoomExitDoor
 @onready var pintu_kafe: RoomExitDoor = get_node_or_null("PintuKafe") as RoomExitDoor
+@onready var pintu_gang: RoomExitDoor = get_node_or_null("PintuGang") as RoomExitDoor
 @onready var park_portal: EdgePortal = $ParkPortal
 @onready var park_portal_marker: Label = get_node_or_null("ParkPortal/MarkerLabel") as Label
+@onready var park_direction_sign: Node2D = get_node_or_null("ParkDirectionSign") as Node2D
+@onready var park_direction_label: Label = get_node_or_null("ParkDirectionSign/SignLabel") as Label
 @onready var korban_actor: Node2D = get_node_or_null("KorbanActor") as Node2D
 @onready var korban_anim: AnimatedSprite2D = get_node_or_null("KorbanActor/AnimatedSprite2D") as AnimatedSprite2D
 @onready var copet_actor: Node2D = get_node_or_null("CopetActor") as Node2D
@@ -58,8 +62,14 @@ var _free_roam_ibu_kos: Node2D = null
 var _free_roam_dimas: Node2D = null
 var _street_notice_board: Interactable = null
 var _time_echo_spot: Interactable = null
+var _park_sign_base_x: float = 1862.0
+var _park_sign_bob_t: float = 0.0
 
 func _ready() -> void:
+	if park_direction_sign != null:
+		_park_sign_base_x = park_direction_sign.position.x
+	if park_direction_label != null:
+		park_direction_label.text = GameState.translate_key("UI_SIGN_TO_PARK", "TAMAN ->")
 	if extra_anim != null:
 		extra_anim.hide()
 	if hand_glow_light != null:
@@ -183,6 +193,14 @@ func _physics_process(_delta: float) -> void:
 		player.global_position.x = clampf(player.global_position.x, 140.0, 1860.0)
 
 func _process(delta: float) -> void:
+	_animate_sky_clouds(delta)
+	if park_direction_sign != null and park_direction_sign.visible:
+		if _is_park_portal_open_for_player():
+			_park_sign_bob_t += delta
+			park_direction_sign.position.x = _park_sign_base_x + sin(_park_sign_bob_t * 4.0) * 3.0
+		else:
+			park_direction_sign.position.x = _park_sign_base_x
+
 	if GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 2 and not _s4_event_running and not GameState.is_input_locked() and player != null:
 		var s4_cycle: int = GameState.get_stage_4_prep_cycle()
 		if s4_cycle == 1 and player.global_position.x >= 440.0:
@@ -194,7 +212,7 @@ func _process(delta: float) -> void:
 		elif s4_cycle == 2 and _s4_c2_perfume_noticed and player.global_position.x >= 760.0:
 			_play_stage4_c2_forgot_key()
 			return
-		elif s4_cycle == 3 and player.global_position.x >= 1000.0:
+		elif s4_cycle == 3 and player.global_position.x >= 920.0:
 			_play_stage4_c3_fall_stain()
 			return
 
@@ -278,6 +296,13 @@ func _configure_doors_and_portals() -> void:
 		if not pintu_kafe.exit_completed.is_connected(_on_stage4_cafe_door_exited):
 			pintu_kafe.exit_completed.connect(_on_stage4_cafe_door_exited)
 
+	if pintu_gang != null:
+		pintu_gang.enabled = GameState.is_stage_2_active() and GameState.get_stage_2_phase() == 1
+		pintu_gang.custom_gate = _evaluate_alley_door_gate
+		pintu_gang.custom_marker_check = _should_highlight_alley_door
+		if not pintu_gang.exit_completed.is_connected(_on_alley_door_exited):
+			pintu_gang.exit_completed.connect(_on_alley_door_exited)
+
 	if park_portal != null:
 		park_portal.block_handler = _should_block_park_portal
 		if not park_portal.portal_triggered.is_connected(_on_park_portal_triggered):
@@ -349,6 +374,8 @@ func _evaluate_kos_entrance_gate() -> Dictionary:
 			return {"allowed": true, "dialogue_id": "", "notify_id": ""}
 		return {"allowed": false, "dialogue_id": "stage4_street_go_cafe", "notify_id": ""}
 	if GameState.is_stage_3_active():
+		if GameState.get_stage_3_phase() != 5 and GameState.get_outfit() != "formal":
+			return {"allowed": true, "dialogue_id": "", "notify_id": "masuk_kos"}
 		var dlg_s3: String = "stage3_street_go_park" if GameState.get_stage_3_phase() == 5 else "stage3_street_go_office"
 		return {"allowed": false, "dialogue_id": dlg_s3, "notify_id": ""}
 	if GameState.is_stage_2_active():
@@ -365,6 +392,8 @@ func _evaluate_kos_entrance_gate() -> Dictionary:
 			return {"allowed": false, "dialogue_id": "stage1_street_night_shop", "notify_id": ""}
 		return {"allowed": false, "dialogue_id": "", "notify_id": ""}
 	if QuestManager.is_quest_active("prolog_4_ke_kantor") or QuestManager.is_quest_active("prolog_9_kantor_past"):
+		if GameState.get_outfit() != "formal":
+			return {"allowed": true, "dialogue_id": "", "notify_id": "masuk_kos"}
 		return {"allowed": false, "dialogue_id": "prolog_street_need_office_block", "notify_id": ""}
 	if QuestManager.is_quest_active("prolog_5_ke_taman"):
 		return {"allowed": false, "dialogue_id": "prolog_street_go_park", "notify_id": ""}
@@ -394,6 +423,8 @@ func _evaluate_office_door_gate() -> Dictionary:
 	if GameState.is_stage_5_active():
 		var s5_p: int = GameState.get_stage_5_phase()
 		if s5_p == 0:
+			if GameState.get_outfit() != "formal":
+				return {"allowed": false, "dialogue_id": "office_need_formal_block", "notify_id": ""}
 			return {"allowed": true, "dialogue_id": "", "notify_id": "pintu_kantor_s5"}
 		if s5_p == 2:
 			return {"allowed": false, "dialogue_id": "stage5_street_go_kos", "notify_id": ""}
@@ -407,6 +438,8 @@ func _evaluate_office_door_gate() -> Dictionary:
 	if GameState.is_stage_3_active():
 		if GameState.get_stage_3_phase() == 5:
 			return {"allowed": false, "dialogue_id": "stage3_street_go_park", "notify_id": ""}
+		if GameState.get_outfit() != "formal":
+			return {"allowed": false, "dialogue_id": "office_need_formal_block", "notify_id": ""}
 		return {"allowed": true, "dialogue_id": "", "notify_id": "pintu_kantor_s3"}
 	if GameState.is_stage_2_active():
 		var s2_dlg: String = "stage2_street_go_kos" if GameState.get_stage_2_phase() == 3 else "stage2_street_check_alley"
@@ -417,11 +450,15 @@ func _evaluate_office_door_gate() -> Dictionary:
 		var dlg: String = "stage1_street_night_shop" if GameState.get_stage_1_phase() == 6 else "stage1_street_need_kos"
 		return {"allowed": false, "dialogue_id": dlg, "notify_id": ""}
 	if QuestManager.is_quest_active("prolog_4_ke_kantor") or QuestManager.is_quest_active("prolog_9_kantor_past"):
+		if GameState.get_outfit() != "formal":
+			return {"allowed": false, "dialogue_id": "office_need_formal_block", "notify_id": ""}
 		return {"allowed": true, "dialogue_id": "", "notify_id": "pintu_kantor"}
 	if bool(GameState.get_flag("office_rejected_done", false)) and not bool(GameState.get_flag("in_past", false)):
 		return {"allowed": false, "dialogue_id": "prolog_street_go_park", "notify_id": ""}
 	if not GameState.has_item("berkas_lamaran", 1):
 		return {"allowed": false, "dialogue_id": "prolog_street_need_cv_block", "notify_id": ""}
+	if GameState.get_outfit() != "formal":
+		return {"allowed": false, "dialogue_id": "office_need_formal_block", "notify_id": ""}
 	return {"allowed": true, "dialogue_id": "", "notify_id": "pintu_kantor"}
 
 func _should_highlight_office_door() -> bool:
@@ -471,6 +508,22 @@ func _should_highlight_cafe_door() -> bool:
 		and QuestManager.is_quest_active("stage4_2b_ke_kafe")
 	)
 
+func _evaluate_alley_door_gate() -> Dictionary:
+	if _is_chase_locked() or _is_free_time_hub_open():
+		return {"allowed": false, "dialogue_id": "", "notify_id": ""}
+	if GameState.is_stage_2_active() and GameState.get_stage_2_phase() == 1:
+		return {"allowed": true, "dialogue_id": "", "notify_id": ""}
+	return {"allowed": false, "dialogue_id": "", "notify_id": ""}
+
+func _should_highlight_alley_door() -> bool:
+	return GameState.is_stage_2_active() and GameState.get_stage_2_phase() == 1
+
+func _on_alley_door_exited(_quest_id: String) -> void:
+	if GameState.is_stage_2_active() and GameState.get_stage_2_phase() == 1:
+		GameState.set_flag("stage2_phase", 2)
+		GameState.set_flag("stage2_scream_done", true)
+		QuestManager.notify_location_reached("gang_s2")
+
 func _on_cafe_door_interacted(_actor: Node2D) -> void:
 	if _is_chase_locked() or GameState.is_input_locked() or GameState.minigame_active:
 		return
@@ -485,6 +538,9 @@ func _on_office_door_interacted(_actor: Node2D) -> void:
 	if _is_chase_locked() or GameState.is_input_locked() or GameState.minigame_active:
 		return
 	if _is_free_time_hub_open() and not (GameState.is_stage_5_active() and GameState.get_stage_5_phase() == 0):
+		if GameState.get_outfit() != "formal":
+			await DialogueManager.play_and_wait("office_need_formal_block")
+			return
 		if _is_beta_free_roam() and GameState.get_energy() < 15:
 			DialogueManager.play_dynamic_line("Raka", "mc", "Tenagaku tinggal sedikit (%d/%d Energi). Istirahat dulu di kos atau makan Roti/Kopi dari Tas [I] sebelum lembur!" % [GameState.get_energy(), GameState.get_max_energy()])
 			return
@@ -814,7 +870,7 @@ func _play_stage5_e2_refuse_rewind() -> void:
 
 	if player != null:
 		var start_x: float = player.global_position.x
-		var retreat_x: float = maxf(start_x - 72.0, 960.0)
+		var retreat_x: float = maxf(start_x - 72.0, 860.0)
 		await _walk_stage5_cutscene_x(retreat_x, retreat_x + 16.0, 1.35, true)
 
 	await get_tree().create_timer(0.85).timeout
@@ -825,7 +881,7 @@ func _play_stage5_e2_refuse_rewind() -> void:
 	if player_anim != null:
 		player_anim.flip_h = false
 	if player != null:
-		var cafe_door_x: float = pintu_kafe.global_position.x if pintu_kafe != null else 1293.0
+		var cafe_door_x: float = pintu_kafe.global_position.x if pintu_kafe != null else 1046.0
 		await _walk_stage5_cutscene_x(cafe_door_x, cafe_door_x, 0.90, false)
 
 	await DialogueManager.play_and_wait("stage5_e2_ya_udahlah")
@@ -901,11 +957,9 @@ func _play_stage1_minimarket_ending() -> void:
 	await _enter_stage2_phase1()
 
 func _enter_stage2_phase1() -> void:
-	if park_portal != null:
-		park_portal.target_scene_path = "res://levels/stage_2/stage2_alley_scene.tscn"
-		park_portal.target_spawn_name = "SpawnLeft"
-	if park_portal_marker != null:
-		park_portal_marker.show()
+	if pintu_gang != null:
+		pintu_gang.enabled = true
+		pintu_gang.refresh_door_marker()
 	if not bool(GameState.get_flag("stage2_scream_done", false)):
 		await _play_stage2_minimarket_scream_beat()
 	else:
@@ -925,9 +979,9 @@ func _play_stage2_minimarket_scream_beat() -> void:
 		player_anim.flip_h = false
 	await get_tree().create_timer(0.35).timeout
 
-	# Pan toward the dark right-side alley entrance without revealing Laura yet.
+	# Pan toward the bus-shelter alley gap (x=1330) without revealing Laura yet.
 	if camera != null:
-		await Director.focus_camera(camera, Vector2(1600.0, 220.0), Vector2(1.22, 1.22), 1.2)
+		await Director.focus_camera(camera, Vector2(1330.0, 220.0), Vector2(1.22, 1.22), 1.2)
 	await DialogueManager.play_and_wait("stage2_minimarket_scream_2")
 
 	if camera != null and player != null:
@@ -943,10 +997,6 @@ func _on_park_portal_triggered(_target_scene_path: String, _target_spawn_name: S
 	if GameState.is_stage_1_active() and GameState.get_stage_1_phase() == 0:
 		GameState.set_flag("stage1_phase", 1)
 		QuestManager.notify_location_reached("taman_s1")
-	elif GameState.is_stage_2_active() and GameState.get_stage_2_phase() == 1:
-		GameState.set_flag("stage2_phase", 2)
-		GameState.set_flag("stage2_scream_done", true)
-		QuestManager.notify_location_reached("gang_s2")
 	elif GameState.is_stage_3_active() and GameState.get_stage_3_phase() == 5:
 		QuestManager.notify_location_reached("taman_s3")
 		GameState.start_stage_4(1)
@@ -975,11 +1025,10 @@ func _should_block_park_portal(body: Node2D) -> bool:
 			_show_block_and_nudge(body, "stage3_street_go_office")
 		return true
 	if GameState.is_stage_2_active():
-		if GameState.get_stage_2_phase() == 1:
-			return false
+		var s2_blk_dlg: String = "stage2_street_check_alley" if GameState.get_stage_2_phase() == 1 else "stage2_street_go_kos"
 		if not _blocking_portal_dialogue:
 			_blocking_portal_dialogue = true
-			_show_block_and_nudge(body, "stage2_street_go_kos")
+			_show_block_and_nudge(body, s2_blk_dlg)
 		return true
 	if GameState.is_stage_1_active():
 		var s1_block_dlg: String = "stage1_street_night_shop" if GameState.get_stage_1_phase() == 6 else "stage1_street_need_kos"
@@ -1029,6 +1078,56 @@ func _refresh_door_markers() -> void:
 		pintu_minimarket.refresh_door_marker()
 	if pintu_kafe != null:
 		pintu_kafe.refresh_door_marker()
+	if pintu_gang != null:
+		pintu_gang.enabled = GameState.is_stage_2_active() and GameState.get_stage_2_phase() == 1
+		pintu_gang.refresh_door_marker()
+	_refresh_park_direction_sign()
+
+func _is_park_portal_open_for_player() -> bool:
+	if _is_chase_locked():
+		return false
+	if _is_free_time_hub_open():
+		return true
+	if GameState.is_stage_5_active() or GameState.is_stage_4_active() or GameState.is_stage_2_active():
+		return false
+	if GameState.is_stage_3_active():
+		return GameState.get_stage_3_phase() == 5
+	if GameState.is_stage_1_active():
+		return GameState.get_stage_1_phase() == 0
+	var rejected: bool = bool(GameState.get_flag("office_rejected_done", false))
+	var in_past: bool = bool(GameState.get_flag("in_past", false))
+	return rejected and not in_past
+
+func _refresh_park_direction_sign() -> void:
+	if park_direction_sign == null:
+		return
+	if _is_chase_locked():
+		park_direction_sign.hide()
+		return
+	park_direction_sign.show()
+	var is_open: bool = _is_park_portal_open_for_player()
+	park_direction_sign.modulate = Color.WHITE if is_open else Color(0.85, 0.85, 0.85, 0.65)
+	if park_direction_label != null:
+		var lbl_col: Color = Color(0.55, 1.0, 0.65, 1.0) if is_open else Color(0.95, 0.92, 0.82, 1.0)
+		park_direction_label.add_theme_color_override("font_color", lbl_col)
+
+func _animate_sky_clouds(delta: float) -> void:
+	if sky_clouds == null:
+		return
+	var w_delta: float = TimeManager.get_world_delta(delta) if TimeManager != null else delta
+	var idx: int = 0
+	for child: Node in sky_clouds.get_children():
+		var cloud: Sprite2D = child as Sprite2D
+		if cloud == null:
+			continue
+		var spd: float = 5.4 + float(idx % 4) * 1.15
+		cloud.position.x += spd * w_delta
+		if cloud.position.x > 1630.0:
+			cloud.position.x = -40.0
+		var fade_left: float = clampf((cloud.position.x + 40.0) / 80.0, 0.0, 1.0)
+		var fade_right: float = clampf((1630.0 - cloud.position.x) / 90.0, 0.0, 1.0)
+		cloud.modulate.a = 0.88 * minf(fade_left, fade_right)
+		idx += 1
 
 func _is_chase_locked() -> bool:
 	if _chase_mode > 0 or _chase_resolving:

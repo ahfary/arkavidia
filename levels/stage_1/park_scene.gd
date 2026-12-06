@@ -112,7 +112,7 @@ func _ready() -> void:
 
 func _play_park_butterfly_cutscene() -> void:
 	Director.busy = true
-	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
+	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(326.0, 280.0)
 
 	if camera != null and player != null:
 		camera.top_level = true
@@ -223,8 +223,9 @@ func _refresh_portal_marker() -> void:
 	)
 
 func _prepare_stage1_before_fade(payday_scene: bool, chase1_scene: bool, chase2_scene: bool) -> void:
-	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
+	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(326.0, 280.0)
 	if payday_scene or chase1_scene:
+		Director.next_spawn = ""
 		_set_cutscene_hud_visible(false)
 		if player != null:
 			player.global_position = bench_pos
@@ -239,6 +240,7 @@ func _prepare_stage1_before_fade(payday_scene: bool, chase1_scene: bool, chase2_
 			var start_zoom: Vector2 = Vector2(1.72, 1.72) if chase1_scene else Vector2(1.45, 1.45)
 			Director.snap_camera_focus(camera, Vector2(bench_pos.x, 224.0), start_zoom)
 	elif chase2_scene:
+		Director.next_spawn = ""
 		_set_cutscene_hud_visible(false)
 		if player != null:
 			player.global_position = Vector2(bench_pos.x, 278.0)
@@ -250,7 +252,15 @@ func _prepare_stage1_before_fade(payday_scene: bool, chase1_scene: bool, chase2_
 
 func _play_stage1_park_payday_cutscene() -> void:
 	Director.busy = true
-	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
+	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(326.0, 280.0)
+	if player != null:
+		player.global_position = bench_pos
+	if player_anim != null:
+		player_anim.hide()
+	if sit_sprite != null:
+		sit_sprite.flip_h = false
+		sit_sprite.show()
+		_set_actor_state(sit_sprite, &"sit", false)
 
 	await DialogueManager.play_and_wait("stage1_park_payday")
 
@@ -306,7 +316,7 @@ func _play_stage1_park_payday_cutscene() -> void:
 
 func _play_stage1_park_chase1_intro() -> void:
 	Director.busy = true
-	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
+	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(326.0, 280.0)
 
 	await _play_park_robbery_beat(1.8, 2.2, 1.45, "stage1_park_disguise_intro")
 	await DialogueManager.play_and_wait("stage1_park_copet_other")
@@ -328,7 +338,7 @@ func _play_stage1_park_chase1_intro() -> void:
 
 func _play_stage1_park_chase2_intro() -> void:
 	Director.busy = true
-	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
+	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(326.0, 280.0)
 	if player != null:
 		player.global_position = Vector2(bench_pos.x, 278.0)
 
@@ -422,7 +432,7 @@ func _prepare_stage4_before_fade() -> void:
 func _play_stage4_park_laura_cutscene() -> void:
 	Director.busy = true
 	QuestManager.start_quest_if_not_started("stage4_1_temui_laura")
-	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
+	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(326.0, 280.0)
 	var mc_seat_pos: Vector2 = Vector2(bench_pos.x - 16.0, bench_pos.y)
 	var laura_seat_pos: Vector2 = Vector2(bench_pos.x + 26.0, bench_pos.y)
 
@@ -661,14 +671,14 @@ func _ensure_free_roam_park_actors() -> void:
 	if _free_roam_laura == null:
 		_free_roam_laura = Node2D.new()
 		_free_roam_laura.name = "FreeRoamLaura"
-		_free_roam_laura.position = Vector2(536.0, 285.0)
+		_free_roam_laura.position = Vector2(536.0, 280.0)
 		add_child(_free_roam_laura)
 
 		var l_spr: AnimatedSprite2D = AnimatedSprite2D.new()
 		l_spr.sprite_frames = LAURA_FRAMES
 		l_spr.animation = &"sit"
 		l_spr.scale = Vector2(2.1, 2.1)
-		l_spr.position = Vector2(0.0, -56.5)
+		l_spr.position = Vector2(0.0, -58.5)
 		l_spr.flip_h = true
 		l_spr.play(&"sit")
 		_free_roam_laura.add_child(l_spr)
@@ -690,14 +700,14 @@ func _ensure_free_roam_park_actors() -> void:
 	if _free_roam_rina == null:
 		_free_roam_rina = Node2D.new()
 		_free_roam_rina.name = "FreeRoamRina"
-		_free_roam_rina.position = Vector2(104.0, 285.0)
+		_free_roam_rina.position = Vector2(104.0, 280.0)
 		add_child(_free_roam_rina)
 
 		var r_spr: AnimatedSprite2D = AnimatedSprite2D.new()
 		r_spr.sprite_frames = OFFICE_NPC_FRAMES
 		r_spr.animation = &"sit_female"
 		r_spr.scale = Vector2(2.1, 2.1)
-		r_spr.position = Vector2(0.0, -56.5)
+		r_spr.position = Vector2(0.0, -58.5)
 		r_spr.play(&"sit_female")
 		_free_roam_rina.add_child(r_spr)
 
@@ -774,10 +784,11 @@ func _refresh_free_roam_park_actors(is_locked_cutscene: bool) -> void:
 	var explore_win: bool = GameState != null and GameState.is_story_explore_window()
 	var can_explore: bool = free_roam or explore_win
 	var is_night: bool = _is_night_time()
-	var show_optional: bool = can_explore and not is_locked_cutscene
+	var is_stage4_post_park: bool = GameState != null and GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 0
+	var show_optional: bool = can_explore and not is_locked_cutscene and not is_stage4_post_park
 	var hide_laura_story: bool = GameState != null and (
 		(GameState.is_stage_1_active() and GameState.get_stage_1_phase() == 0)
-		or (GameState.is_stage_4_active() and GameState.get_stage_4_phase() == 0)
+		or is_stage4_post_park
 	)
 	var show_npcs: bool = show_optional and not is_night
 	var show_laura: bool = show_npcs and not hide_laura_story
@@ -798,7 +809,7 @@ func _refresh_free_roam_park_actors(is_locked_cutscene: bool) -> void:
 		_park_cat.visible = show_optional
 		_park_cat.enabled = show_optional
 	if passing_npcs != null:
-		var show_passers: bool = not is_locked_cutscene and not is_night
+		var show_passers: bool = not is_locked_cutscene and not is_night and not is_stage4_post_park
 		passing_npcs.visible = show_passers
 		passing_npcs.process_mode = Node.PROCESS_MODE_INHERIT if show_passers else Node.PROCESS_MODE_DISABLED
 

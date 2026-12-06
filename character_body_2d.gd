@@ -96,11 +96,18 @@ func _physics_process(delta: float) -> void:
 			if _interact_timer <= 0.0:
 				_is_interacting = false
 		if anim != null:
-			if _hp > 0 and not _cutscene_anim_override.is_empty():
-				if anim.animation != _cutscene_anim_override or not anim.is_playing():
+			if not _cutscene_anim_override.is_empty():
+				if anim.animation != _cutscene_anim_override:
+					anim.play(_cutscene_anim_override)
+				elif anim.sprite_frames != null and anim.sprite_frames.get_animation_loop(_cutscene_anim_override) and not anim.is_playing():
 					anim.play(_cutscene_anim_override)
 				return
-			if _hp > 0 and _is_interacting and anim.animation == &"interact" and anim.is_playing():
+			if _hp <= 0:
+				if anim.sprite_frames != null and anim.sprite_frames.has_animation(&"fall"):
+					if anim.animation != &"fall":
+						anim.play(&"fall")
+				return
+			if _is_interacting and anim.animation == &"interact" and anim.is_playing():
 				return
 			anim.play("idle")
 		return
@@ -170,7 +177,7 @@ func can_run() -> bool:
 func can_attack() -> bool:
 	if _hp <= 0 or _attack_cooldown_timer > 0.0:
 		return false
-	if GameState != null and (GameState.is_dev_mode() or GameState.has_skill("dash") or bool(GameState.get_flag("combat_enabled", false))):
+	if GameState != null and bool(GameState.get_flag("combat_enabled", false)):
 		return true
 	return false
 

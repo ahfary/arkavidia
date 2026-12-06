@@ -61,10 +61,10 @@ position = Vector2(76, 272)
 position = Vector2(256, 278)
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(320, 160)
+position = Vector2(320, 147)
 limit_left = 0
-limit_top = 0
+limit_top = -13
 limit_right = 640
-limit_bottom = 320
+limit_bottom = 307
 
 [node name="QuestHUD" parent="." instance=ExtResource("7_hud")]

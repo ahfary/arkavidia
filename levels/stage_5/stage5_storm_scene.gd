@@ -166,7 +166,7 @@ func _ready() -> void:
 	if boss_actor != null:
 		boss_actor.hide()
 		boss_actor.flip_h = false
-		boss_actor.position = Vector2(604.0, 272.0)
+		boss_actor.position = Vector2(604.0, 290.0)
 	if laura_soul != null:
 		laura_soul.hide()
 		laura_soul.modulate.a = 0.0
@@ -693,7 +693,7 @@ func complete_storm_task_and_multiply(spot: Interactable = null) -> void:
 	var nkey: String = NOTIF_KEYS[_notif_idx % NOTIF_KEYS.size()]
 	_notif_idx += 1
 	_push_notif(GameState.translate_key(nkey, nkey))
-	var coworkers: Array[AnimatedSprite2D] = [dimas_actor, coworker_actor, rekan_b_actor]
+	var coworkers: Array[AnimatedSprite2D] = [dimas_actor, coworker_actor]
 	var actor: AnimatedSprite2D = coworkers[_notif_idx % coworkers.size()]
 	if actor != null:
 		Director.show_actor_emote(actor, "!")
@@ -916,8 +916,6 @@ func _configure_storm_spots_for_wave() -> void:
 		_enable_spot(spot_dimas_desk, "PROMPT_HELP")
 	if _storm_completions >= 2:
 		_enable_spot(spot_rina_desk, "PROMPT_HELP")
-	if _storm_completions >= 3:
-		_enable_spot(spot_rekan_b_desk, "PROMPT_HELP")
 
 func _configure_calm_spots() -> void:
 	_disable_all_spots()
@@ -1175,7 +1173,7 @@ func _enter_boss_npc() -> void:
 	if boss_actor == null:
 		return
 	boss_actor.flip_h = false
-	boss_actor.position = Vector2(604.0, 272.0)
+	boss_actor.position = Vector2(604.0, 290.0)
 	boss_actor.modulate.a = 0.0
 	boss_actor.show()
 	boss_actor.play(&"idle_stand")

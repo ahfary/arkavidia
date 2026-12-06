@@ -318,12 +318,26 @@ func _update_portrait(portrait_id: String) -> void:
 		return
 	var spec: Dictionary = PORTRAIT_ATLASES[portrait_id] as Dictionary
 	var atlas_path: String = String(spec.get("path", ""))
-	if (portrait_id == "mc" or portrait_id == "mc_worried") and GameState != null and GameState.get_outfit() == "casual":
-		atlas_path = "res://assets/sprites/characters/protagonist_casual_spritesheet.png"
+	var region: Rect2 = spec.get("region", Rect2(0, 0, 32, 32)) as Rect2
+	if portrait_id == "mc" or portrait_id == "mc_worried":
+		var is_casual: bool = GameState != null and GameState.get_outfit() == "casual"
+		var variant: String = ""
+		var player_node: Node = get_tree().get_first_node_in_group("player") if get_tree() != null else null
+		if player_node != null and player_node.has_method("get_visual_variant"):
+			variant = String(player_node.call("get_visual_variant"))
+		match variant:
+			"messy":
+				atlas_path = "res://assets/sprites/characters/protagonist_casual_messy.png" if is_casual else "res://assets/sprites/characters/protagonist_formal_messy.png"
+				region = Rect2(14, 2, 34, 34)
+			"topeng":
+				atlas_path = "res://assets/sprites/characters/protagonist_casual_topeng.png" if is_casual else "res://assets/sprites/characters/protagonist_formal_topeng.png"
+			_:
+				if is_casual:
+					atlas_path = "res://assets/sprites/characters/protagonist_casual_spritesheet.png"
 	if ResourceLoader.exists(atlas_path):
 		var atlas: AtlasTexture = AtlasTexture.new()
 		atlas.atlas = load(atlas_path) as Texture2D
-		atlas.region = spec.get("region", Rect2(0, 0, 32, 32)) as Rect2
+		atlas.region = region
 		portrait_rect.texture = atlas
 		portrait_frame.visible = atlas.atlas != null
 	else:

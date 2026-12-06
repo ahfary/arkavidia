@@ -1395,9 +1395,9 @@ func _ensure_butterfly_gift_prop() -> void:
 	_butterfly_gift_prop = Sprite2D.new()
 	_butterfly_gift_prop.name = "ButterflyGiftProp"
 	_butterfly_gift_prop.texture = gift_tex
-	_butterfly_gift_prop.position = Vector2(236.0, 250.0)
-	_butterfly_gift_prop.scale = Vector2(0.55, 0.55)
-	_butterfly_gift_prop.z_index = 6
+	_butterfly_gift_prop.position = Vector2(256.0, 226.0)
+	_butterfly_gift_prop.scale = Vector2(0.36, 0.36)
+	_butterfly_gift_prop.z_index = 3
 	_butterfly_gift_prop.hide()
 	add_child(_butterfly_gift_prop)
 
@@ -1419,7 +1419,7 @@ func _maybe_offer_laura_gift() -> void:
 			_butterfly_gift_prop.scale = Vector2(0.1, 0.1)
 			_butterfly_gift_prop.show()
 			var pop_tw: Tween = _butterfly_gift_prop.create_tween()
-			pop_tw.tween_property(_butterfly_gift_prop, "scale", Vector2(0.55, 0.55), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			pop_tw.tween_property(_butterfly_gift_prop, "scale", Vector2(0.36, 0.36), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			await pop_tw.finished
 			_spawn_butterfly_shimmer(_butterfly_gift_prop.position)
 		if laura_actor != null:

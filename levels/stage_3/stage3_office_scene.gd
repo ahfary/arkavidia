@@ -674,7 +674,7 @@ func _configure_l3_spots() -> void:
 		_enable_spot(spot_dimas_desk, "PROMPT_HELP")
 
 func resolve_l3_choice_target_loop(chose_accept: bool) -> int:
-	return 6 if chose_accept else 4
+	return 0 if chose_accept else 4
 
 func _play_l3_boss_no_bonus_and_rina() -> void:
 	if _resolving_sequence:
@@ -714,10 +714,19 @@ func _play_l3_boss_no_bonus_and_rina() -> void:
 			if not GameState.has_skill("hyper_focus"):
 				GameState.unlock_skill("hyper_focus")
 		await DialogueManager.play_and_wait("stage3_l3_choice_accept")
-		await Director.fade_out(0.35)
-		_prepare_loop_visual_on_peak(6)
-		await Director.fade_in(0.35)
-		await _start_l5_enlightenment(true)
+		if camera != null:
+			await Director.focus_camera(camera, Vector2(320.0, 160.0), Vector2.ONE, 0.85)
+		await DialogueManager.play_and_wait("stage3_l5_head_to_park")
+		await get_tree().create_timer(0.5).timeout
+
+		QuestManager.dismiss_quest("stage3_4_multitasking")
+		GameState.set_flag("stage3_phase", 5)
+		GameState.set_flag("stage3_office_loop", 0)
+		GameState.set_flag("stage3_in_past", false)
+		GameState.set_flag("stage3_office_done", true)
+
+		Director.busy = false
+		Director.change_room("res://levels/stage_1/street_scene.tscn", "SpawnFromOffice")
 		return
 	if GameState != null:
 		GameState.record_rewind_choice(true, "s3_chose_rewind")
@@ -1299,7 +1308,7 @@ func _enter_boss_npc() -> void:
 	if boss_actor == null:
 		return
 	boss_actor.flip_h = false
-	boss_actor.position = Vector2(604.0, 272.0)
+	boss_actor.position = Vector2(604.0, 290.0)
 	boss_actor.modulate.a = 0.0
 	boss_actor.show()
 	boss_actor.play(&"idle_stand")

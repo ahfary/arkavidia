@@ -67,6 +67,7 @@ func get_prompt_text() -> String:
 func refresh_prompt() -> void:
 	if _prompt_label != null:
 		_prompt_label.text = get_prompt_text()
+		_layout_prompt_label()
 
 func _ensure_prompt_label() -> void:
 	_prompt_label = get_node_or_null("PromptLabel") as Label
@@ -76,11 +77,15 @@ func _ensure_prompt_label() -> void:
 		_prompt_label = Label.new()
 		_prompt_label.name = "PromptLabel"
 		_prompt_label.z_index = 12
-		_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_prompt_label.position = Vector2(-70, prompt_offset.y)
-		_prompt_label.size = Vector2(140, 16)
+		_prompt_label.size = Vector2(140, 17)
 		_prompt_label.add_theme_font_size_override("font_size", 8)
 		add_child(_prompt_label)
+
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_prompt_label.clip_text = false
 
 	var badge_style: StyleBoxTexture = StyleBoxTexture.new()
 	badge_style.texture = BADGE_TEX
@@ -88,9 +93,9 @@ func _ensure_prompt_label() -> void:
 	badge_style.texture_margin_top = 4.0
 	badge_style.texture_margin_right = 5.0
 	badge_style.texture_margin_bottom = 4.0
-	badge_style.content_margin_left = 20.0
+	badge_style.content_margin_left = 22.0
 	badge_style.content_margin_top = 3.0
-	badge_style.content_margin_right = 6.0
+	badge_style.content_margin_right = 8.0
 	badge_style.content_margin_bottom = 3.0
 	_prompt_label.add_theme_stylebox_override("normal", badge_style)
 	_prompt_label.add_theme_color_override("font_color", Color(0.16, 0.12, 0.09, 1.0))
@@ -102,13 +107,32 @@ func _ensure_prompt_label() -> void:
 		_keycap_icon.name = "KeycapIcon"
 		_keycap_icon.texture = KEYCAP_E_TEX
 		_keycap_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		_keycap_icon.position = Vector2(3.0, 1.0)
+		_keycap_icon.position = Vector2(4.0, 1.0)
 		_keycap_icon.size = Vector2(15.0, 15.0)
 		_keycap_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_prompt_label.add_child(_keycap_icon)
+	_layout_prompt_label()
+
+func _layout_prompt_label() -> void:
+	if _prompt_label == null or not is_instance_valid(_prompt_label):
+		return
+	_prompt_label.size = Vector2.ZERO
+	_prompt_label.reset_size()
+	var fitted: Vector2 = _prompt_label.get_combined_minimum_size()
+	fitted.x = maxf(fitted.x, 38.0)
+	fitted.y = maxf(fitted.y, 17.0)
+	_prompt_label.size = fitted
+	_prompt_label.position = Vector2(prompt_offset.x - fitted.x * 0.5, prompt_offset.y)
+	if _keycap_icon != null and is_instance_valid(_keycap_icon):
+		_keycap_icon.size = Vector2(15.0, 15.0)
+		_keycap_icon.position = Vector2(4.0, floorf((fitted.y - 15.0) * 0.5))
 
 func _update_prompt_visibility() -> void:
 	if _prompt_label == null:
 		return
 	_prompt_label.text = get_prompt_text()
-	_prompt_label.visible = _is_highlighted and enabled
+	_layout_prompt_label()
+	var show_prompt: bool = _is_highlighted and enabled
+	_prompt_label.visible = show_prompt
+	if show_prompt:
+		call_deferred("_layout_prompt_label")

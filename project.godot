@@ -34,7 +34,7 @@ DevTools="*res://autoload/dev_tools.gd"
 window/size/viewport_width=640
 window/size/viewport_height=320
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep"
 window/stretch/scale_mode="integer"
 
 [global_group]

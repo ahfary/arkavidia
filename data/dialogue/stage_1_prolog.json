@@ -94,6 +94,15 @@
       }
     ]
   },
+  "office_need_formal_block": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_OFFICE_NEED_FORMAL"
+      }
+    ]
+  },
   "prolog_street_go_park": {
     "lines": [
       {

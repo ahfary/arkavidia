@@ -17,7 +17,6 @@ extends Control
 @onready var start_header: Label = $MenuCard/Margin/StartSubmenu/StartHeader
 @onready var btn_new_game: Button = $MenuCard/Margin/StartSubmenu/BtnNewGame
 @onready var btn_load_game: Button = $MenuCard/Margin/StartSubmenu/BtnLoadGame
-@onready var btn_free_roam: Button = get_node_or_null("MenuCard/Margin/StartSubmenu/BtnFreeRoam") as Button
 @onready var start_status: Label = $MenuCard/Margin/StartSubmenu/StartStatus
 @onready var btn_start_back: Button = $MenuCard/Margin/StartSubmenu/BtnStartBack
 
@@ -110,7 +109,7 @@ func show_start_submenu() -> void:
 	load_slots_view.hide()
 	settings_view.hide()
 	_refresh_start_submenu()
-	_layout_card(Vector2(236.0, 168.0), 132.0)
+	_layout_card(Vector2(236.0, 140.0), 140.0)
 
 func show_load_slots() -> void:
 	if _active_view != "load":
@@ -145,8 +144,6 @@ func _apply_localized_texts() -> void:
 	start_header.text = GameState.translate_key("UI_MENU_START_TITLE", "Pilih Mode Permainan")
 	btn_new_game.text = GameState.translate_key("UI_MENU_NEW_GAME", "Permainan Baru")
 	btn_load_game.text = GameState.translate_key("UI_MENU_LOAD_GAME", "Muat Permainan")
-	if btn_free_roam != null:
-		btn_free_roam.text = GameState.translate_key("UI_MENU_FREE_ROAM", "Jelajah Bebas")
 	btn_start_back.text = GameState.translate_key("UI_MENU_BACK", "Kembali")
 
 	load_header.text = GameState.translate_key("UI_LOAD_TITLE", "Muat Permainan")
@@ -169,8 +166,6 @@ func _style_controls() -> void:
 		btn_load_back, btn_reset_settings, btn_settings_back,
 	]:
 		MenuStyles.style_menu_button(b, 8)
-	if btn_free_roam != null:
-		MenuStyles.style_menu_button(btn_free_roam, 8)
 	MenuStyles.style_menu_button(btn_test_sfx, 7)
 
 	for lbl: Label in [start_header, load_header, settings_header]:
@@ -192,8 +187,6 @@ func _connect_signals() -> void:
 
 	btn_new_game.pressed.connect(_on_new_game_pressed)
 	btn_load_game.pressed.connect(show_load_slots)
-	if btn_free_roam != null:
-		btn_free_roam.pressed.connect(_on_free_roam_pressed)
 	btn_start_back.pressed.connect(func() -> void:
 		_play_ui_click()
 		show_root()
@@ -315,10 +308,6 @@ func _on_new_game_pressed() -> void:
 	_play_ui_click()
 	SaveManager.start_new_game()
 
-func _on_free_roam_pressed() -> void:
-	_play_ui_click()
-	SaveManager.start_free_roam()
-
 func _on_load_slot_pressed(slot: int) -> void:
 	_play_ui_click()
 	if not SaveManager.load_game(slot, true):
@@ -339,14 +328,19 @@ func _on_exit_pressed() -> void:
 
 func _layout_card(card_size: Vector2, top_y: float) -> void:
 	var vp_w: float = 640.0
-	var half_w: float = card_size.x * 0.5
+	var target_w: float = minf(vp_w - 24.0, card_size.x)
 	menu_card.anchor_left = 0.5
 	menu_card.anchor_right = 0.5
 	menu_card.anchor_top = 0.0
 	menu_card.anchor_bottom = 0.0
+	menu_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	menu_card.custom_minimum_size = Vector2(target_w, 0.0)
+	menu_card.size = Vector2(target_w, card_size.y)
+	menu_card.reset_size()
+	var final_w: float = maxf(target_w, menu_card.size.x)
+	var final_h: float = maxf(card_size.y, menu_card.size.y)
+	var half_w: float = final_w * 0.5
 	menu_card.offset_left = -half_w
 	menu_card.offset_right = half_w
 	menu_card.offset_top = top_y
-	menu_card.offset_bottom = minf(310.0, top_y + card_size.y)
-	menu_card.custom_minimum_size = Vector2(minf(vp_w - 24.0, card_size.x), 0.0)
-	menu_card.reset_size()
+	menu_card.offset_bottom = minf(310.0, top_y + final_h)

@@ -19,6 +19,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/prop_paper_bag.tres" id="17_paperbag"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/prop_baseball_bat.tres" id="18_bat"]
 [ext_resource type="Texture2D" uid="uid://bawfebciws5ya" path="res://assets/sprites/props/amplop_coklat.png" id="20_wallet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/parfum.png" id="21_parfum"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/map_lamaran_24x16.png" id="22_map_lamaran"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(640, 270)
@@ -77,7 +79,7 @@ position = Vector2(320, 135)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="FrontWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1255040941]
-position = Vector2(320, 324)
+position = Vector2(320, 314)
 shape = SubResource("RectangleShape2D_wall_bottom")
 
 [node name="LeftWall" type="CollisionShape2D" parent="RoomWalls" unique_id=1016209469]
@@ -95,7 +97,7 @@ shape = SubResource("RectangleShape2D_desk")
 [node name="BerkasLamaran" parent="." unique_id=553369421 instance=ExtResource("7_gitem")]
 position = Vector2(138, 240)
 item_id = "berkas_lamaran"
-item_texture = ExtResource("9_berkas")
+item_texture = ExtResource("22_map_lamaran")
 flag_on_collect = "collected_berkas_lamaran"
 required_flag = "street_cutscene_done"
 prompt_offset = Vector2(0, -34)
@@ -151,18 +153,13 @@ shape = SubResource("CircleShape2D_berkas")
 visible = false
 position = Vector2(352, 286)
 item_id = "parfum_raka"
+item_texture = ExtResource("21_parfum")
 flag_on_collect = "collected_parfum_raka"
 display_name_key = "OBJ_PARFUM_RAKA"
 enabled = false
 
-[node name="PerfumeBottle" type="Polygon2D" parent="ParfumItem" unique_id=1979791565]
-z_index = 2
-color = Color(0.45, 0.78, 0.96, 0.92)
-polygon = PackedVector2Array(-5, -8, 5, -8, 6, 4, -6, 4)
-
-[node name="PerfumeCap" type="Polygon2D" parent="ParfumItem/PerfumeBottle" unique_id=1934721023]
-color = Color(0.88, 0.74, 0.32, 1)
-polygon = PackedVector2Array(-3, -13, 3, -13, 3, -8, -3, -8)
+[node name="Sprite2D" parent="ParfumItem" index="0"]
+scale = Vector2(0.75, 0.75)
 
 [node name="Kasur" type="Area2D" parent="." unique_id=449143379]
 position = Vector2(264, 272)
@@ -348,9 +345,9 @@ shape = SubResource("CircleShape2D_interactor")
 
 [node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=749757380]
 limit_left = 0
-limit_top = 0
+limit_top = -13
 limit_right = 640
-limit_bottom = 320
+limit_bottom = 307
 
 [node name="QuestHUD" parent="." unique_id=484778852 instance=ExtResource("8_hud")]
 

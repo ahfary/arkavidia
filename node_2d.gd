@@ -1376,6 +1376,7 @@ func _prepare_past_timeline_state() -> void:
 	GameState.set_flag("sleep_cutscene_done", true)
 	GameState.set_flag("in_past", true)
 	GameState.set_flag("past_wakeup_done", false)
+	GameState.set_outfit_from_wardrobe("casual")
 	GameState.set_flag("collected_kunci_kost", false)
 	GameState.set_flag("collected_berkas_lamaran", false)
 	var key_count: int = GameState.get_item_count("kunci_kost")

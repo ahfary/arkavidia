@@ -6,10 +6,18 @@ extends StageArea
 signal triage_confirmed()
 
 const BG_OFFICE: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_morning.png")
+const BG_OFFICE_EVENING: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_evening.png")
+const BG_OFFICE_NIGHT: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_night.png")
 const FORMAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_extra_frames.tres")
 const CASUAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_extra_frames.tres")
 const FONT_REG: FontFile = preload("res://assets/fonts/Silkscreen-Regular.ttf")
 const FONT_BOLD: FontFile = preload("res://assets/fonts/Silkscreen-Bold.ttf")
+const OFFICE_SORT_SCENE = preload("res://ui/minigames/office_sort_minigame.gd")
+const OFFICE_TYPING_SCENE = preload("res://ui/minigames/office_typing_minigame.gd")
+const OFFICE_FOCUS_SCENE = preload("res://ui/minigames/office_focus_minigame.gd")
+const PANEL_TEX: Texture2D = preload("res://assets/ui/dialogue_panel_9patch.png")
+const BTN_NORMAL_TEX: Texture2D = preload("res://assets/ui/choice_button_normal_9patch.png")
+const BTN_ACTIVE_TEX: Texture2D = preload("res://assets/ui/choice_button_active_9patch.png")
 
 const LIGHT_MORNING: Color = Color(1.0, 1.0, 1.0, 1.0)
 const LIGHT_EXHAUSTED: Color = Color(0.76, 0.78, 0.86, 1.0)
@@ -130,6 +138,10 @@ var _mg_guard: float = 0.0
 var _mg_on_hit: Callable = Callable()
 var _mg_on_complete: Callable = Callable()
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _sort_minigame: OfficeSortMinigame = null
+var _typing_minigame: OfficeTypingMinigame = null
+var _focus_minigame: OfficeFocusMinigame = null
+var _coffee_calm_bonus: bool = false
 
 func _ready() -> void:
 	_rng.randomize()
@@ -154,7 +166,7 @@ func _ready() -> void:
 	if boss_actor != null:
 		boss_actor.hide()
 		boss_actor.flip_h = false
-		boss_actor.position = Vector2(604.0, 240.0)
+		boss_actor.position = Vector2(604.0, 272.0)
 	if laura_soul != null:
 		laura_soul.hide()
 		laura_soul.modulate.a = 0.0
@@ -178,6 +190,15 @@ func _ready() -> void:
 	if not GameState.outfit_changed.is_connected(_on_outfit_changed):
 		GameState.outfit_changed.connect(_on_outfit_changed)
 	_sync_extra_outfit()
+	if _sort_minigame == null:
+		_sort_minigame = OFFICE_SORT_SCENE.new()
+		add_child(_sort_minigame)
+	if _typing_minigame == null:
+		_typing_minigame = OFFICE_TYPING_SCENE.new()
+		add_child(_typing_minigame)
+	if _focus_minigame == null:
+		_focus_minigame = OFFICE_FOCUS_SCENE.new()
+		add_child(_focus_minigame)
 	_connect_spots()
 	_disable_all_spots()
 
@@ -259,7 +280,12 @@ func _unhandled_input(event: InputEvent) -> void:
 # Work Timing-Bar Minigame
 # ---------------------------------------------------------------------------
 func is_minigame_active() -> bool:
-	return _minigame_active
+	return (
+		_minigame_active
+		or (_sort_minigame != null and _sort_minigame.is_active())
+		or (_typing_minigame != null and _typing_minigame.is_active())
+		or (_focus_minigame != null and _focus_minigame.is_active())
+	)
 
 func open_work_minigame(
 	title_str: String,
@@ -292,10 +318,84 @@ func close_work_minigame() -> void:
 	_minigame_active = false
 	_mg_on_hit = Callable()
 	_mg_on_complete = Callable()
+	if _sort_minigame != null and _sort_minigame.is_active():
+		_sort_minigame.close_minigame()
+	if _typing_minigame != null and _typing_minigame.is_active():
+		_typing_minigame.close_minigame()
+	if _focus_minigame != null and _focus_minigame.is_active():
+		_focus_minigame.close_minigame()
 	if GameState != null:
 		GameState.minigame_active = false
 	if mg_panel != null:
 		mg_panel.hide()
+
+func _open_office_typing(
+	title_str: String,
+	rounds_needed: int,
+	round_time: float,
+	mode_id: String,
+	payout_per_round: int,
+	on_round: Callable,
+	on_done: Callable
+) -> void:
+	if _typing_minigame != null:
+		_typing_minigame.open_typing_minigame({
+			"title": title_str,
+			"rounds_target": rounds_needed,
+			"round_time": round_time,
+			"mode": mode_id,
+			"payout_per_round": payout_per_round,
+			"on_round": on_round,
+			"on_complete": on_done,
+		})
+	else:
+		open_work_minigame(title_str, rounds_needed, 1.0, 0.25, on_round, on_done)
+
+func _open_office_focus(
+	title_str: String,
+	hits_needed: int,
+	speed: float,
+	zone_width: float,
+	mode_id: String,
+	payout_per_hit: int,
+	on_hit: Callable,
+	on_done: Callable
+) -> void:
+	if _focus_minigame != null:
+		_focus_minigame.open_focus_minigame({
+			"title": title_str,
+			"target_hits": hits_needed,
+			"speed": speed,
+			"zone_width": zone_width,
+			"mode": mode_id,
+			"payout_per_hit": payout_per_hit,
+			"on_hit": on_hit,
+			"on_complete": on_done,
+		})
+	else:
+		open_work_minigame(title_str, hits_needed, speed, zone_width, on_hit, on_done)
+
+func _open_office_sort(
+	title_str: String,
+	cards_needed: int,
+	card_time: float,
+	mode_id: String,
+	bonus_per_card: int,
+	on_sorted: Callable,
+	on_done: Callable
+) -> void:
+	if _sort_minigame != null:
+		_sort_minigame.open_sort_minigame({
+			"title": title_str,
+			"target_cards": cards_needed,
+			"card_time": card_time,
+			"mode": mode_id,
+			"bonus_per_card": bonus_per_card,
+			"on_card_sorted": on_sorted,
+			"on_complete": on_done,
+		})
+	else:
+		open_work_minigame(title_str, cards_needed, 1.0, 0.25, on_sorted, on_done)
 
 func attempt_minigame_hit() -> bool:
 	if not _minigame_active:
@@ -665,6 +765,8 @@ func _play_exhaustion_and_laura_soul_beat() -> void:
 	if stress_tint != null:
 		var red_out: Tween = stress_tint.create_tween()
 		red_out.tween_property(stress_tint, "color:a", 0.0, 0.4)
+	if background != null:
+		background.texture = BG_OFFICE_NIGHT
 	if time_modulate != null:
 		var dim_tw: Tween = time_modulate.create_tween()
 		dim_tw.tween_property(time_modulate, "color", LIGHT_EXHAUSTED, 0.6).set_trans(Tween.TRANS_SINE)
@@ -704,6 +806,8 @@ func _play_exhaustion_and_laura_soul_beat() -> void:
 	if laura_soul_anim != null and player != null:
 		laura_soul_anim.flip_h = soul_x > player.global_position.x
 		laura_soul_anim.play(&"idle")
+	if background != null:
+		background.texture = BG_OFFICE_NIGHT
 	if time_modulate != null:
 		var blue_tw: Tween = time_modulate.create_tween()
 		blue_tw.tween_property(time_modulate, "color", LIGHT_SOUL_BLUE, 1.0).set_trans(Tween.TRANS_SINE)
@@ -730,6 +834,9 @@ func _play_exhaustion_and_laura_soul_beat() -> void:
 	if laura_soul_anim != null:
 		laura_soul_anim.play(&"talk")
 	await DialogueManager.play_and_wait("stage5_bs3_laura_memory")
+	if GameState != null and GameState.laura_bond >= 3:
+		await DialogueManager.play_and_wait("stage5_bs3_laura_bond_high")
+		GameState.reduce_work_stress(2)
 	if laura_soul_anim != null:
 		laura_soul_anim.play(&"idle")
 
@@ -765,6 +872,8 @@ func _start_storm_calm_phase(reset_pos: bool) -> void:
 		player_anim.rotation_degrees = 0.0
 	if messy_papers != null:
 		messy_papers.hide()
+	if background != null:
+		background.texture = BG_OFFICE_EVENING
 	if time_modulate != null:
 		var calm_tw: Tween = time_modulate.create_tween()
 		calm_tw.tween_property(time_modulate, "color", LIGHT_CALM_AFTERNOON, 0.85).set_trans(Tween.TRANS_SINE)
@@ -789,9 +898,12 @@ func _start_storm_calm_phase(reset_pos: bool) -> void:
 		await Director.reset_camera(camera, player, 0.6)
 
 	await DialogueManager.play_and_wait("stage5_bs4_calm_start")
+	await _maybe_offer_calm_coffee_boost()
 
 	_set_hud_visible(true)
 	QuestManager.force_start_quest("stage5_1b_pilah_tugas", true)
+	if _calm_mc_hits > 0:
+		QuestManager.notify_object_interacted("s5_meja_raka_calm")
 	_configure_calm_spots()
 	_show_static_status(GameState.translate_key("UI_S5_CALM_STATUS", "Kerjakan tugas inti dengan tenang & beri batas wajar ke rekan."))
 	Director.busy = false
@@ -834,6 +946,8 @@ func _play_bs5_and_e1_transition() -> void:
 		await Director.focus_camera(camera, Vector2(360.0, 224.0), Vector2(1.40, 1.40), 0.55)
 	await _enter_boss_npc()
 	await DialogueManager.play_and_wait("stage5_bs5_boss_check")
+	if GameState != null and GameState.coworker_bond >= 3:
+		await DialogueManager.play_and_wait("stage5_bs5_bond_praise")
 	await _exit_boss_npc()
 
 	# Faint hand glow after BS-5, then MC lowers his hand without rewinding.
@@ -874,14 +988,17 @@ func _play_bs5_and_e1_transition() -> void:
 
 	GameState.set_flag("stage5_phase", 2)
 	GameState.set_flag("stage5_storm_done", true)
+	GameState.set_flag("stage5_returning_kos", true)
+	if _coffee_calm_bonus:
+		GameState.add_money(30000, "stage5_calm_bonus")
 	Director.busy = false
-	Director.change_room("res://node_2d.tscn", "SpawnFromStreet")
+	Director.change_room("res://levels/stage_1/street_scene.tscn", "SpawnFromOffice")
 
 # ---------------------------------------------------------------------------
 # Spot Interactions & Escalation
 # ---------------------------------------------------------------------------
 func _on_spot_interacted(_actor: Node2D, spot: Interactable) -> void:
-	if _resolving_sequence or _triage_active or GameState.is_input_locked() or _minigame_active or spot == null:
+	if _resolving_sequence or _triage_active or GameState.is_input_locked() or is_minigame_active() or spot == null:
 		return
 	if _storm_phase == 3:
 		await _handle_calm_spot(spot)
@@ -889,17 +1006,57 @@ func _on_spot_interacted(_actor: Node2D, spot: Interactable) -> void:
 		await _handle_storm_spot(spot)
 
 func _handle_storm_spot(spot: Interactable) -> void:
-	var speed: float = clampf(0.95 + float(_storm_completions) * 0.08, 0.95, 1.40)
-	var zone_w: float = clampf(0.25 - float(_storm_completions) * 0.015, 0.17, 0.25)
-	open_work_minigame(
-		GameState.translate_key(spot.display_name_key, spot.interactable_id),
-		1,
-		speed,
-		zone_w,
-		Callable(),
-		func() -> void:
-			await _on_storm_task_step(spot)
-	)
+	var c_time: float = clampf(5.0 - float(_storm_completions) * 0.4, 3.0, 5.0)
+	var desk_title: String = GameState.translate_key(spot.display_name_key, spot.interactable_id)
+	if spot == spot_dimas_desk or spot == spot_rekan_b_desk:
+		_open_office_typing(
+			desk_title + " — Ketik Cepat",
+			1,
+			c_time + 3.0,
+			"storm",
+			4000,
+			Callable(),
+			func() -> void:
+				await _on_storm_task_step(spot)
+		)
+	elif spot == spot_rina_desk or spot == spot_admin_desk:
+		_open_office_focus(
+			desk_title + " — Audit Cepat",
+			1,
+			1.20 + float(_storm_completions) * 0.08,
+			0.24,
+			"storm",
+			4000,
+			Callable(),
+			func() -> void:
+				await _on_storm_task_step(spot)
+		)
+	else:
+		_open_office_sort(
+			desk_title,
+			1,
+			c_time,
+			"storm",
+			4000,
+			Callable(),
+			func() -> void:
+				await _on_storm_task_step(spot)
+		)
+
+func get_storm_wave_dialogue_id(completion_num: int) -> String:
+	match completion_num:
+		1:
+			return "stage5_bs_req_wave1"
+		2:
+			return "stage5_bs_req_wave2"
+		3:
+			return "stage5_bs2_escalation_1"
+		4:
+			return "stage5_bs_req_wave4"
+		5:
+			return "stage5_bs_req_wave5"
+		_:
+			return "stage5_bs_req_wave6"
 
 func _on_storm_task_step(spot: Interactable) -> void:
 	if spot == spot_mc_desk or spot == spot_admin_desk:
@@ -909,28 +1066,48 @@ func _on_storm_task_step(spot: Interactable) -> void:
 
 	complete_storm_task_and_multiply(spot)
 
-	if _storm_completions == 3 and not _escalation_beat_shown:
+	var wave_dlg: String = get_storm_wave_dialogue_id(_storm_completions)
+	Director.busy = true
+	if _storm_completions == 3:
 		_escalation_beat_shown = true
-		Director.busy = true
-		await DialogueManager.play_and_wait("stage5_bs2_escalation_1")
-		Director.busy = false
-	elif _storm_completions >= 6:
+	await DialogueManager.play_and_wait(wave_dlg)
+
+	if _storm_completions >= 6:
 		await _play_exhaustion_and_laura_soul_beat()
+	else:
+		Director.busy = false
 
 func _handle_calm_spot(spot: Interactable) -> void:
 	if spot == spot_mc_desk and _calm_mc_hits < 2:
-		open_work_minigame(
-			GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka"),
-			maxi(1, 2 - _calm_mc_hits),
-			0.92,
-			0.28,
-			func() -> void:
-				_calm_mc_hits += 1
-				QuestManager.notify_object_interacted("s5_meja_raka_calm")
-				_configure_calm_spots(),
-			func() -> void:
-				await _check_calm_all_done()
-		)
+		if _calm_mc_hits == 0:
+			_open_office_sort(
+				GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka"),
+				2,
+				8.0,
+				"calm",
+				15000,
+				func() -> void:
+					_calm_mc_hits += 1
+					QuestManager.notify_object_interacted("s5_meja_raka_calm")
+					_configure_calm_spots(),
+				func() -> void:
+					await _check_calm_all_done()
+			)
+		else:
+			_open_office_focus(
+				GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka — Fokus Tenang"),
+				1,
+				1.05,
+				0.30,
+				"calm",
+				15000,
+				func() -> void:
+					_calm_mc_hits += 1
+					QuestManager.notify_object_interacted("s5_meja_raka_calm")
+					_configure_calm_spots(),
+				func() -> void:
+					await _check_calm_all_done()
+			)
 		return
 
 	if spot == spot_admin_desk and not _calm_admin_done:
@@ -948,6 +1125,11 @@ func _handle_calm_spot(spot: Interactable) -> void:
 		_calm_boundary_done = true
 		QuestManager.notify_object_interacted("s5_rekan_boundary")
 		await DialogueManager.play_and_wait("stage5_bs4_boundary")
+		if GameState != null and GameState.coworker_bond >= 2:
+			await DialogueManager.play_and_wait("stage5_bs4_bond_support")
+			_calm_mc_hits = mini(2, _calm_mc_hits + 1)
+			QuestManager.notify_object_interacted("s5_meja_raka_calm")
+			GameState.add_money(20000, "s5_coworker_support")
 		_configure_calm_spots()
 		Director.busy = false
 		await _check_calm_all_done()
@@ -993,7 +1175,7 @@ func _enter_boss_npc() -> void:
 	if boss_actor == null:
 		return
 	boss_actor.flip_h = false
-	boss_actor.position = Vector2(604.0, 240.0)
+	boss_actor.position = Vector2(604.0, 272.0)
 	boss_actor.modulate.a = 0.0
 	boss_actor.show()
 	boss_actor.play(&"idle_stand")
@@ -1018,6 +1200,8 @@ func _exit_boss_npc() -> void:
 func _reset_storm_round(phase_num: int) -> void:
 	_resolving_sequence = false
 	_storm_phase = phase_num
+	if background != null:
+		background.texture = BG_OFFICE_EVENING if phase_num == 3 else BG_OFFICE
 	_ambient_shake = 0.0
 	_pulse_shake_timer = 0.0
 	_base_red_alpha = 0.0
@@ -1130,3 +1314,101 @@ func _sync_extra_outfit() -> void:
 	var target: SpriteFrames = FORMAL_EXTRA_FRAMES if GameState.get_outfit() == "formal" else CASUAL_EXTRA_FRAMES
 	if extra_anim.sprite_frames != target:
 		extra_anim.sprite_frames = target
+
+func _maybe_offer_calm_coffee_boost() -> void:
+	if not GameState.has_item("kopi_traktiran", 1):
+		return
+	GameState.menu_active = true
+	var layer_ui: CanvasLayer = CanvasLayer.new()
+	layer_ui.layer = 26
+	add_child(layer_ui)
+
+	var sb_card: StyleBoxTexture = StyleBoxTexture.new()
+	sb_card.texture = PANEL_TEX
+	sb_card.texture_margin_left = 6
+	sb_card.texture_margin_top = 6
+	sb_card.texture_margin_right = 6
+	sb_card.texture_margin_bottom = 6
+	sb_card.content_margin_left = 10
+	sb_card.content_margin_top = 8
+	sb_card.content_margin_right = 10
+	sb_card.content_margin_bottom = 8
+
+	var sb_n: StyleBoxTexture = StyleBoxTexture.new()
+	sb_n.texture = BTN_NORMAL_TEX
+	sb_n.texture_margin_left = 8
+	sb_n.texture_margin_top = 4
+	sb_n.texture_margin_right = 6
+	sb_n.texture_margin_bottom = 4
+	sb_n.content_margin_left = 8
+	sb_n.content_margin_top = 4
+	sb_n.content_margin_right = 8
+	sb_n.content_margin_bottom = 4
+
+	var sb_a: StyleBoxTexture = StyleBoxTexture.new()
+	sb_a.texture = BTN_ACTIVE_TEX
+	sb_a.texture_margin_left = 8
+	sb_a.texture_margin_top = 4
+	sb_a.texture_margin_right = 6
+	sb_a.texture_margin_bottom = 4
+	sb_a.content_margin_left = 8
+	sb_a.content_margin_top = 4
+	sb_a.content_margin_right = 8
+	sb_a.content_margin_bottom = 4
+
+	var pnl: PanelContainer = PanelContainer.new()
+	pnl.set_anchors_preset(Control.PRESET_CENTER)
+	pnl.offset_left = -175
+	pnl.offset_top = -52
+	pnl.offset_right = 175
+	pnl.offset_bottom = 52
+	pnl.add_theme_stylebox_override("panel", sb_card)
+	layer_ui.add_child(pnl)
+
+	var vbox: VBoxContainer = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 5)
+	pnl.add_child(vbox)
+
+	var t_lbl: Label = Label.new()
+	t_lbl.text = "Traktir Kopi Dimas & Rina?"
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t_lbl.add_theme_font_override("font", FONT_BOLD)
+	t_lbl.add_theme_font_size_override("font_size", 9)
+	t_lbl.add_theme_color_override("font_color", Color(0.35, 0.16, 0.06, 1.0))
+	vbox.add_child(t_lbl)
+
+	var picked: Array[int] = [0]
+	for pair: Array in [
+		[1, "[1] Bagikan Kopi (-1 Tugas, +2 Bond, +Rp 30k Bonus)"],
+		[2, "[2] Fokus Kerja Tenang Saja"],
+	]:
+		var idx: int = int(pair[0])
+		var btn: Button = Button.new()
+		btn.text = String(pair[1])
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_font_override("font", FONT_REG)
+		btn.add_theme_font_size_override("font_size", 7)
+		btn.add_theme_color_override("font_color", Color(0.16, 0.11, 0.08, 1.0))
+		btn.add_theme_stylebox_override("normal", sb_n)
+		btn.add_theme_stylebox_override("hover", sb_a)
+		btn.add_theme_stylebox_override("pressed", sb_a)
+		btn.pressed.connect(func() -> void: picked[0] = idx)
+		vbox.add_child(btn)
+
+	while picked[0] == 0 and is_inside_tree():
+		if Input.is_action_just_pressed("choice_1"):
+			picked[0] = 1
+		elif Input.is_action_just_pressed("choice_2"):
+			picked[0] = 2
+		await get_tree().process_frame
+
+	layer_ui.queue_free()
+	GameState.menu_active = false
+	if picked[0] == 1 and GameState.remove_item("kopi_traktiran", 1):
+		GameState.add_coworker_bond(2)
+		_calm_mc_hits = mini(1, _calm_mc_hits + 1)
+		_coffee_calm_bonus = true
+		if dimas_actor != null:
+			Director.show_actor_emote(dimas_actor, "!")
+		if coworker_actor != null:
+			Director.show_actor_emote(coworker_actor, "!")

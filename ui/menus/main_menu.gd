@@ -17,6 +17,7 @@ extends Control
 @onready var start_header: Label = $MenuCard/Margin/StartSubmenu/StartHeader
 @onready var btn_new_game: Button = $MenuCard/Margin/StartSubmenu/BtnNewGame
 @onready var btn_load_game: Button = $MenuCard/Margin/StartSubmenu/BtnLoadGame
+@onready var btn_free_roam: Button = get_node_or_null("MenuCard/Margin/StartSubmenu/BtnFreeRoam") as Button
 @onready var start_status: Label = $MenuCard/Margin/StartSubmenu/StartStatus
 @onready var btn_start_back: Button = $MenuCard/Margin/StartSubmenu/BtnStartBack
 
@@ -101,15 +102,19 @@ func show_root() -> void:
 	_layout_card(Vector2(210.0, 120.0), 148.0)
 
 func show_start_submenu() -> void:
+	if _active_view != "start":
+		_play_ui_click()
 	_active_view = "start"
 	root_buttons.hide()
 	start_submenu.show()
 	load_slots_view.hide()
 	settings_view.hide()
 	_refresh_start_submenu()
-	_layout_card(Vector2(236.0, 146.0), 144.0)
+	_layout_card(Vector2(236.0, 168.0), 132.0)
 
 func show_load_slots() -> void:
+	if _active_view != "load":
+		_play_ui_click()
 	_active_view = "load"
 	root_buttons.hide()
 	start_submenu.hide()
@@ -120,6 +125,8 @@ func show_load_slots() -> void:
 	_layout_card(Vector2(370.0, 186.0), 108.0)
 
 func show_settings() -> void:
+	if _active_view != "settings":
+		_play_ui_click()
 	_active_view = "settings"
 	root_buttons.hide()
 	start_submenu.hide()
@@ -138,6 +145,8 @@ func _apply_localized_texts() -> void:
 	start_header.text = GameState.translate_key("UI_MENU_START_TITLE", "Pilih Mode Permainan")
 	btn_new_game.text = GameState.translate_key("UI_MENU_NEW_GAME", "Permainan Baru")
 	btn_load_game.text = GameState.translate_key("UI_MENU_LOAD_GAME", "Muat Permainan")
+	if btn_free_roam != null:
+		btn_free_roam.text = GameState.translate_key("UI_MENU_FREE_ROAM", "Jelajah Bebas")
 	btn_start_back.text = GameState.translate_key("UI_MENU_BACK", "Kembali")
 
 	load_header.text = GameState.translate_key("UI_LOAD_TITLE", "Muat Permainan")
@@ -160,6 +169,8 @@ func _style_controls() -> void:
 		btn_load_back, btn_reset_settings, btn_settings_back,
 	]:
 		MenuStyles.style_menu_button(b, 8)
+	if btn_free_roam != null:
+		MenuStyles.style_menu_button(btn_free_roam, 8)
 	MenuStyles.style_menu_button(btn_test_sfx, 7)
 
 	for lbl: Label in [start_header, load_header, settings_header]:
@@ -181,10 +192,18 @@ func _connect_signals() -> void:
 
 	btn_new_game.pressed.connect(_on_new_game_pressed)
 	btn_load_game.pressed.connect(show_load_slots)
-	btn_start_back.pressed.connect(show_root)
+	if btn_free_roam != null:
+		btn_free_roam.pressed.connect(_on_free_roam_pressed)
+	btn_start_back.pressed.connect(func() -> void:
+		_play_ui_click()
+		show_root()
+	)
 
 	btn_load_back.pressed.connect(show_start_submenu)
-	btn_settings_back.pressed.connect(show_root)
+	btn_settings_back.pressed.connect(func() -> void:
+		_play_ui_click()
+		show_root()
+	)
 	btn_reset_settings.pressed.connect(_on_reset_settings_pressed)
 	btn_test_sfx.pressed.connect(_on_test_sfx_pressed)
 
@@ -293,16 +312,27 @@ func _populate_load_slots() -> void:
 		slots_list.add_child(row)
 
 func _on_new_game_pressed() -> void:
+	_play_ui_click()
 	SaveManager.start_new_game()
 
+func _on_free_roam_pressed() -> void:
+	_play_ui_click()
+	SaveManager.start_free_roam()
+
 func _on_load_slot_pressed(slot: int) -> void:
+	_play_ui_click()
 	if not SaveManager.load_game(slot, true):
 		load_status.text = GameState.translate_key("UI_LOAD_FAILED", "Gagal memuat data dari Slot %d.") % slot
 
 func _on_delete_slot_pressed(slot: int) -> void:
+	_play_ui_click()
 	if SaveManager.delete_slot(slot):
 		load_status.text = GameState.translate_key("UI_SAVE_DELETED", "Slot %d dihapus.") % slot
 		_populate_load_slots()
+
+func _play_ui_click() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()

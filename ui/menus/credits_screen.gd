@@ -23,10 +23,13 @@ const CREDITS_SECTIONS: Array[Dictionary] = [
 @onready var motes_root: Node2D = $AmbientMotes
 @onready var hint_label: Label = $HintLabel
 @onready var end_panel: PanelContainer = $EndButtonsPanel
+@onready var ending_tag_label: Label = get_node_or_null("EndButtonsPanel/Margin/VBox/EndingTagLabel") as Label
+@onready var ending_title_label: Label = get_node_or_null("EndButtonsPanel/Margin/VBox/EndingTitleLabel") as Label
 @onready var quote_label: Label = $EndButtonsPanel/Margin/VBox/QuoteLabel
-@onready var btn_main_menu: Button = $EndButtonsPanel/Margin/VBox/BtnMainMenu
-@onready var btn_replay_credits: Button = $EndButtonsPanel/Margin/VBox/BtnReplayCredits
-@onready var btn_exit: Button = $EndButtonsPanel/Margin/VBox/BtnExit
+@onready var summary_label: Label = get_node_or_null("EndButtonsPanel/Margin/VBox/SummaryScroll/SummaryLabel") as Label
+@onready var btn_main_menu: Button = $EndButtonsPanel/Margin/VBox/ButtonsRow/BtnMainMenu
+@onready var btn_replay_credits: Button = $EndButtonsPanel/Margin/VBox/ButtonsRow/BtnReplayCredits
+@onready var btn_exit: Button = $EndButtonsPanel/Margin/VBox/ButtonsRow/BtnExit
 
 var _scrolling: bool = true
 var _finished: bool = false
@@ -42,11 +45,10 @@ func _ready() -> void:
 
 	end_panel.add_theme_stylebox_override("panel", MenuStyles.make_parchment_panel_style())
 	for b: Button in [btn_main_menu, btn_replay_credits, btn_exit]:
-		MenuStyles.style_menu_button(b, 8)
-	quote_label.add_theme_color_override("font_color", MenuStyles.INK_ACCENT)
+		MenuStyles.style_menu_button(b, 7)
 
+	_refresh_ending_summary()
 	hint_label.text = GameState.translate_key("CREDITS_HINT", "Tahan [Space] Percepat  •  [Esc] Lewati")
-	quote_label.text = GameState.translate_key("CREDITS_FINAL_QUOTE", "\"Tidak semua hal harus sempurna untuk tetap berarti.\"")
 	btn_main_menu.text = GameState.translate_key("CREDITS_BTN_MAIN_MENU", "Menu Utama")
 	btn_replay_credits.text = GameState.translate_key("CREDITS_BTN_REPLAY_CREDITS", "Putar Ulang Credits")
 	btn_exit.text = GameState.translate_key("CREDITS_BTN_EXIT", "Keluar Game")
@@ -103,10 +105,29 @@ func skip_to_end() -> void:
 	_finished = true
 	_scrolling = false
 	hint_label.hide()
+	_refresh_ending_summary()
 	end_panel.modulate.a = 0.0
 	end_panel.show()
 	var tw: Tween = create_tween()
 	tw.tween_property(end_panel, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+
+func _refresh_ending_summary() -> void:
+	var summary: Dictionary = GameState.get_journey_summary() if GameState != null else {}
+	var is_secret: bool = bool(summary.get("is_secret", false))
+	if ending_tag_label != null:
+		ending_tag_label.text = "★ SECRET ENDING TERBUKA ★" if is_secret else "ENDING YANG KAMU DAPATKAN"
+		var tag_col: Color = Color(0.72, 0.42, 0.04, 1.0) if is_secret else MenuStyles.INK_MUTED
+		ending_tag_label.add_theme_color_override("font_color", tag_col)
+	if ending_title_label != null:
+		ending_title_label.text = String(summary.get("title", "Tamat — Datang Apa Adanya"))
+		ending_title_label.add_theme_color_override("font_color", MenuStyles.INK_ACCENT)
+	if quote_label != null:
+		var custom_quote: String = String(summary.get("epilogue_quote", ""))
+		quote_label.text = custom_quote if not custom_quote.is_empty() else GameState.translate_key("CREDITS_FINAL_QUOTE", "\"Tidak semua hal harus sempurna untuk tetap berarti.\"")
+		quote_label.add_theme_color_override("font_color", MenuStyles.INK_DARK)
+	if summary_label != null:
+		summary_label.text = String(summary.get("desc", ""))
+		summary_label.add_theme_color_override("font_color", MenuStyles.INK_DARK)
 
 func _restart_scroll() -> void:
 	_finished = false

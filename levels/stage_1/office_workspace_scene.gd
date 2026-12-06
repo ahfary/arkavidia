@@ -47,7 +47,7 @@ func _ready() -> void:
 
 	await get_tree().create_timer(0.45).timeout
 	if camera != null:
-		await Director.focus_camera(camera, Vector2(268.0, 214.0), Vector2(1.62, 1.62), 0.95)
+		await Director.focus_camera(camera, Vector2(316.0, 214.0), Vector2(1.62, 1.62), 0.95)
 
 	await DialogueManager.play_and_wait("prolog_ending_future")
 
@@ -76,10 +76,10 @@ func _start_stage_1() -> void:
 		end_panel.hide()
 	await Director.play_timeskip_and_change_room(
 		"TIMESKIP_2_WEEKS",
-		"res://levels/stage_1/park_scene.tscn",
-		"BenchSpot",
+		"res://levels/stage_1/street_scene.tscn",
+		"SpawnFromOffice",
 		func() -> void:
-			GameState.start_stage_1(1)
+			GameState.start_stage_1(0)
 	)
 
 func _replay_prolog() -> void:

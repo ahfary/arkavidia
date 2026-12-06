@@ -71,10 +71,6 @@ text = "Simpan Permainan"
 layout_mode = 2
 text = "Muat Permainan"
 
-[node name="BtnTutorial" type="Button" parent="Root/CenterCard/Margin/MainPauseView"]
-layout_mode = 2
-text = "Tutorial"
-
 [node name="BtnMainMenu" type="Button" parent="Root/CenterCard/Margin/MainPauseView"]
 layout_mode = 2
 text = "Menu Utama"
@@ -106,32 +102,5 @@ theme_override_font_sizes/font_size = 7
 horizontal_alignment = 1
 
 [node name="BtnSlotsBack" type="Button" parent="Root/CenterCard/Margin/SlotsView"]
-layout_mode = 2
-text = "Kembali"
-
-[node name="TutorialView" type="VBoxContainer" parent="Root/CenterCard/Margin"]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="TutorialTitleLabel" type="Label" parent="Root/CenterCard/Margin/TutorialView"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_bold")
-theme_override_font_sizes/font_size = 9
-text = "Tutorial & Kontrol"
-horizontal_alignment = 1
-
-[node name="Scroll" type="ScrollContainer" parent="Root/CenterCard/Margin/TutorialView"]
-custom_minimum_size = Vector2(0, 146)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="TutorialContent" type="VBoxContainer" parent="Root/CenterCard/Margin/TutorialView/Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 5
-
-[node name="BtnTutorialBack" type="Button" parent="Root/CenterCard/Margin/TutorialView"]
 layout_mode = 2
 text = "Kembali"

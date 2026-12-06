@@ -7,11 +7,12 @@ extends CanvasLayer
 @onready var timer_panel: PanelContainer = $Root/TimerPanel
 @onready var timer_label: Label = $Root/TimerPanel/Margin/TimerLabel
 @onready var bag_panel: PanelContainer = $Root/TopRightPanel
+@onready var money_label: Label = get_node_or_null("Root/TopRightPanel/Margin/VBox/MoneyLabel") as Label
 @onready var bag_label: Label = $Root/TopRightPanel/Margin/VBox/BagLabel
+@onready var buff_label: Label = get_node_or_null("Root/TopRightPanel/Margin/VBox/BuffLabel") as Label
 @onready var skill_label: Label = get_node_or_null("Root/TopRightPanel/Margin/VBox/SkillLabel") as Label
 @onready var dash_skill_label: Label = get_node_or_null("Root/TopRightPanel/Margin/VBox/DashSkillLabel") as Label
 @onready var restart_hint_label: Label = $Root/TopRightPanel/Margin/VBox/RestartHintLabel
-@onready var controls_hint: Label = $Root/ControlsHint
 @onready var toast_panel: PanelContainer = $Root/ToastPanel
 @onready var toast_label: Label = $Root/ToastPanel/Margin/ToastLabel
 
@@ -22,7 +23,6 @@ func _ready() -> void:
 	toast_panel.hide()
 	toast_panel.modulate.a = 0.0
 	restart_hint_label.text = GameState.translate_key("UI_RESTART_HINT", "[F5] Ulang")
-	_refresh_controls_hint()
 
 	QuestManager.quests_changed.connect(_refresh_quests)
 	QuestManager.quest_started.connect(_on_quest_started)
@@ -31,19 +31,21 @@ func _ready() -> void:
 	QuestManager.quest_failed.connect(_on_quest_failed)
 	QuestManager.quest_timer_updated.connect(_on_timer_updated)
 	GameState.inventory_changed.connect(_on_inventory_changed)
+	GameState.money_changed.connect(_on_money_changed)
+	GameState.buff_changed.connect(_on_buff_changed)
+	GameState.economy_stat_changed.connect(_on_economy_stat_changed)
 	GameState.skill_unlocked.connect(_on_skill_unlocked)
 	GameState.skill_locked.connect(_on_skill_locked)
 	GameState.dev_mode_changed.connect(_on_dev_mode_changed)
 	GameState.outfit_changed.connect(_on_outfit_changed)
-	DialogueManager.dialogue_started.connect(_on_dialogue_toggled)
-	DialogueManager.dialogue_finished.connect(_on_dialogue_toggled)
 
 	_refresh_quests()
+	_refresh_money()
 	_refresh_inventory()
+	_refresh_buffs()
 	_refresh_skill_status()
 
 func _process(_delta: float) -> void:
-	controls_hint.visible = not DialogueManager.is_dialogue_open()
 	_refresh_timer_pause_state()
 	_refresh_skill_status()
 
@@ -110,7 +112,8 @@ func _refresh_quests() -> void:
 		var title_txt: String = GameState.translate_key(quest.title_key, quest.id)
 		if not quest.stage_tag.is_empty():
 			title_txt = "%s • %s" % [quest.stage_tag, title_txt]
-		var title_lbl: Label = _make_label(title_txt, Color(1.0, 0.85, 0.42, 1.0))
+		var title_col: Color = Color(0.56, 0.88, 1.0, 1.0) if QuestManager.is_tutorial_quest(quest.id) else Color(1.0, 0.85, 0.42, 1.0)
+		var title_lbl: Label = _make_label(title_txt, title_col)
 		quest_list_box.add_child(title_lbl)
 
 		if progress.status == QuestProgress.Status.READY_TO_TURN_IN:
@@ -242,11 +245,49 @@ func _on_timer_updated(quest_id: String, _remaining: float, _limit: float) -> vo
 func _on_inventory_changed(_item_id: String, _new_count: int) -> void:
 	_refresh_inventory()
 
-func _on_dialogue_toggled(_dialogue_id: String) -> void:
-	controls_hint.visible = not DialogueManager.is_dialogue_open()
+func _refresh_money() -> void:
+	if money_label == null:
+		return
+	var wallet_str: String = GameState.format_rupiah(GameState.get_money())
+	if bool(GameState.get_flag("beta_free_roam", false)):
+		money_label.text = "%s | H%d | E:%d/%d" % [wallet_str, GameState.day_number, GameState.get_energy(), GameState.get_max_energy()]
+	else:
+		money_label.text = "%s | E:%d" % [wallet_str, GameState.get_energy()]
+
+func _on_economy_stat_changed(_stat_name: String, _new_val: int) -> void:
+	_refresh_money()
+
+func _refresh_buffs() -> void:
+	if buff_label == null:
+		return
+	var active: Array[String] = []
+	if GameState.has_buff("kopi_instan"):
+		active.append("Kopi")
+	if GameState.has_buff("fokus_tajam"):
+		active.append("Fokus Tajam")
+	if GameState.has_buff("percaya_diri"):
+		active.append("Percaya Diri")
+	if GameState.has_buff("bangun_segar"):
+		active.append("Bangun Segar")
+	if GameState.has_buff("tahan_banting"):
+		active.append("Tahan Banting")
+	if not active.is_empty():
+		buff_label.text = "Buff: " + ", ".join(active)
+		buff_label.show()
+	else:
+		buff_label.hide()
+
+func _on_money_changed(_new_amount: int, delta: int) -> void:
+	_refresh_money()
+	if delta > 0:
+		_show_toast("+" + GameState.format_rupiah(delta), Color(0.14, 0.48, 0.22, 1.0))
+	elif delta < 0:
+		_show_toast("-" + GameState.format_rupiah(absi(delta)), Color(0.55, 0.32, 0.08, 1.0))
+
+func _on_buff_changed(_buff_id: String, _active: bool) -> void:
+	_refresh_buffs()
 
 func _on_skill_unlocked(skill_id: String) -> void:
-	_refresh_controls_hint()
 	_refresh_skill_status()
 	if skill_id == "run":
 		_show_toast(
@@ -265,11 +306,9 @@ func _on_skill_unlocked(skill_id: String) -> void:
 		)
 
 func _on_skill_locked(_skill_id: String) -> void:
-	_refresh_controls_hint()
 	_refresh_skill_status()
 
 func _on_dev_mode_changed(enabled: bool) -> void:
-	_refresh_controls_hint()
 	_refresh_skill_status()
 	if enabled:
 		_show_toast(
@@ -293,16 +332,6 @@ func _on_outfit_changed(outfit_id: String) -> void:
 			GameState.translate_key("TOAST_OUTFIT_CASUAL", "Berganti ke pakaian santai"),
 			Color(0.45, 0.32, 0.16, 1.0)
 		)
-
-func _refresh_controls_hint() -> void:
-	if GameState.is_dev_mode():
-		controls_hint.text = GameState.translate_key("UI_DEV_CONTROLS", "[DEV] [WASD] Gerak   [Shift] Lari   [R] Dash   [Q] Fokus   [E] Interaksi   [P] Dev")
-	elif GameState.has_skill("dash"):
-		controls_hint.text = GameState.translate_key("UI_COMBAT_CONTROLS", "[WASD] Gerak   [Space] Serang   [R] Dash   [Q] Fokus   [E] Interaksi   [F5] Ulang")
-	elif GameState.can_run() or SkillManager.is_skill_unlocked("hyper_focus"):
-		controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak   [Shift] Lari   [Q] Fokus   [E] Interaksi   [F5] Ulang")
-	else:
-		controls_hint.text = GameState.translate_key("UI_BASIC_CONTROLS", "[WASD] Gerak   [E] Interaksi   [F5] Ulang   [P] Dev Tool")
 
 func _refresh_skill_status() -> void:
 	_update_skill_label(

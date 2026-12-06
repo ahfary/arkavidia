@@ -369,18 +369,49 @@ position = Vector2(360, 272)
 walk_speed = 46.0
 patrol_offset = Vector2(320, 0)
 start_progress = 0.2
+npc_variant = 0
 
 [node name="Pejalan2" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
 position = Vector2(1140, 268)
 walk_speed = 54.0
 patrol_offset = Vector2(-340, 0)
 start_progress = 0.4
+npc_variant = 1
 
 [node name="Pejalan3" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
 position = Vector2(1380, 276)
 walk_speed = 48.0
 patrol_offset = Vector2(340, 0)
 start_progress = 0.1
+npc_variant = 2
+
+[node name="Pejalan4" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
+position = Vector2(840, 274)
+walk_speed = 44.0
+patrol_offset = Vector2(-260, 0)
+pause_duration = 0.5
+start_progress = 0.35
+npc_variant = 3
+
+[node name="Pejalan5" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
+position = Vector2(1780, 270)
+walk_speed = 50.0
+patrol_offset = Vector2(-300, 0)
+pause_duration = 0.4
+start_progress = 0.25
+npc_variant = 4
+
+[node name="WargaKantor" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
+position = Vector2(1655, 266)
+patrol_offset = Vector2(0, 0)
+npc_variant = 5
+default_flip_h = true
+
+[node name="WargaKafe" parent="PassingNPCs" instance=ExtResource("9_pnpc")]
+position = Vector2(1225, 268)
+patrol_offset = Vector2(0, 0)
+npc_variant = 6
+default_flip_h = false
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." groups=["player"]]
 position = Vector2(85, 274)

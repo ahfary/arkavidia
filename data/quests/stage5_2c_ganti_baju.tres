@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_s5_2c_wardrobe"]
+script = ExtResource("2_qobj")
+id = "ganti_baju_s5"
+description_key = "OBJ_S5_2C_WARDROBE"
+type = 2
+target_id = "lemari"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_s5_2c_exit"]
+script = ExtResource("2_qobj")
+id = "keluar_kafe_s5"
+description_key = "OBJ_S5_2C_EXIT"
+type = 2
+target_id = "pintu_keluar_s5_rewind"
+required_count = 1
+prerequisite_ids = Array[String](["ganti_baju_s5"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage5_2c_ganti_baju"
+title_key = "QUEST_S5_2C_TITLE"
+description_key = "QUEST_S5_2C_DESC"
+stage_tag = "Stage 5-3"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_s5_2c_wardrobe"), SubResource("Resource_s5_2c_exit")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

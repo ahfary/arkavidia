@@ -7,6 +7,8 @@ const BAR_SIZE: float = 90.0
 const EMOTE_FONT: FontFile = preload("res://assets/fonts/Silkscreen-Bold.ttf")
 const EMOTE_HEAD_OFFSET: float = -112.0
 const EMOTE_FADE_TIME: float = 0.45
+const TUTORIAL_HIGHLIGHT_SCRIPT = preload("res://core/interaction/tutorial_area_highlight.gd")
+const TUTORIAL_HIGHLIGHT_NODE_NAME: String = "TutorialAreaHighlight"
 
 @onready var fade: ColorRect = $Fade
 @onready var timeskip_label: Label = get_node_or_null("TimeskipLabel") as Label
@@ -27,6 +29,7 @@ var next_spawn: String = ""
 var _location_tween: Tween = null
 var _time_travel_flash_active: bool = false
 var _time_travel_going_past: bool = true
+var _tutorial_pan_seq: int = 0
 
 func _ready() -> void:
 	if location_banner != null:
@@ -39,6 +42,8 @@ func change_room(path: String, spawn: String) -> void:
 		return
 	busy = true
 	next_spawn = spawn
+	if AudioManager != null:
+		AudioManager.stop_looping_sfx()
 	hide_location_banner()
 	var t: Tween = create_tween()
 	t.tween_property(fade, "modulate:a", 1.0, 0.3)
@@ -50,6 +55,8 @@ func play_timeskip_and_change_room(text_key: String, path: String, spawn: String
 		return
 	busy = true
 	next_spawn = spawn
+	if AudioManager != null:
+		AudioManager.stop_looping_sfx()
 	hide_location_banner()
 	var t_out: Tween = create_tween()
 	t_out.tween_property(fade, "modulate:a", 1.0, 0.45)
@@ -83,6 +90,8 @@ func change_room_time_travel(
 	next_spawn = spawn
 	_time_travel_flash_active = true
 	_time_travel_going_past = going_to_past
+	if AudioManager != null:
+		AudioManager.stop_looping_sfx()
 	hide_location_banner()
 
 	await play_time_travel_surge(going_to_past)
@@ -138,7 +147,14 @@ func play_time_travel_surge(going_to_past: bool = true) -> void:
 		await t_flash.finished
 	_clear_time_particles()
 
-func fade_in() -> void:
+func fade_out(duration: float = 0.3) -> void:
+	if fade == null:
+		return
+	var t_fade: Tween = create_tween()
+	t_fade.tween_property(fade, "modulate:a", 1.0, maxf(0.05, duration))
+	await t_fade.finished
+
+func fade_in(duration: float = 0.3) -> void:
 	if _time_travel_flash_active:
 		_time_travel_flash_active = false
 		_ensure_time_overlays()
@@ -170,7 +186,7 @@ func fade_in() -> void:
 		return
 
 	var t_fade: Tween = create_tween()
-	t_fade.tween_property(fade, "modulate:a", 0.0, 0.3)
+	t_fade.tween_property(fade, "modulate:a", 0.0, maxf(0.05, duration))
 	await t_fade.finished
 
 func is_time_travel_active() -> bool:
@@ -324,6 +340,95 @@ func _kill_camera_tween(camera: Camera2D) -> void:
 	if prev_tw != null and prev_tw.is_valid():
 		prev_tw.kill()
 	camera.remove_meta("_cam_tween")
+
+func set_tutorial_highlight(target: Node2D, enabled: bool, options: Dictionary = {}) -> Node2D:
+	if target == null or not is_instance_valid(target):
+		return null
+	var existing: Node2D = target.get_node_or_null(TUTORIAL_HIGHLIGHT_NODE_NAME) as Node2D
+	if not enabled:
+		if existing != null:
+			target.remove_child(existing)
+			existing.queue_free()
+		return null
+	if existing == null:
+		existing = TUTORIAL_HIGHLIGHT_SCRIPT.new() as Node2D
+		existing.name = TUTORIAL_HIGHLIGHT_NODE_NAME
+		target.add_child(existing)
+		existing.call("auto_fit_to_parent", target)
+	if not options.is_empty():
+		existing.call("configure", options)
+	return existing
+
+func has_tutorial_highlight(target: Node2D) -> bool:
+	return target != null and is_instance_valid(target) and target.get_node_or_null(TUTORIAL_HIGHLIGHT_NODE_NAME) != null
+
+func clear_all_tutorial_highlights(root: Node = null) -> void:
+	var search_root: Node = root
+	if search_root == null and get_tree() != null:
+		search_root = get_tree().current_scene
+	if search_root == null:
+		return
+	var to_free: Array[Node] = []
+	_collect_tutorial_highlights(search_root, to_free)
+	for node: Node in to_free:
+		if node.get_parent() != null:
+			node.get_parent().remove_child(node)
+		node.queue_free()
+
+func _collect_tutorial_highlights(node: Node, out: Array[Node]) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	if node.name == TUTORIAL_HIGHLIGHT_NODE_NAME:
+		out.append(node)
+		return
+	for child: Node in node.get_children():
+		_collect_tutorial_highlights(child, out)
+
+func cancel_tutorial_camera_pan(camera: Camera2D) -> void:
+	_tutorial_pan_seq += 1
+	if camera != null and is_instance_valid(camera):
+		camera.set_meta("_tut_pan_id", _tutorial_pan_seq)
+		_kill_camera_tween(camera)
+
+func pan_camera_to_destination(
+	camera: Camera2D,
+	destination: Vector2,
+	follow_node: Node2D = null,
+	zoom: Vector2 = Vector2(1.52, 1.52),
+	pan_duration: float = 0.65,
+	hold_duration: float = 0.75,
+	return_duration: float = 0.60,
+	lock_input: bool = false
+) -> void:
+	if camera == null or not is_instance_valid(camera) or not camera.is_inside_tree():
+		return
+	_tutorial_pan_seq += 1
+	var pan_id: int = _tutorial_pan_seq
+	camera.set_meta("_tut_pan_id", pan_id)
+
+	var took_busy: bool = lock_input and not busy
+	if took_busy:
+		busy = true
+
+	await focus_camera(camera, destination, zoom, pan_duration)
+	if not is_instance_valid(camera) or not camera.is_inside_tree() or int(camera.get_meta("_tut_pan_id", -1)) != pan_id:
+		if took_busy:
+			busy = false
+		return
+
+	if hold_duration > 0.0:
+		var tree: SceneTree = get_tree()
+		if tree != null:
+			await tree.create_timer(hold_duration).timeout
+		if not is_instance_valid(camera) or not camera.is_inside_tree() or int(camera.get_meta("_tut_pan_id", -1)) != pan_id:
+			if took_busy:
+				busy = false
+			return
+
+	var valid_follow: Node2D = follow_node if (follow_node != null and is_instance_valid(follow_node)) else null
+	await reset_camera(camera, valid_follow, return_duration)
+	if took_busy:
+		busy = false
 
 func show_actor_emote(actor: Node2D, symbol: String, duration: float = 1.6) -> void:
 	if actor == null or not is_instance_valid(actor):

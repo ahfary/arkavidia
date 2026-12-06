@@ -100,40 +100,74 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -82.0
-offset_right = 150.0
-offset_bottom = 82.0
+offset_left = -245.0
+offset_top = -138.0
+offset_right = 245.0
+offset_bottom = 138.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="EndButtonsPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="VBox" type="VBoxContainer" parent="EndButtonsPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 5
+
+[node name="EndingTagLabel" type="Label" parent="EndButtonsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 7
+text = "ENDING YANG KAMU DAPATKAN"
+horizontal_alignment = 1
+
+[node name="EndingTitleLabel" type="Label" parent="EndButtonsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 9
+text = "Tamat — Datang Apa Adanya"
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="QuoteLabel" type="Label" parent="EndButtonsPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("4_bold")
-theme_override_font_sizes/font_size = 8
+theme_override_fonts/font = ExtResource("3_reg")
+theme_override_font_sizes/font_size = 7
 text = "\"Tidak semua hal harus sempurna untuk tetap berarti.\""
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="BtnMainMenu" type="Button" parent="EndButtonsPanel/Margin/VBox"]
+[node name="SummaryScroll" type="ScrollContainer" parent="EndButtonsPanel/Margin/VBox"]
 layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SummaryLabel" type="Label" parent="EndButtonsPanel/Margin/VBox/SummaryScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_reg")
+theme_override_font_sizes/font_size = 7
+text = ""
+autowrap_mode = 2
+
+[node name="ButtonsRow" type="HBoxContainer" parent="EndButtonsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnMainMenu" type="Button" parent="EndButtonsPanel/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Menu Utama"
 
-[node name="BtnReplayCredits" type="Button" parent="EndButtonsPanel/Margin/VBox"]
+[node name="BtnReplayCredits" type="Button" parent="EndButtonsPanel/Margin/VBox/ButtonsRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Putar Ulang Credits"
 
-[node name="BtnExit" type="Button" parent="EndButtonsPanel/Margin/VBox"]
+[node name="BtnExit" type="Button" parent="EndButtonsPanel/Margin/VBox/ButtonsRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Keluar Game"

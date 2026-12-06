@@ -71,6 +71,8 @@ func _collect(actor: Node2D) -> void:
 		marker_label.hide()
 
 	GameState.add_item(item_id, amount)
+	if AudioManager != null:
+		AudioManager.play_sfx_id("pickup", -3.0, 0.06)
 	if not flag_on_collect.is_empty():
 		GameState.set_flag(flag_on_collect, true)
 

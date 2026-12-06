@@ -296,5 +296,14 @@
         "text": "DLG_S2_5_MC_3"
       }
     ]
+  },
+  "stage2_street_go_kos": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S2_STREET_GO_KOS"
+      }
+    ]
   }
 }

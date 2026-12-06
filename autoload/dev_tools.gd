@@ -36,6 +36,11 @@ const STAGE_PRESETS: Array[Dictionary] = [
 	{"id": "stage5_2", "label": "Stage 5-2 - Home Rest & Text", "scene": "res://node_2d.tscn", "spawn": "SpawnFromStreet", "stage": 5, "phase": 2},
 	{"id": "stage5_3", "label": "Stage 5-3 - Rush to Cafe (E2)", "scene": "res://levels/stage_1/street_scene.tscn", "spawn": "SpawnFromBedroom", "stage": 5, "phase": 3},
 	{"id": "stage5_4", "label": "Stage 5-4 - Cafe Ending (E3/E4)", "scene": "res://levels/stage_4/stage4_cafe_scene.tscn", "spawn": "SpawnDoor", "stage": 5, "phase": 4},
+	{"id": "beta_street_hub", "label": "BETA - Street Hub (Shop/Kasir/Barista)", "scene": "res://levels/stage_1/street_scene.tscn", "spawn": "SpawnFromBedroom", "stage": -1, "phase": 0},
+	{"id": "beta_park_patrol", "label": "BETA - Park Patrol (Cari Copet)", "scene": "res://levels/stage_1/park_scene.tscn", "spawn": "SpawnFromStreet", "stage": -2, "phase": 0},
+	{"id": "beta_alley_tactical", "label": "BETA - Alley (Koin Stealth + Perban)", "scene": "res://levels/stage_2/stage2_alley_scene.tscn", "spawn": "SpawnLeft", "stage": 2, "phase": 4},
+	{"id": "beta_cafe_gift", "label": "BETA - Cafe Date (Gift + Cash)", "scene": "res://levels/stage_4/stage4_cafe_scene.tscn", "spawn": "SpawnDoor", "stage": 4, "phase": 3},
+	{"id": "beta_stage1_shop", "label": "BETA - Stage 1-6 Minimarket Reserve (Rp 30k)", "scene": "res://levels/stage_1/street_scene.tscn", "spawn": "SpawnFromBedroom", "stage": 1, "phase": 6},
 ]
 
 var _root: Control = null
@@ -118,6 +123,14 @@ func jump_to_stage(preset_id: String) -> bool:
 	_prev_menu_active = false
 	_root.hide()
 
+	var phone: Node = get_node_or_null("/root/PhoneMenu")
+	if phone != null and bool(phone.call("is_open")):
+		phone.call("close_phone")
+	if PauseMenu != null and PauseMenu.is_open():
+		PauseMenu.close_pause()
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		tree.paused = false
 	if DialogueManager != null:
 		DialogueManager.close_dialogue()
 	if TimeManager != null:
@@ -218,6 +231,46 @@ func _apply_stage_preset(preset: Dictionary) -> void:
 		GameState.set_flag("street_cutscene_done", true)
 		return
 
+	if preset_id == "beta_street_hub":
+		GameState.reset_run_state(true)
+		if QuestManager != null:
+			QuestManager.reset_all_quests()
+		GameState.set_flag("beta_free_roam", true)
+		GameState.unlock_skill("run")
+		GameState.unlock_skill("dash")
+		GameState.unlock_skill("hyper_focus")
+		GameState.set_money(150000)
+		return
+
+	if preset_id == "beta_park_patrol":
+		GameState.reset_run_state(true)
+		if QuestManager != null:
+			QuestManager.reset_all_quests()
+		GameState.set_flag("beta_free_roam", true)
+		GameState.unlock_skill("run")
+		GameState.unlock_skill("dash")
+		GameState.unlock_skill("hyper_focus")
+		return
+
+	if preset_id == "beta_alley_tactical":
+		GameState.start_stage_2(4, false)
+		GameState.unlock_skill("hyper_focus")
+		GameState.add_item("koin_pancing", 2)
+		GameState.add_item("perban_tangan", 1)
+		GameState.add_item("kopi_instan", 1)
+		return
+
+	if preset_id == "beta_cafe_gift":
+		GameState.start_stage_4(3)
+		GameState.set_money(120000)
+		GameState.add_item("hadiah_laura", 1)
+		return
+
+	if preset_id == "beta_stage1_shop":
+		GameState.start_stage_1(6)
+		GameState.set_money(30000)
+		return
+
 	if stage_num == 1:
 		GameState.start_stage_1(phase_num)
 	elif stage_num == 2:
@@ -302,6 +355,14 @@ func _build_ui() -> void:
 	var title_lbl: Label = _make_label("DEV TOOL [P]", FONT_BOLD, 10, Color(1.0, 0.88, 0.48, 1.0))
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title_lbl)
+
+	var money_btn: Button = _make_button("+Rp 100k", 7, Color(0.75, 1.0, 0.72, 1.0))
+	money_btn.pressed.connect(func() -> void:
+		if GameState != null:
+			GameState.add_money(100000, "devtools")
+			_set_status("Wallet: " + GameState.format_rupiah(GameState.get_money()))
+	)
+	header.add_child(money_btn)
 
 	var close_btn: Button = _make_button("[X]", 7, Color(0.98, 0.72, 0.72, 1.0))
 	close_btn.pressed.connect(close_menu)

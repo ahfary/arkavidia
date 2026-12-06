@@ -22,15 +22,15 @@ const CHOICE_ACTIVE_TEX: Texture2D = preload("res://assets/ui/choice_button_acti
 const PORTRAIT_ATLASES: Dictionary = {
 	"mc": {
 		"path": "res://assets/sprites/characters/protagonist_interview_spritesheet.png",
-		"region": Rect2(16, 4, 32, 32),
+		"region": Rect2(14, 4, 34, 34),
 	},
 	"mc_worried": {
 		"path": "res://assets/sprites/characters/protagonist_interview_spritesheet.png",
-		"region": Rect2(16, 4, 32, 32),
+		"region": Rect2(14, 4, 34, 34),
 	},
 	"boss": {
-		"path": "res://assets/sprites/characters/npc_boss_revised.png",
-		"region": Rect2(14, 6, 32, 32),
+		"path": "res://assets/sprites/characters/npc_hrd.png",
+		"region": Rect2(14, 4, 34, 34),
 	},
 	"butterfly": {
 		"path": "res://assets/sprites/characters/entity_angel_butterfly_spritesheet.png",
@@ -70,7 +70,7 @@ const PORTRAIT_ATLASES: Dictionary = {
 	},
 	"atasan": {
 		"path": "res://assets/sprites/characters/npc_boss_revised.png",
-		"region": Rect2(14, 6, 32, 32),
+		"region": Rect2(14, 4, 34, 34),
 	},
 	"rekan_b": {
 		"path": "res://assets/sprites/characters/npc_street_pedestrians.png",
@@ -94,6 +94,10 @@ var _arrow_frame: int = 0
 
 func _ready() -> void:
 	hide_box()
+
+func _exit_tree() -> void:
+	if AudioManager != null:
+		AudioManager.set_typing_loop_active(false)
 
 func _process(delta: float) -> void:
 	if not _is_showing:
@@ -125,6 +129,8 @@ func _process(delta: float) -> void:
 		body_label.text = _full_text
 		body_label.visible_characters = 0
 		_visible_float = 0.0
+		if AudioManager != null:
+			AudioManager.set_typing_loop_active(true, "typewriter")
 		if delta <= 0.0001:
 			return
 	var speed: float = 4.0 if _full_text == "..." else chars_per_second
@@ -134,6 +140,22 @@ func _process(delta: float) -> void:
 	if target_chars >= _full_text.length():
 		_finish_typing()
 
+func _input(event: InputEvent) -> void:
+	if not _is_showing or not _choices.is_empty():
+		return
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			get_viewport().set_input_as_handled()
+			if _typing or _pre_delay_remaining > 0.0:
+				_pre_delay_remaining = 0.0
+				_pre_delay_total = 0.0
+				_finish_typing()
+			else:
+				if AudioManager != null:
+					AudioManager.play_sfx_id("ui_click", -7.0, 0.04)
+				advance_requested.emit()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _is_showing:
 		return
@@ -141,14 +163,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _typing and not _choices.is_empty():
 		if event.is_action_pressed("choice_1") and _choices.size() >= 1:
 			get_viewport().set_input_as_handled()
+			if AudioManager != null:
+				AudioManager.play_sfx_id("ui_click", -7.0, 0.04)
 			choice_selected.emit(0)
 			return
 		if event.is_action_pressed("choice_2") and _choices.size() >= 2:
 			get_viewport().set_input_as_handled()
+			if AudioManager != null:
+				AudioManager.play_sfx_id("ui_click", -7.0, 0.04)
 			choice_selected.emit(1)
 			return
 		if event.is_action_pressed("choice_3") and _choices.size() >= 3:
 			get_viewport().set_input_as_handled()
+			if AudioManager != null:
+				AudioManager.play_sfx_id("ui_click", -7.0, 0.04)
 			choice_selected.emit(2)
 			return
 
@@ -164,11 +192,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pre_delay_total = 0.0
 			_finish_typing()
 		elif _choices.is_empty():
+			if AudioManager != null:
+				AudioManager.play_sfx_id("ui_click", -7.0, 0.04)
 			advance_requested.emit()
 
 func show_line(speaker: String, text: String, portrait_id: String, choices: Array[String], pre_delay: float = 0.0) -> void:
 	_is_showing = true
-	$Root.visible = true
+	if has_node("Root"):
+		$Root.visible = true
+		$Root.mouse_filter = Control.MOUSE_FILTER_STOP
 	speaker_label.text = speaker
 	speaker_label.visible = not speaker.is_empty()
 
@@ -185,9 +217,13 @@ func show_line(speaker: String, text: String, portrait_id: String, choices: Arra
 	if _pre_delay_remaining > 0.0:
 		body_label.text = "."
 		body_label.visible_characters = -1
+		if AudioManager != null:
+			AudioManager.set_typing_loop_active(false)
 	else:
 		body_label.text = _full_text
 		body_label.visible_characters = 0
+		if _typing and AudioManager != null:
+			AudioManager.set_typing_loop_active(true, "typewriter")
 	hint_label.text = GameState.translate_key("UI_DIALOGUE_SKIP", "[Space / E] Lewati")
 	hint_label.visible = true
 	if continue_arrow != null:
@@ -199,6 +235,8 @@ func show_line(speaker: String, text: String, portrait_id: String, choices: Arra
 func hide_box() -> void:
 	_is_showing = false
 	_typing = false
+	if AudioManager != null:
+		AudioManager.set_typing_loop_active(false)
 	_pre_delay_remaining = 0.0
 	_pre_delay_total = 0.0
 	_choices.clear()
@@ -207,9 +245,12 @@ func hide_box() -> void:
 		continue_arrow.visible = false
 	if has_node("Root"):
 		$Root.visible = false
+		$Root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _finish_typing() -> void:
 	_typing = false
+	if AudioManager != null:
+		AudioManager.set_typing_loop_active(false)
 	_pre_delay_remaining = 0.0
 	_pre_delay_total = 0.0
 	body_label.text = _full_text
@@ -245,7 +286,11 @@ func _create_choice_button(index: int, label_text: String, normal_style: StyleBo
 	btn.add_theme_stylebox_override("normal", normal_style)
 	btn.add_theme_stylebox_override("hover", active_style)
 	btn.add_theme_stylebox_override("pressed", active_style)
-	btn.pressed.connect(func() -> void: choice_selected.emit(index))
+	btn.pressed.connect(func() -> void:
+		if AudioManager != null:
+			AudioManager.play_sfx_id("ui_click", -7.0, 0.04)
+		choice_selected.emit(index)
+	)
 	return btn
 
 func _make_choice_style(tex: Texture2D) -> StyleBoxTexture:

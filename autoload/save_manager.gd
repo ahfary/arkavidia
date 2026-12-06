@@ -144,6 +144,11 @@ func load_game(slot: int, change_scene: bool = true) -> bool:
 		push_warning("SaveManager: Invalid scene_path '%s' in slot %d" % [scene_path, clamped])
 		return false
 
+	var phone: Node = get_node_or_null("/root/PhoneMenu")
+	if phone != null and bool(phone.call("is_open")):
+		phone.call("close_phone")
+	if PauseMenu != null and PauseMenu.is_open():
+		PauseMenu.close_pause()
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = false
@@ -151,6 +156,8 @@ func load_game(slot: int, change_scene: bool = true) -> bool:
 		DialogueManager.close_dialogue()
 	if TimeManager != null:
 		TimeManager.deactivate_slow_mo()
+	if SkillManager != null:
+		SkillManager.reset_skills()
 	GameState.menu_active = false
 	GameState.minigame_active = false
 
@@ -193,6 +200,11 @@ func delete_slot(slot: int) -> bool:
 	return true
 
 func start_new_game() -> void:
+	var phone: Node = get_node_or_null("/root/PhoneMenu")
+	if phone != null and bool(phone.call("is_open")):
+		phone.call("close_phone")
+	if PauseMenu != null and PauseMenu.is_open():
+		PauseMenu.close_pause()
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = false
@@ -200,6 +212,8 @@ func start_new_game() -> void:
 		DialogueManager.close_dialogue()
 	if TimeManager != null:
 		TimeManager.deactivate_slow_mo()
+	if SkillManager != null:
+		SkillManager.reset_skills()
 	_has_pending_position = false
 	GameState.reset_run_state(true)
 	QuestManager.reset_all_quests()
@@ -208,7 +222,12 @@ func start_new_game() -> void:
 	Director.busy = false
 	Director.change_room(NEW_GAME_SCENE, "")
 
-func return_to_main_menu() -> void:
+func start_free_roam() -> void:
+	var phone: Node = get_node_or_null("/root/PhoneMenu")
+	if phone != null and bool(phone.call("is_open")):
+		phone.call("close_phone")
+	if PauseMenu != null and PauseMenu.is_open():
+		PauseMenu.close_pause()
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = false
@@ -216,6 +235,40 @@ func return_to_main_menu() -> void:
 		DialogueManager.close_dialogue()
 	if TimeManager != null:
 		TimeManager.deactivate_slow_mo()
+	if SkillManager != null:
+		SkillManager.reset_skills()
+	_has_pending_position = false
+	GameState.reset_run_state(true)
+	QuestManager.reset_all_quests()
+	GameState.set_flag("beta_free_roam", true)
+	GameState.unlock_skill("run")
+	GameState.unlock_skill("dash")
+	GameState.unlock_skill("hyper_focus")
+	GameState.money = 85000
+	GameState.day_number = 1
+	GameState.free_roam_time_of_day = "morning"
+	GameState.energy = GameState.get_max_energy()
+	GameState.money_changed.emit(85000, 0)
+	Director.visited.clear()
+	Director.next_spawn = ""
+	Director.busy = false
+	Director.change_room(NEW_GAME_SCENE, "")
+
+func return_to_main_menu() -> void:
+	var phone: Node = get_node_or_null("/root/PhoneMenu")
+	if phone != null and bool(phone.call("is_open")):
+		phone.call("close_phone")
+	if PauseMenu != null and PauseMenu.is_open():
+		PauseMenu.close_pause()
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		tree.paused = false
+	if DialogueManager != null:
+		DialogueManager.close_dialogue()
+	if TimeManager != null:
+		TimeManager.deactivate_slow_mo()
+	if SkillManager != null:
+		SkillManager.reset_skills()
 	_has_pending_position = false
 	GameState.menu_active = false
 	GameState.minigame_active = false
@@ -237,6 +290,11 @@ func mark_ending_seen() -> void:
 
 func open_credits() -> void:
 	mark_ending_seen()
+	var phone: Node = get_node_or_null("/root/PhoneMenu")
+	if phone != null and bool(phone.call("is_open")):
+		phone.call("close_phone")
+	if PauseMenu != null and PauseMenu.is_open():
+		PauseMenu.close_pause()
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = false
@@ -244,6 +302,8 @@ func open_credits() -> void:
 		DialogueManager.close_dialogue()
 	if TimeManager != null:
 		TimeManager.deactivate_slow_mo()
+	if SkillManager != null:
+		SkillManager.reset_skills()
 	_has_pending_position = false
 	GameState.menu_active = false
 	GameState.minigame_active = false
@@ -258,6 +318,25 @@ func _serialize_game_state() -> Dictionary:
 		"unlocked_skills": GameState.unlocked_skills.duplicate(),
 		"quest_outcomes": GameState.quest_outcomes.duplicate(),
 		"outfit": GameState.get_outfit(),
+		"money": GameState.money,
+		"room_upgrades": GameState.room_upgrades.duplicate(),
+		"active_buffs": GameState.active_buffs.duplicate(),
+		"laura_bond": GameState.laura_bond,
+		"coworker_bond": GameState.coworker_bond,
+		"ibu_kos_bond": GameState.ibu_kos_bond,
+		"work_stress": GameState.work_stress,
+		"rewind_count": GameState.rewind_count,
+		"manual_rewinds": GameState.manual_rewinds,
+		"accepted_mistakes": GameState.accepted_mistakes,
+		"energy": GameState.energy,
+		"day_number": GameState.day_number,
+		"part_time_shifts_done": GameState.part_time_shifts_done,
+		"freelance_sessions_done": GameState.freelance_sessions_done,
+		"total_money_earned": GameState.total_money_earned,
+		"total_money_spent": GameState.total_money_spent,
+		"social_talks_done": GameState.social_talks_done.duplicate(),
+		"npc_favors": GameState.npc_favors.duplicate(),
+		"free_roam_time_of_day": GameState.free_roam_time_of_day,
 	}
 
 func _apply_game_state(gs_data: Dictionary) -> void:
@@ -292,6 +371,57 @@ func _apply_game_state(gs_data: Dictionary) -> void:
 	var outfit_id: String = String(gs_data.get("outfit", "casual"))
 	GameState.set_outfit_from_wardrobe(outfit_id)
 
+	GameState.money = maxi(0, int(gs_data.get("money", GameState.STARTING_MONEY)))
+	GameState.money_changed.emit(GameState.money, 0)
+
+	var raw_upgrades: Variant = gs_data.get("room_upgrades", [])
+	if raw_upgrades is Array:
+		for upg_var: Variant in (raw_upgrades as Array):
+			var upg_id: String = String(upg_var)
+			if not upg_id.is_empty() and not GameState.room_upgrades.has(upg_id):
+				GameState.room_upgrades.append(upg_id)
+				GameState.room_upgrade_purchased.emit(upg_id)
+
+	var raw_buffs: Variant = gs_data.get("active_buffs", {})
+	if raw_buffs is Dictionary:
+		for buff_var: Variant in (raw_buffs as Dictionary).keys():
+			if bool((raw_buffs as Dictionary)[buff_var]):
+				GameState.activate_buff(String(buff_var))
+
+	GameState.laura_bond = maxi(0, int(gs_data.get("laura_bond", 0)))
+	GameState.coworker_bond = maxi(0, int(gs_data.get("coworker_bond", 0)))
+	GameState.ibu_kos_bond = maxi(0, int(gs_data.get("ibu_kos_bond", 0)))
+	GameState.work_stress = maxi(0, int(gs_data.get("work_stress", 0)))
+	GameState.rewind_count = maxi(0, int(gs_data.get("rewind_count", 0)))
+	GameState.manual_rewinds = maxi(0, int(gs_data.get("manual_rewinds", 0)))
+	GameState.accepted_mistakes = maxi(0, int(gs_data.get("accepted_mistakes", 0)))
+	GameState.energy = clampi(int(gs_data.get("energy", GameState.get_max_energy())), 0, GameState.get_max_energy())
+	GameState.day_number = maxi(1, int(gs_data.get("day_number", 1)))
+	GameState.part_time_shifts_done = maxi(0, int(gs_data.get("part_time_shifts_done", 0)))
+	GameState.freelance_sessions_done = maxi(0, int(gs_data.get("freelance_sessions_done", 0)))
+	GameState.total_money_earned = maxi(0, int(gs_data.get("total_money_earned", 0)))
+	GameState.total_money_spent = maxi(0, int(gs_data.get("total_money_spent", 0)))
+	var raw_talks: Variant = gs_data.get("social_talks_done", {})
+	if raw_talks is Dictionary:
+		for talk_var: Variant in (raw_talks as Dictionary).keys():
+			if bool((raw_talks as Dictionary)[talk_var]):
+				GameState.mark_social_talk(String(talk_var))
+	var raw_favors: Variant = gs_data.get("npc_favors", {})
+	if raw_favors is Dictionary:
+		for f_npc_var: Variant in (raw_favors as Dictionary).keys():
+			GameState.set_favor_stage(String(f_npc_var), int((raw_favors as Dictionary)[f_npc_var]))
+	var tod: String = String(gs_data.get("free_roam_time_of_day", "afternoon"))
+	if tod == "morning" or tod == "afternoon" or tod == "evening":
+		GameState.free_roam_time_of_day = tod
+	GameState.economy_stat_changed.emit("laura_bond", GameState.laura_bond)
+	GameState.economy_stat_changed.emit("coworker_bond", GameState.coworker_bond)
+	GameState.economy_stat_changed.emit("ibu_kos_bond", GameState.ibu_kos_bond)
+	GameState.economy_stat_changed.emit("work_stress", GameState.work_stress)
+	GameState.economy_stat_changed.emit("rewind_count", GameState.rewind_count)
+	GameState.economy_stat_changed.emit("energy", GameState.energy)
+	GameState.economy_stat_changed.emit("day_number", GameState.day_number)
+	GameState.economy_stat_changed.emit("part_time_shifts_done", GameState.part_time_shifts_done)
+
 func _read_save_dict(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
@@ -306,6 +436,8 @@ func _read_save_dict(path: String) -> Dictionary:
 	return {}
 
 func _get_current_chapter_key() -> String:
+	if bool(GameState.get_flag("beta_free_roam", false)):
+		return "CHAPTER_FREE_ROAM"
 	if GameState.is_stage_5_active():
 		return "CHAPTER_STAGE_5"
 	if GameState.is_stage_4_active():

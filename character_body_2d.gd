@@ -35,6 +35,10 @@ signal died()
 
 const CASUAL_OUTFIT_FRAMES: SpriteFrames = preload("res://core/player/player_sprite_frames.tres")
 const FORMAL_OUTFIT_FRAMES: SpriteFrames = preload("res://core/player/protagonist_interview_frames.tres")
+const CASUAL_MESSY_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_messy_frames.tres")
+const FORMAL_MESSY_FRAMES: SpriteFrames = preload("res://core/player/protagonist_formal_messy_frames.tres")
+const CASUAL_TOPENG_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_topeng_frames.tres")
+const FORMAL_TOPENG_FRAMES: SpriteFrames = preload("res://core/player/protagonist_formal_topeng_frames.tres")
 const DASH_GHOST_PALETTE: Array[Color] = [
 	Color(0.18, 0.96, 1.00, 0.85),
 	Color(0.24, 1.00, 0.62, 0.85),
@@ -58,9 +62,12 @@ var _attack_anim_timer: float = 0.0
 var _post_dash_timer: float = 0.0
 var _trail_timer: float = 0.0
 var _dash_ghost_index: int = 0
+var _hurt_invuln_timer: float = 0.0
 var _is_interacting: bool = false
 var _interact_timer: float = 0.0
 var _cutscene_anim_override: StringName = &""
+var _visual_variant: String = ""
+var _attack_combo_index: int = 0
 
 func _ready() -> void:
 	_hp = max_hp
@@ -73,10 +80,16 @@ func _ready() -> void:
 			GameState.outfit_changed.connect(_on_outfit_changed)
 		_apply_outfit_frames(GameState.get_outfit())
 
+func _exit_tree() -> void:
+	if AudioManager != null:
+		AudioManager.set_footsteps_active(false)
+
 func _physics_process(delta: float) -> void:
 	if _hp <= 0 or GameState.is_input_locked() or GameState.minigame_active:
 		if _is_dashing:
 			_end_dash()
+		if AudioManager != null:
+			AudioManager.set_footsteps_active(false)
 		velocity = Vector2.ZERO
 		if _hp > 0 and _is_interacting:
 			_interact_timer -= delta
@@ -96,6 +109,8 @@ func _physics_process(delta: float) -> void:
 		_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 	if _attack_cooldown_timer > 0.0:
 		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
+	if _hurt_invuln_timer > 0.0:
+		_hurt_invuln_timer = maxf(0.0, _hurt_invuln_timer - delta)
 	if _post_dash_timer > 0.0:
 		_post_dash_timer = maxf(0.0, _post_dash_timer - delta)
 	if _is_attacking:
@@ -120,10 +135,14 @@ func _physics_process(delta: float) -> void:
 		start_dash(dash_dir)
 
 	if _is_dashing:
+		if AudioManager != null:
+			AudioManager.set_footsteps_active(false)
 		_process_dash(delta)
 		return
 
 	if _is_interacting:
+		if AudioManager != null:
+			AudioManager.set_footsteps_active(false)
 		_interact_timer -= delta
 		velocity = Vector2.ZERO
 		if _interact_timer <= 0.0 or (anim != null and anim.animation != &"interact"):
@@ -133,8 +152,16 @@ func _physics_process(delta: float) -> void:
 
 	var running: bool = can_run() and Input.is_action_pressed("run")
 	var speed: float = run_speed if running else walk_speed
+	if GameState != null and GameState.has_room_upgrade("jam_weker"):
+		speed *= 1.15
 	velocity = direction * speed
 	move_and_slide()
+	if QuestManager != null and direction != Vector2.ZERO:
+		QuestManager.notify_control_used("ctrl_move")
+		if running:
+			QuestManager.notify_control_used("ctrl_run")
+	if AudioManager != null:
+		AudioManager.set_footsteps_active(direction != Vector2.ZERO, running)
 	_update_animation(direction, running)
 
 func can_run() -> bool:
@@ -178,9 +205,11 @@ func take_damage(amount: int = 1, _source: Node2D = null) -> bool:
 	if _hp <= 0 or amount <= 0:
 		return false
 	# Active dash acts as a dodge with invulnerability frames.
-	if _is_dashing:
+	if _is_dashing or _hurt_invuln_timer > 0.0:
 		return false
 	_hp = maxi(0, _hp - amount)
+	if AudioManager != null:
+		AudioManager.play_sfx_id("player_hurt", 0.0, 0.05)
 	health_changed.emit(_hp, max_hp)
 	if _hp <= 0:
 		if _is_dashing:
@@ -188,8 +217,17 @@ func take_damage(amount: int = 1, _source: Node2D = null) -> bool:
 		velocity = Vector2.ZERO
 		if anim != null:
 			anim.modulate = Color(1.0, 0.35, 0.35, 0.85)
-			anim.play("idle")
+			if anim.sprite_frames != null and anim.sprite_frames.has_animation(&"fall"):
+				anim.play(&"fall")
+			else:
+				anim.play("idle")
 		died.emit()
+	else:
+		_hurt_invuln_timer = 0.85
+		if anim != null:
+			anim.modulate = Color(1.0, 0.55, 0.55, 1.0)
+			var hurt_tw: Tween = anim.create_tween()
+			hurt_tw.tween_property(anim, "modulate", Color.WHITE, 0.45)
 	return true
 
 func reset_health() -> void:
@@ -218,6 +256,10 @@ func play_interact_animation(target_world_pos: Vector2 = Vector2.INF) -> void:
 	velocity = Vector2.ZERO
 	anim.frame = 0
 	anim.play(&"interact")
+	if QuestManager != null:
+		QuestManager.notify_control_used("ctrl_interact")
+	if AudioManager != null:
+		AudioManager.play_sfx_id("interact", -5.0, 0.05)
 
 func get_dash_cooldown_remaining() -> float:
 	if SkillManager != null and SkillManager.get_skill_data(dash_skill_id) != null:
@@ -239,11 +281,16 @@ func start_attack(direction: Vector2 = Vector2.ZERO) -> bool:
 	if anim != null:
 		if atk_dir.x != 0.0:
 			anim.flip_h = atk_dir.x < 0.0
-		if anim.sprite_frames != null and anim.sprite_frames.has_animation(&"attack"):
-			_is_attacking = true
-			_attack_anim_timer = 0.28
-			anim.frame = 0
-			anim.play(&"attack")
+		var atk_anim: StringName = &"attack"
+		if anim.sprite_frames != null:
+			if _attack_combo_index % 2 == 1 and anim.sprite_frames.has_animation(&"attack_2"):
+				atk_anim = &"attack_2"
+			_attack_combo_index = (_attack_combo_index + 1) % 2
+			if anim.sprite_frames.has_animation(atk_anim):
+				_is_attacking = true
+				_attack_anim_timer = 0.28
+				anim.frame = 0
+				anim.play(atk_anim)
 
 	if is_post_dash:
 		var prev_vel: Vector2 = velocity
@@ -252,6 +299,10 @@ func start_attack(direction: Vector2 = Vector2.ZERO) -> bool:
 		velocity = prev_vel
 
 	_spawn_slash_effect(atk_dir)
+	if QuestManager != null:
+		QuestManager.notify_control_used("ctrl_attack")
+	if AudioManager != null:
+		AudioManager.play_sfx_id("attack_swing", -2.0, 0.08)
 	_hit_enemies_in_attack_area(atk_dir, 8.0 if is_post_dash else 0.0)
 	attack_started.emit(atk_dir)
 	return true
@@ -271,7 +322,11 @@ func start_dash(direction: Vector2 = Vector2.ZERO) -> bool:
 		if skill != null:
 			active_dur = maxf(0.05, skill.duration)
 			_active_dash_cooldown = maxf(0.0, skill.cooldown)
+		if GameState != null and GameState.has_buff("kopi_instan"):
+			_active_dash_cooldown *= 0.65
 		SkillManager.begin_external_skill(dash_skill_id, active_dur)
+	elif GameState != null and GameState.has_buff("kopi_instan"):
+		_active_dash_cooldown *= 0.65
 
 	_dash_timer = active_dur
 	_trail_timer = 0.0
@@ -286,6 +341,10 @@ func start_dash(direction: Vector2 = Vector2.ZERO) -> bool:
 
 	_spawn_slash_effect(_dash_direction)
 	_spawn_dash_trail_ghost()
+	if QuestManager != null:
+		QuestManager.notify_control_used("ctrl_dash")
+	if AudioManager != null:
+		AudioManager.play_sfx_id("dash", -4.0, 0.06)
 	if dash_deals_damage:
 		_hit_enemies_in_dash_path()
 	dash_started.emit(_dash_direction)
@@ -355,13 +414,34 @@ func _hit_enemies_in_circle(world_center: Vector2, radius: float, hit_dir: Vecto
 		enemy.call("take_dash_hit", self, hit_dir)
 		enemy_attacked.emit(enemy)
 
+func set_visual_variant(variant: String) -> void:
+	var norm: String = variant.strip_edges().to_lower()
+	if norm != "messy" and norm != "topeng":
+		norm = ""
+	if _visual_variant == norm:
+		return
+	_visual_variant = norm
+	var outfit: String = GameState.get_outfit() if GameState != null else "casual"
+	_apply_outfit_frames(outfit)
+
+func get_visual_variant() -> String:
+	return _visual_variant
+
 func _on_outfit_changed(outfit_id: String) -> void:
 	_apply_outfit_frames(outfit_id)
 
 func _apply_outfit_frames(outfit_id: String) -> void:
 	if anim == null or anim.sprite_frames == null:
 		return
-	var target_frames: SpriteFrames = FORMAL_OUTFIT_FRAMES if outfit_id == "formal" else CASUAL_OUTFIT_FRAMES
+	var is_formal: bool = outfit_id == "formal"
+	var target_frames: SpriteFrames = null
+	match _visual_variant:
+		"messy":
+			target_frames = FORMAL_MESSY_FRAMES if is_formal else CASUAL_MESSY_FRAMES
+		"topeng":
+			target_frames = FORMAL_TOPENG_FRAMES if is_formal else CASUAL_TOPENG_FRAMES
+		_:
+			target_frames = FORMAL_OUTFIT_FRAMES if is_formal else CASUAL_OUTFIT_FRAMES
 	if target_frames == null or anim.sprite_frames == target_frames:
 		return
 	var prev_anim: StringName = anim.animation
@@ -382,11 +462,16 @@ func _on_run_state_reset() -> void:
 	_attack_anim_timer = 0.0
 	_dash_ghost_index = 0
 	_dash_hit_ids.clear()
+	_hurt_invuln_timer = 0.0
 	_is_interacting = false
 	_interact_timer = 0.0
 	_cutscene_anim_override = &""
+	_visual_variant = ""
+	_attack_combo_index = 0
 	if anim != null:
 		anim.modulate = Color.WHITE
+	if GameState != null:
+		_apply_outfit_frames(GameState.get_outfit())
 
 func _cancel_interact() -> void:
 	_is_interacting = false
@@ -399,7 +484,7 @@ func _on_animation_finished() -> void:
 		_is_interacting = false
 		_interact_timer = 0.0
 		anim.play(&"idle")
-	elif anim.animation == &"attack":
+	elif anim.animation == &"attack" or anim.animation == &"attack_2":
 		_is_attacking = false
 		_attack_anim_timer = 0.0
 		anim.play(&"idle")
@@ -485,7 +570,7 @@ func _spawn_dash_trail_ghost() -> void:
 func _update_animation(direction: Vector2, running: bool) -> void:
 	if anim == null:
 		return
-	if _is_attacking and anim.animation == &"attack":
+	if _is_attacking and (anim.animation == &"attack" or anim.animation == &"attack_2"):
 		return
 	var target_anim: StringName = &"idle"
 	if direction != Vector2.ZERO:

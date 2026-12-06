@@ -30,6 +30,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			if actor != null and actor.has_method("play_interact_animation"):
 				actor.call("play_interact_animation", _current_target.global_position)
+			if QuestManager != null:
+				QuestManager.notify_control_used("ctrl_interact")
 			_current_target.interact(actor)
 
 func get_current_target() -> Interactable:

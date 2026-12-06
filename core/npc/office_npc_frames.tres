@@ -1,6 +1,7 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/npc_office_coworkers_revised.png" id="1_npcs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc_workers_idle.png" id="2_idle"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m0"]
 atlas = ExtResource("1_npcs")
@@ -34,8 +35,102 @@ region = Rect2(128, 64, 64, 64)
 atlas = ExtResource("1_npcs")
 region = Rect2(192, 64, 64, 64)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_im0"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_im1"]
+atlas = ExtResource("2_idle")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_im2"]
+atlas = ExtResource("2_idle")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_im3"]
+atlas = ExtResource("2_idle")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_im4"]
+atlas = ExtResource("2_idle")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_im5"]
+atlas = ExtResource("2_idle")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_if0"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_if1"]
+atlas = ExtResource("2_idle")
+region = Rect2(64, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_if2"]
+atlas = ExtResource("2_idle")
+region = Rect2(128, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_if3"]
+atlas = ExtResource("2_idle")
+region = Rect2(192, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_if4"]
+atlas = ExtResource("2_idle")
+region = Rect2(256, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_if5"]
+atlas = ExtResource("2_idle")
+region = Rect2(320, 64, 64, 64)
+
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_if0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_if1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_if2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_if3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_if4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_if5")
+}],
+"loop": true,
+"name": &"idle_female",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_im0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_im1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_im2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_im3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_im4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_im5")
+}],
+"loop": true,
+"name": &"idle_male",
+"speed": 4.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_f0")

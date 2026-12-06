@@ -82,6 +82,27 @@ func play_and_wait(dialogue_id: String) -> void:
 		while is_dialogue_open():
 			await dialogue_finished
 
+func play_dynamic_line(speaker_name: String, portrait_id: String, body_text: String) -> bool:
+	if body_text.is_empty() or _is_open:
+		return false
+	_ensure_dialogue_box()
+	_active_root_id = "_dynamic_line"
+	_current_block_id = ""
+	_current_lines = [
+		{
+			"speaker": speaker_name,
+			"portrait": portrait_id,
+			"text": body_text,
+		}
+	]
+	_line_index = 0
+	_is_open = true
+	if GameState != null:
+		GameState.dialogue_active = true
+	dialogue_started.emit(_active_root_id)
+	_show_current_line()
+	return true
+
 func validate_all_dialogues() -> Array[String]:
 	var issues: Array[String] = []
 	for block_id: String in get_all_dialogue_ids():
@@ -238,6 +259,41 @@ func _execute_events(events_var: Variant) -> void:
 				QuestManager.notify_object_interacted(String(ev.get("interactable_id", "")))
 			"complete_quest":
 				QuestManager.complete_quest(String(ev.get("quest_id", "")))
+			"add_bond":
+				if GameState != null:
+					var npc_id: String = String(ev.get("npc", ""))
+					var bond_amt: int = int(ev.get("amount", 1))
+					if bond_amt >= 0:
+						GameState.apply_social_bond_bonus(npc_id, bond_amt)
+					else:
+						match npc_id.to_lower():
+							"laura":
+								GameState.add_laura_bond(bond_amt)
+							"coworker", "dimas", "rina", "rekan":
+								GameState.add_coworker_bond(bond_amt)
+							"ibu_kos":
+								GameState.add_ibu_kos_bond(bond_amt)
+			"add_stress":
+				if GameState != null:
+					GameState.add_work_stress(int(ev.get("amount", 0)))
+			"add_money":
+				if GameState != null:
+					GameState.add_money(int(ev.get("amount", 0)), String(ev.get("reason", "dialogue")))
+			"activate_buff":
+				if GameState != null:
+					GameState.activate_buff(String(ev.get("buff_id", "")))
+			"mark_social":
+				if GameState != null:
+					GameState.mark_social_talk(String(ev.get("talk_id", "")))
+			"set_favor":
+				if GameState != null:
+					GameState.set_favor_stage(String(ev.get("npc", "")), int(ev.get("stage", 1)))
+			"restore_energy":
+				if GameState != null:
+					GameState.restore_energy(int(ev.get("amount", 0)))
+			"rewind_choice":
+				if GameState != null:
+					GameState.record_rewind_choice(bool(ev.get("did_rewind", false)), String(ev.get("flag", "")))
 			"emote":
 				var target: Node2D = _resolve_emote_target(String(ev.get("target", "player")))
 				if target != null:

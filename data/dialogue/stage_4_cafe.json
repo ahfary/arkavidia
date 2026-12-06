@@ -584,5 +584,184 @@
         "text": "DLG_S4_CAFE_END_MC"
       }
     ]
+  },
+  "stage4_s2_c3_accept_stain": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_C3_ACCEPT_STAIN_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_C3_ACCEPT_STAIN_2"
+      }
+    ]
+  },
+  "stage4_cafe_stained_react": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_STAIN_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_STAIN_2"
+      }
+    ]
+  },
+  "stage4_cafe_arrive_stained": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S4_CAFE_ARR_STAIN_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_ARR_STAIN_2"
+      }
+    ]
+  },
+  "stage4_cafe_arrive_clean": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_ARR_CLEAN_1"
+      }
+    ]
+  },
+  "stage4_cafe_meet_stained": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_MEET_STAIN_LAURA_1"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_MEET_STAIN_LAURA_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S4_CAFE_MEET_STAIN_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_MEET_STAIN_LAURA_3"
+      }
+    ]
+  },
+  "stage4_cafe_meet_clean": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_MEET_CLEAN_LAURA_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_MEET_CLEAN_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_MEET_CLEAN_LAURA_2"
+      }
+    ]
+  },
+  "stage4_cafe_almost_rewind_stained": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S4_CAFE_ALMOST_STAIN_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S4_CAFE_ALMOST_STAIN_2"
+      }
+    ]
+  },
+  "stage4_cafe_almost_rewind_clean": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S4_CAFE_ALMOST_CLEAN_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S4_CAFE_ALMOST_CLEAN_2"
+      }
+    ]
+  },
+  "stage4_cafe_laura_what_doing": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_LAURA_WHAT_1"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_LAURA_WHAT_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S4_LAURA_WHAT_MC"
+      }
+    ]
+  },
+  "stage4_cafe_happy_end_stained": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_HAPPY_STAIN_LAURA",
+        "choices": [
+          {
+            "text": "CHOICE_S4_LEGA",
+            "next_id": "stage4_cafe_ans_lega"
+          },
+          {
+            "text": "CHOICE_S4_SENANG",
+            "next_id": "stage4_cafe_ans_senang"
+          }
+        ]
+      }
+    ]
+  },
+  "stage4_cafe_happy_end_clean": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_HAPPY_CLEAN_LAURA",
+        "choices": [
+          {
+            "text": "CHOICE_S4_LEGA",
+            "next_id": "stage4_cafe_ans_lega"
+          },
+          {
+            "text": "CHOICE_S4_SENANG",
+            "next_id": "stage4_cafe_ans_senang"
+          }
+        ]
+      }
+    ]
   }
 }

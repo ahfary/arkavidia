@@ -376,5 +376,56 @@
         "text": "DLG_S3_STREET_GO_PARK"
       }
     ]
+  },
+  "stage3_l3_choice_rewind": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S3_L3_CHOOSE_REWIND_1"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_S3_L3_CHOOSE_REWIND_2"
+      }
+    ]
+  },
+  "stage3_l3_choice_accept": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L3_CHOOSE_ACCEPT_1"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_S3_L3_CHOOSE_ACCEPT_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L3_CHOOSE_ACCEPT_3"
+      }
+    ]
+  },
+  "stage3_l5_accept_note": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_S3_L5_ACCEPT_NOTE"
+      }
+    ]
+  },
+  "stage3_l5_rewind_note": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L5_REWIND_NOTE"
+      }
+    ]
   }
 }

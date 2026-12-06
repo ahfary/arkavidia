@@ -17,6 +17,7 @@ func _ready() -> void:
 	await _test_passing_npcs_and_slow_mo_skill()
 	await _test_dash_instakill_and_cooldown()
 	await _test_music_playlist_and_location_banner()
+	_test_sfx_library_and_playback()
 	await _test_interact_animation_on_e_press()
 	await _test_prolog_storyline_assets_and_flow()
 	await _test_stage1_copet_storyline_and_assets()
@@ -26,6 +27,9 @@ func _ready() -> void:
 	await _test_stage5_biggest_storm_and_ending()
 	_test_dev_tools_popup_stage_quest_and_skills()
 	_test_dialogue_integrity_and_simple_choices()
+	await _test_beta_economy_and_minigames()
+	await _test_control_tutorial_quests()
+	await _test_park_street_visual_polish()
 
 	print("=== TEST SUMMARY: %d passed, %d failed ===" % [_passed, _failures.size()])
 	for err: String in _failures:
@@ -655,8 +659,10 @@ func _test_dash_instakill_and_cooldown() -> void:
 			_assert_true(anim_sprite != null and anim_sprite.sprite_frames != null, "%s has player SpriteFrames" % scene_path)
 			if anim_sprite != null and anim_sprite.sprite_frames != null:
 				var sf: SpriteFrames = anim_sprite.sprite_frames
-				for anim_name: StringName in [&"idle", &"walk", &"run"]:
-					_assert_eq(sf.get_frame_count(anim_name), 8, "%s %s animation has all 8 frames" % [scene_path, String(anim_name)])
+				var expected_counts: Dictionary = {&"idle": 6, &"walk": 8, &"run": 8}
+				for anim_name: StringName in expected_counts.keys():
+					var expected_cnt: int = int(expected_counts[anim_name])
+					_assert_eq(sf.get_frame_count(anim_name), expected_cnt, "%s %s animation has all %d frames" % [scene_path, String(anim_name), expected_cnt])
 					_assert_true(sf.get_animation_loop(anim_name), "%s %s animation loops cleanly" % [scene_path, String(anim_name)])
 			inst.queue_free()
 	await get_tree().process_frame
@@ -717,13 +723,70 @@ func _test_interact_animation_on_e_press() -> void:
 	var frames: SpriteFrames = load("res://core/player/player_sprite_frames.tres") as SpriteFrames
 	_assert_true(frames != null and frames.has_animation(&"interact"), "player_sprite_frames.tres includes interact animation")
 	if frames != null and frames.has_animation(&"interact"):
-		_assert_eq(frames.get_frame_count(&"interact"), 8, "interact animation has all 8 frames")
+		_assert_eq(frames.get_frame_count(&"interact"), 6, "interact animation has all 6 frames")
 		_assert_true(not frames.get_animation_loop(&"interact"), "interact animation plays once without looping")
 		var tex0: Texture2D = frames.get_frame_texture(&"interact", 0)
 		_assert_true(
-			tex0 is AtlasTexture and (tex0 as AtlasTexture).atlas.resource_path.ends_with("assets/sprites/characters/interact_spritesheet.png"),
-			"interact frames use assets/sprites/characters/interact_spritesheet.png"
+			tex0 is AtlasTexture and (tex0 as AtlasTexture).atlas.resource_path.ends_with("assets/sprites/characters/protagonist_casual_spritesheet.png"),
+			"interact frames use assets/sprites/characters/protagonist_casual_spritesheet.png"
 		)
+	if frames != null and frames.has_animation(&"attack"):
+		var atk0: Texture2D = frames.get_frame_texture(&"attack", 0)
+		_assert_true(
+			atk0 is AtlasTexture and (atk0 as AtlasTexture).atlas.resource_path.ends_with("assets/sprites/characters/protagonist_casual_spritesheet.png"),
+			"casual attack frames use unified assets/sprites/characters/protagonist_casual_spritesheet.png"
+		)
+	_assert_true(frames != null and frames.has_animation(&"attack_2") and frames.get_frame_count(&"attack_2") == 6, "player_sprite_frames.tres includes 6-frame attack_2 animation")
+	_assert_true(frames != null and frames.has_animation(&"fall") and frames.get_frame_count(&"fall") == 6, "player_sprite_frames.tres includes 6-frame fall animation")
+
+	for sf_path: String in [
+		"res://core/player/player_sprite_frames.tres",
+		"res://core/player/protagonist_interview_frames.tres",
+		"res://core/player/protagonist_extra_frames.tres",
+		"res://core/player/protagonist_casual_extra_frames.tres",
+		"res://core/player/protagonist_casual_messy_frames.tres",
+		"res://core/player/protagonist_formal_messy_frames.tres",
+		"res://core/player/protagonist_casual_messy_extra_frames.tres",
+		"res://core/player/protagonist_formal_messy_extra_frames.tres",
+		"res://core/player/protagonist_casual_topeng_frames.tres",
+		"res://core/player/protagonist_formal_topeng_frames.tres",
+		"res://core/player/protagonist_casual_topeng_extra_frames.tres",
+		"res://core/player/protagonist_formal_topeng_extra_frames.tres",
+		"res://core/npc/hrd_sprite_frames.tres",
+		"res://core/npc/office_npc_frames.tres",
+		"res://core/npc/copet_sprite_frames.tres",
+	]:
+		var sf: SpriteFrames = load(sf_path) as SpriteFrames
+		_assert_true(sf != null, "%s loads for atlas bounds check" % sf_path)
+		if sf != null:
+			for anim_name: StringName in sf.get_animation_names():
+				for i: int in range(sf.get_frame_count(anim_name)):
+					var at: AtlasTexture = sf.get_frame_texture(anim_name, i) as AtlasTexture
+					_assert_true(at != null and at.atlas != null, "%s %s[%d] has valid AtlasTexture" % [sf_path, String(anim_name), i])
+					if at != null and at.atlas != null:
+						var sz: Vector2 = at.atlas.get_size()
+						var r: Rect2 = at.region
+						_assert_true(
+							r.position.x >= 0.0 and r.position.y >= 0.0 and (r.position.x + r.size.x) <= sz.x and (r.position.y + r.size.y) <= sz.y,
+							"%s %s[%d] region %s fits inside %s" % [sf_path, String(anim_name), i, str(r), str(sz)]
+						)
+
+	var pnpc_sc: Node2D = (load("res://core/npc/passing_npc.tscn") as PackedScene).instantiate() as Node2D
+	var pnpc_anim: AnimatedSprite2D = pnpc_sc.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	_assert_true(pnpc_anim != null and pnpc_anim.sprite_frames != null, "passing_npc.tscn has SpriteFrames")
+	if pnpc_anim != null and pnpc_anim.sprite_frames != null:
+		var psf: SpriteFrames = pnpc_anim.sprite_frames
+		for anim_name: StringName in psf.get_animation_names():
+			for i: int in range(psf.get_frame_count(anim_name)):
+				var at: AtlasTexture = psf.get_frame_texture(anim_name, i) as AtlasTexture
+				if at != null and at.atlas != null:
+					var sz: Vector2 = at.atlas.get_size()
+					var r: Rect2 = at.region
+					_assert_true(
+						r.position.x >= 0.0 and r.position.y >= 0.0 and (r.position.x + r.size.x) <= sz.x and (r.position.y + r.size.y) <= sz.y,
+						"passing_npc.tscn %s[%d] region %s fits inside %s" % [String(anim_name), i, str(r), str(sz)]
+					)
+	pnpc_sc.queue_free()
 
 	var packed: PackedScene = load("res://node_2d.tscn") as PackedScene
 	var scene_root: Node2D = packed.instantiate() as Node2D
@@ -779,7 +842,7 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 	var cv_tex: AtlasTexture = load("res://assets/sprites/props/prop_cv_paper.tres") as AtlasTexture
 	_assert_true(cv_tex != null and cv_tex.atlas.resource_path.ends_with("assets/sprites/props/prop_room_objects_sheet.png"), "CV uses assets/sprites/props/prop_room_objects_sheet.png")
 	if cv_tex != null:
-		_assert_eq(cv_tex.region, Rect2(144, 146, 15, 12), "CV crops bottom-right small paper from prop_room_objects_sheet.png")
+		_assert_eq(cv_tex.region, Rect2(38, 86, 20, 20), "CV crops paper icon from prop_room_objects_sheet.png")
 
 	var trash_packed: PackedScene = load("res://core/interaction/trash_pile.tscn") as PackedScene
 	var trash_inst: TrashPile = trash_packed.instantiate() as TrashPile
@@ -911,6 +974,13 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 		_assert_true(b_tex != null and b_tex.atlas.resource_path.ends_with("entity_angel_butterfly_spritesheet.png"), "AngelButterfly uses entity_angel_butterfly_spritesheet.png")
 	var bench_spot: Marker2D = park_sc.get_node_or_null("BenchSpot") as Marker2D
 	_assert_true(bench_spot != null and is_equal_approx(bench_spot.position.y, 287.0), "Park BenchSpot aligns sitting character with bench seat and sidewalk")
+	for bench_name: String in ["ParkBench1", "ParkBench2", "ParkBench3"]:
+		var bench_node: Sprite2D = park_sc.get_node_or_null("SceneObjects/" + bench_name) as Sprite2D
+		_assert_true(bench_node != null and is_equal_approx(bench_node.position.y, 277.0), "ParkScene has SceneObjects/%s at y=277" % bench_name)
+	var copet_park: Node2D = park_sc.get_node_or_null("CopetActor") as Node2D
+	var passer1_park: Node2D = park_sc.get_node_or_null("PassingNPCs/PejalanTaman1") as Node2D
+	_assert_true(copet_park != null and copet_park.z_index == 0, "Park CopetActor shares z_index 0 for Y-sorting behind benches")
+	_assert_true(passer1_park != null and passer1_park.position.y < 277.0, "Park PejalanTaman1 walks behind benches (y < 277)")
 	park_sc.queue_free()
 
 	# Verify bedroom edge boundaries keep player sprites within floor bounds.
@@ -932,7 +1002,7 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 	_assert_true(boss_anim != null and boss_anim.sprite_frames != null and boss_anim.sprite_frames.has_animation(&"idle_sit"), "BossSprite has idle_sit animation")
 	if boss_anim != null and boss_anim.sprite_frames != null:
 		var boss_tex: AtlasTexture = boss_anim.sprite_frames.get_frame_texture(&"idle_sit", 0) as AtlasTexture
-		_assert_true(boss_tex != null and boss_tex.atlas.resource_path.ends_with("assets/sprites/characters/npc_boss_revised.png"), "BossSprite uses npc_boss_revised.png")
+		_assert_true(boss_tex != null and boss_tex.atlas.resource_path.ends_with("assets/sprites/characters/npc_hrd.png"), "BossSprite uses npc_hrd.png")
 	boss_sc.queue_free()
 
 	var ws_sc: Node2D = (load("res://levels/stage_1/office_workspace_scene.tscn") as PackedScene).instantiate() as Node2D
@@ -940,6 +1010,9 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 	var ws_cam: Camera2D = ws_sc.get_node_or_null("Camera2D") as Camera2D
 	_assert_true(ws_bg != null and ws_bg.texture.resource_path.ends_with("bg_office_workspace_morning.png"), "OfficeWorkspaceScene uses bg_office_workspace_morning.png")
 	_assert_true(ws_cam != null, "OfficeWorkspaceScene has Camera2D for epilogue zoom")
+	for desk_name: String in ["OfficeDesk1", "OfficeDesk2", "OfficeDesk3"]:
+		var ws_desk: Sprite2D = ws_sc.get_node_or_null("SceneObjects/" + desk_name) as Sprite2D
+		_assert_true(ws_desk != null and is_equal_approx(ws_desk.position.y, 283.0), "OfficeWorkspaceScene has SceneObjects/%s at y=283" % desk_name)
 	ws_sc.queue_free()
 
 	# Verify Director cinematic camera zoom/clamp/reset helpers.
@@ -1296,7 +1369,7 @@ func _test_stage2_laura_storyline_and_combat() -> void:
 	add_child(alley)
 	await get_tree().process_frame
 	var alley_bg: Sprite2D = alley.get_node_or_null("Background") as Sprite2D
-	_assert_true(alley_bg != null and alley_bg.texture.resource_path.ends_with("bg_street_wide.png"), "Stage 2 alley uses bg_street_wide.png placeholder")
+	_assert_true(alley_bg != null and alley_bg.texture.resource_path.ends_with("bg_stage2_dark_alley.png"), "Stage 2 alley uses bg_stage2_dark_alley.png")
 	_assert_true(alley.get_node_or_null("LauraActor") != null, "Stage 2 alley has LauraActor")
 	var alley_boss: EnemyThug = alley.get_node_or_null("Enemies/BossPreman") as EnemyThug
 	_assert_true(alley_boss != null and alley_boss.max_hp == 3, "Stage 2 alley has 3-HP BossPreman")
@@ -1472,9 +1545,14 @@ func _test_outfit_consistency_and_stage3_office() -> void:
 	street_s3.queue_free()
 	await get_tree().process_frame
 
-	# 5. Verify Stage 3 Office Scene uses single office background + loads Phases 2, 3, and 4 cleanly.
+	# 5. Verify Stage 3 Office Scene uses morning office background initially and preloads evening/night art.
 	var s3_script_src: String = FileAccess.get_file_as_string("res://levels/stage_3/stage3_office_scene.gd")
-	_assert_true(not s3_script_src.contains("bg_office_workspace_noon.png") and not s3_script_src.contains("bg_office_workspace_evening.png"), "Stage 3 Office keeps unified office background without swapping to noon/evening art")
+	_assert_true(
+		s3_script_src.contains("bg_office_workspace_morning.png")
+		and s3_script_src.contains("bg_office_workspace_evening.png")
+		and s3_script_src.contains("bg_office_workspace_night.png"),
+		"Stage 3 Office references morning, evening, and night workspace backgrounds"
+	)
 
 	GameState.start_stage_3(2)
 	var office_packed: PackedScene = load("res://levels/stage_3/stage3_office_scene.tscn") as PackedScene
@@ -1501,6 +1579,11 @@ func _test_outfit_consistency_and_stage3_office() -> void:
 		"OfficeHUD/FrustrationVignette"
 	]:
 		_assert_true(office_p2.get_node_or_null(node_path) != null, "Stage 3 Office has " + node_path)
+	for desk_name: String in ["OfficeDesk1", "OfficeDesk2", "OfficeDesk3"]:
+		var s3_desk: Sprite2D = office_p2.get_node_or_null("SceneObjects/" + desk_name) as Sprite2D
+		_assert_true(s3_desk != null and is_equal_approx(s3_desk.position.y, 283.0), "Stage 3 Office has SceneObjects/%s at y=283" % desk_name)
+	var s3_boss: AnimatedSprite2D = office_p2.get_node_or_null("BossActor") as AnimatedSprite2D
+	_assert_true(s3_boss != null and s3_boss.z_index == 0 and s3_boss.position.y < 283.0, "Stage 3 BossActor Y-sorts behind desks (z=0, y < 283)")
 	DialogueManager.close_dialogue()
 	Director.busy = false
 	office_p2.queue_free()
@@ -1596,7 +1679,7 @@ func _test_outfit_consistency_and_stage3_office() -> void:
 	_assert_true(office_5 != null and int(GameState.get_flag("stage3_office_loop", 0)) == 6, "Stage 3 Office Enlightenment Cycle (loop 6) loads cleanly")
 	var boss_s3: Node2D = office_5.get_node_or_null("BossActor") as Node2D
 	_assert_true(boss_s3 != null and boss_s3.position.x >= 560.0, "Stage 3 BossActor spawns on right side facing left")
-	_assert_true(s3_script_src.contains("boss_actor.position = Vector2(604.0, 240.0)"), "Stage 3 _enter_boss_npc enters from right x=604")
+	_assert_true(s3_script_src.contains("boss_actor.position = Vector2(604.0, 272.0)"), "Stage 3 _enter_boss_npc enters from right x=604")
 	DialogueManager.close_dialogue()
 	Director.busy = false
 	office_5.queue_free()
@@ -1938,6 +2021,12 @@ func _test_stage3_park_bridge_and_stage4_cafe() -> void:
 	var cafe_s4: Node2D = cafe_packed.instantiate() as Node2D
 	add_child(cafe_s4)
 	await get_tree().process_frame
+	var cafe_bg: Sprite2D = cafe_s4.get_node_or_null("Background") as Sprite2D
+	_assert_true(cafe_bg != null and cafe_bg.texture != null and cafe_bg.texture.resource_path.ends_with("bg_cafe.png"), "Stage 4 Cafe uses bg_cafe.png background")
+	var cafe_reg: Sprite2D = cafe_s4.get_node_or_null("SceneObjects/CafeRegister") as Sprite2D
+	_assert_true(cafe_reg != null and is_equal_approx(cafe_reg.position.y, 277.0), "Stage 4 Cafe has SceneObjects/CafeRegister at y=277")
+	var barista_node: AnimatedSprite2D = cafe_s4.get_node_or_null("BaristaActor") as AnimatedSprite2D
+	_assert_true(barista_node != null and barista_node.z_index == 0 and barista_node.position.y < 277.0, "BaristaActor Y-sorts behind CafeRegister (z=0, y < 277)")
 	for node_path: String in [
 		"TimeModulate",
 		"LauraActor/AnimatedSprite2D",
@@ -1959,9 +2048,16 @@ func _test_stage3_park_bridge_and_stage4_cafe() -> void:
 	_assert_true(cafe_s4.get_node_or_null("SpillMark") == null, "Legacy SpillMark removed from cafe scene")
 
 	var cafe_sit_casual: AnimatedSprite2D = cafe_s4.get_node_or_null("CharacterBody2D/SitSprite") as AnimatedSprite2D
-	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "Cafe SitSprite syncs casual outfit")
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_casual_messy_extra_frames.tres"), "Cafe SitSprite syncs casual messy outfit on hurried arrival")
 	GameState.set_outfit_from_wardrobe("formal")
-	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_extra_frames.tres"), "Cafe SitSprite updates dynamically to formal outfit")
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_formal_messy_extra_frames.tres"), "Cafe SitSprite updates dynamically to formal messy outfit")
+	GameState.set_flag("s4_arrived_clean", true)
+	cafe_s4.call("_apply_messy_appearance", false)
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_extra_frames.tres"), "Cafe SitSprite uses clean formal extra frames when neat")
+	GameState.set_outfit_from_wardrobe("casual")
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "Cafe SitSprite uses clean casual extra frames when neat")
+	GameState.set_flag("s4_arrived_clean", false)
+	cafe_s4.call("_apply_messy_appearance", true)
 
 	var tray_hits: Array[int] = [0]
 	var tray_done: Array[bool] = [false]
@@ -2076,6 +2172,10 @@ func _test_stage5_biggest_storm_and_ending() -> void:
 
 	var boss_s5: Node2D = storm_s5.get_node_or_null("BossActor") as Node2D
 	_assert_true(boss_s5 != null and boss_s5.position.x >= 560.0, "Stage 5 BossActor spawns on right side facing left")
+	_assert_true(boss_s5 != null and boss_s5.z_index == 0 and boss_s5.position.y < 283.0, "Stage 5 BossActor Y-sorts behind desks (z=0, y < 283)")
+	for desk_name: String in ["OfficeDesk1", "OfficeDesk2", "OfficeDesk3"]:
+		var s5_desk: Sprite2D = storm_s5.get_node_or_null("SceneObjects/" + desk_name) as Sprite2D
+		_assert_true(s5_desk != null and is_equal_approx(s5_desk.position.y, 283.0), "Stage 5 Storm has SceneObjects/%s at y=283" % desk_name)
 
 	var extra_s5: AnimatedSprite2D = storm_s5.get_node_or_null("CharacterBody2D/ExtraActionSprite") as AnimatedSprite2D
 	_assert_true(extra_s5 != null and extra_s5.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "Stage 5 Storm ExtraActionSprite syncs casual outfit")
@@ -2301,4 +2401,1081 @@ func _test_dev_tools_popup_stage_quest_and_skills() -> void:
 	_assert_true(not GameState.can_run() and not GameState.has_skill("dash") and not GameState.has_skill("hyper_focus"), "lock_all_skills locks all skills")
 
 	DevTools.close_menu()
+	_reset_all()
+
+func _test_beta_economy_and_minigames() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. Wallet math, ShopCatalog purchases, persistence across chapter resets, and hard reset.
+	_assert_eq(GameState.get_money(), 35000, "Starting wallet defaults to Rp 35.000")
+	_assert_eq(GameState.format_rupiah(150000), "Rp 150.000", "Rupiah formatter uses dot thousands separator")
+	_assert_true(not GameState.spend_money(50000), "spend_money rejects amounts exceeding wallet")
+	GameState.add_money(200000, "test_pay")
+	_assert_eq(GameState.get_money(), 235000, "add_money increases wallet balance")
+	_assert_true(GameState.spend_money(35000) and GameState.get_money() == 200000, "spend_money deducts exact cost")
+
+	var buy_coffee: Dictionary = GameState.buy_shop_item("kopi_instan")
+	var buy_gift: Dictionary = GameState.buy_shop_item("hadiah_laura")
+	var buy_lamp: Dictionary = GameState.buy_shop_item("lampu_belajar")
+	_assert_true(bool(buy_coffee.get("ok", false)) and GameState.has_item("kopi_instan", 1), "Purchased Kopi Instan added to inventory")
+	_assert_true(bool(buy_gift.get("ok", false)) and GameState.has_item("hadiah_laura", 1), "Purchased story gift added to inventory")
+	_assert_true(bool(buy_lamp.get("ok", false)) and GameState.has_room_upgrade("lampu_belajar"), "Purchased upgrade registered on GameState")
+	_assert_true(not bool(GameState.buy_shop_item("hadiah_laura").get("ok", true)), "Duplicate story item purchase blocked")
+	_assert_true(not bool(GameState.buy_shop_item("lampu_belajar").get("ok", true)), "Duplicate room upgrade purchase blocked")
+	_assert_true(GameState.use_kopi_instan() and GameState.has_buff("kopi_instan"), "use_kopi_instan consumes bottle and activates buff")
+
+	GameState.add_item("berkas_lamaran", 1)
+	GameState.set_flag("s4_gave_laura_gift", true)
+	GameState.reset_run_state(false)
+	_assert_eq(GameState.get_money(), 85000, "Chapter reset preserves wallet balance")
+	_assert_true(GameState.has_room_upgrade("lampu_belajar"), "Chapter reset preserves Kos upgrades")
+	_assert_true(GameState.has_item("hadiah_laura", 1) and not GameState.has_item("berkas_lamaran", 1), "Chapter reset keeps persistent shop items while clearing chapter quest items")
+	_assert_true(bool(GameState.get_flag("s4_gave_laura_gift", false)), "Chapter reset preserves persistent story choice flags")
+
+	_reset_all()
+	_assert_eq(GameState.get_money(), 35000, "Full reset restores starting wallet")
+	_assert_true(not GameState.has_room_upgrade("lampu_belajar") and not GameState.has_item("hadiah_laura", 1), "Full reset clears upgrades and shop inventory")
+
+	# 2. MinimarketOverlay + Kasir Shift Malam minigame.
+	var mm_res: GDScript = load("res://ui/shop/minimarket_overlay.gd") as GDScript
+	var mm: MinimarketOverlay = mm_res.new() as MinimarketOverlay
+	add_child(mm)
+	await get_tree().process_frame
+	mm.open_minimarket({"story_dinner_mode": false, "initial_tab": "cashier"})
+	_assert_true(mm.is_open() and GameState.menu_active, "MinimarketOverlay opens and locks world menu input")
+	mm.start_cashier_shift()
+	var c_state: Dictionary = mm.get_cashier_state()
+	_assert_true(bool(c_state.get("active", false)) and GameState.minigame_active, "Cashier shift activates and locks world movement")
+	_assert_true(not mm.submit_change(), "Cashier rejects zero/wrong change")
+	var money_before_cashier: int = GameState.get_money()
+	var exp_change: int = int(c_state.get("expected_change", 0))
+	mm.add_change_bill(exp_change)
+	_assert_true(mm.submit_change(), "Cashier accepts exact change and advances order")
+	_assert_true(GameState.get_money() >= money_before_cashier + 7000, "Cashier pays Rupiah reward on exact match")
+	mm.close_minimarket()
+	_assert_true(not mm.is_open() and not GameState.menu_active and not GameState.minigame_active, "Closing Minimarket restores input state")
+	mm.queue_free()
+	await get_tree().process_frame
+
+	# 3. OfficeSortMinigame routing, combo, and completion payout.
+	var os_res: GDScript = load("res://ui/minigames/office_sort_minigame.gd") as GDScript
+	var os: OfficeSortMinigame = os_res.new() as OfficeSortMinigame
+	add_child(os)
+	await get_tree().process_frame
+	var sort_done: Array[bool] = [false]
+	var money_before_sort: int = GameState.get_money()
+	os.open_sort_minigame({
+		"title": "Test Sort",
+		"target_cards": 2,
+		"card_time": 6.0,
+		"bonus_per_card": 5000,
+		"on_complete": func() -> void: sort_done[0] = true,
+	})
+	_assert_true(os.is_active() and GameState.minigame_active, "OfficeSortMinigame activates and locks movement")
+	var bin1: String = String(os.get_current_card().get("bin", "boss"))
+	_assert_eq(os.get_active_card_bg_color(), os.get_bin_button_bg_color(bin1), "Sorting task card shares identical background color with matching bin button")
+	_assert_true(not os.submit_bin("invalid_bin"), "OfficeSortMinigame rejects mismatched bin")
+	_assert_true(os.submit_bin(bin1) and os.is_active(), "First sorted card succeeds and deals second card")
+	var bin2: String = String(os.get_current_card().get("bin", "boss"))
+	_assert_eq(os.get_active_card_bg_color(), os.get_bin_button_bg_color(bin2), "Second dealt card updates background color to match target bin")
+	_assert_true(os.submit_bin(bin2) and sort_done[0] and not os.is_active(), "Second sorted card completes OfficeSortMinigame")
+	_assert_true(GameState.get_money() >= money_before_sort + 10000, "OfficeSortMinigame awards completion Rupiah payout")
+	os.queue_free()
+	await get_tree().process_frame
+
+	# 4. CafeBaristaMinigame order matching & payout.
+	var cb_res: GDScript = load("res://ui/minigames/cafe_barista_minigame.gd") as GDScript
+	var cb: CafeBaristaMinigame = cb_res.new() as CafeBaristaMinigame
+	add_child(cb)
+	await get_tree().process_frame
+	cb.start_barista_shift()
+	var b_state: Dictionary = cb.get_barista_state()
+	_assert_true(bool(b_state.get("active", false)), "Barista shift starts cleanly")
+	_assert_true(not cb.serve_order(), "Barista rejects empty tray")
+	var money_before_barista: int = GameState.get_money()
+	for iid: Variant in (b_state.get("target_order", []) as Array):
+		cb.add_tray_item(String(iid))
+	_assert_true(cb.serve_order(), "Barista accepts matching tray items")
+	_assert_true(GameState.get_money() >= money_before_barista + 8000, "Barista shift pays Rupiah reward")
+	cb.close_minigame()
+	cb.queue_free()
+	await get_tree().process_frame
+
+	# 5. Stage 2 tactical items: Perban & Sarung (2 HP) and Koin Pancingan distraction.
+	_reset_all()
+	GameState.start_stage_2(4, false)
+	GameState.add_item("perban_tangan", 1)
+	GameState.add_item("koin_pancing", 1)
+	var alley: Node2D = (load("res://levels/stage_2/stage2_alley_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(alley)
+	await get_tree().process_frame
+	var alley_player: CharacterBody2D = alley.get_node_or_null("CharacterBody2D") as CharacterBody2D
+	_assert_true(alley_player != null and alley_player.max_hp == 2 and int(alley_player.call("get_hp")) == 2, "Perban & Sarung grants 2 HP in Stage 2 Alley")
+	var first_thug: EnemyThug = alley.get_node_or_null("Enemies/Thug1") as EnemyThug
+	if alley_player != null and first_thug != null:
+		alley_player.global_position = Vector2(first_thug.global_position.x - 90.0, first_thug.global_position.y)
+		_assert_true(bool(alley.call("toss_distraction_coin")), "toss_distraction_coin consumes koin_pancing and tosses decoy")
+		_assert_eq(GameState.get_item_count("koin_pancing"), 0, "koin_pancing count decrements after toss")
+		_assert_eq(first_thug.get_state(), EnemyThug.State.SEARCH, "Nearby EnemyThug switches to SEARCH when distracted by coin")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	alley.queue_free()
+	await get_tree().process_frame
+
+	# 6. Park Patrol pickpocket spotter behind benches.
+	_reset_all()
+	GameState.set_flag("beta_free_roam", true)
+	var park_patrol: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_patrol)
+	await get_tree().process_frame
+	var money_before_patrol: int = GameState.get_money()
+	park_patrol.call("start_park_patrol")
+	_assert_true(bool(park_patrol.call("is_patrol_active")), "Park Patrol activates cleanly")
+	_assert_true(bool(park_patrol.call("attempt_catch_patrol_suspect")), "Catching patrol suspect resolves patrol")
+	_assert_eq(GameState.get_money(), money_before_patrol + 35000, "Park Patrol awards +Rp 35.000 reward")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	park_patrol.queue_free()
+	await get_tree().process_frame
+
+	# 7. Kos Bedroom visible RoomUpgrades when purchased.
+	_reset_all()
+	GameState.add_money(200000)
+	GameState.buy_shop_item("lampu_belajar")
+	GameState.buy_shop_item("jam_weker")
+	GameState.buy_shop_item("cermin_rapi")
+	var kos_upg: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_upg)
+	await get_tree().process_frame
+	var lamp_node: Node2D = kos_upg.get_node_or_null("RoomUpgrades/LampuBelajar") as Node2D
+	var weker_node: Node2D = kos_upg.get_node_or_null("RoomUpgrades/JamWeker") as Node2D
+	var cermin_node: Node2D = kos_upg.get_node_or_null("RoomUpgrades/CerminRapi") as Node2D
+	_assert_true(lamp_node != null and lamp_node.visible, "Kos displays LampuBelajar when upgraded")
+	_assert_true(weker_node != null and weker_node.visible, "Kos displays JamWeker when upgraded")
+	_assert_true(cermin_node != null and cermin_node.visible, "Kos displays CerminRapi when upgraded")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_upg.queue_free()
+	await get_tree().process_frame
+
+	# 8. Dynamic Stage 5 epilogue reflects player bonds and choices.
+	_reset_all()
+	GameState.add_laura_bond(4)
+	GameState.add_coworker_bond(2)
+	GameState.set_flag("ibu_kos_paid_early", true)
+	GameState.start_stage_5(4)
+	var cafe_ep: Node2D = (load("res://levels/stage_4/stage4_cafe_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(cafe_ep)
+	await get_tree().process_frame
+	var end_title: Label = cafe_ep.get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/TitleLabel") as Label
+	var end_desc: Label = cafe_ep.get_node_or_null("Stage5EndOverlay/EndPanel/Margin/VBox/DescLabel") as Label
+	_assert_true(end_title != null and end_title.text == "Tamat — Hidup Seimbang & Hangat", "Dynamic Stage 5 epilogue reflects high bonds and low stress")
+	_assert_true(end_desc != null and end_desc.text.contains("Sewa Kos Lunas"), "Dynamic Stage 5 epilogue lists player journey badges")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	cafe_ep.queue_free()
+	await get_tree().process_frame
+
+	# 9. UX Polish: Stage 4 Left-Table seating & Rhythm QTE Coffee Carry + Minimarket Mission Highlight & Save-Up Dialogue.
+	_reset_all()
+	GameState.start_stage_4(3)
+	var cafe_qte_sc: Node2D = (load("res://levels/stage_4/stage4_cafe_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(cafe_qte_sc)
+	await get_tree().process_frame
+	var chair_marker: Marker2D = cafe_qte_sc.get_node_or_null("ChairSpot") as Marker2D
+	var laura_marker: Node2D = cafe_qte_sc.get_node_or_null("LauraActor") as Node2D
+	_assert_true(chair_marker != null and chair_marker.position.x < 210.0, "Stage 4 Cafe places MC seat at the left table (x < 210)")
+	_assert_true(laura_marker != null and laura_marker.position.x < 310.0, "Stage 4 Cafe places Laura at the left table (x < 310)")
+	cafe_qte_sc.call("start_cafe_carry_qte")
+	var qte_init: Dictionary = cafe_qte_sc.call("get_qte_state") as Dictionary
+	_assert_true(bool(qte_init.get("active", false)) and GameState.minigame_active, "Cafe Carry Rhythm QTE activates cleanly")
+	_assert_true(float(qte_init.get("next_gap", 0.0)) >= 1.0 and float(qte_init.get("next_gap", 0.0)) <= 1.5, "Cafe Carry QTE schedules random 1.0-1.5s gaps")
+	var choices_list: Array = qte_init.get("choices", []) as Array
+	for k: String in ["W", "A", "S", "D", "E", "Q", "R", "SPACE"]:
+		_assert_true(choices_list.has(k), "Cafe Carry QTE includes key choice " + k)
+	var qte_x_before: float = (cafe_qte_sc.get_node("CharacterBody2D") as Node2D).global_position.x
+	for _f: int in range(30):
+		await get_tree().process_frame
+	_assert_true((cafe_qte_sc.call("get_qte_state") as Dictionary).get("active", false), "Cafe Carry QTE stays active while process frames run")
+	cafe_qte_sc.call("trigger_next_qte_prompt", "R")
+	_assert_true(not bool(cafe_qte_sc.call("submit_qte_key", "A")), "Cafe Carry QTE rejects wrong key press")
+	cafe_qte_sc.call("trigger_next_qte_prompt", "SPACE")
+	_assert_true(bool(cafe_qte_sc.call("submit_qte_key", "SPACE")), "Cafe Carry QTE accepts matching key press")
+	var qte_after: Dictionary = cafe_qte_sc.call("get_qte_state") as Dictionary
+	_assert_eq(int(qte_after.get("hits", 0)), 1, "Cafe Carry QTE increments hits on matching input")
+	_assert_eq(int(qte_after.get("misses", 0)), 1, "Cafe Carry QTE increments misses on wrong input")
+	cafe_qte_sc.call("_stop_cafe_carry_qte")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	cafe_qte_sc.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	GameState.start_stage_1(6)
+	GameState.set_money(20000)
+	var mm_ux: MinimarketOverlay = mm_res.new() as MinimarketOverlay
+	add_child(mm_ux)
+	await get_tree().process_frame
+	var dinner_sig_count: Array[int] = [0]
+	mm_ux.story_dinner_selected.connect(func() -> void: dinner_sig_count[0] += 1)
+	mm_ux.open_minimarket({"story_dinner_mode": true, "initial_tab": "shop"})
+	await get_tree().process_frame
+	var hl_row: Node = mm_ux.find_child("MissionHighlightRow", true, false)
+	var kopi_btn: Button = mm_ux.find_child("BuyBtn_kopi_instan", true, false) as Button
+	_assert_true(mm_ux.get("_dinner_btn") == null, "Dedicated header dinner button removed from MinimarketOverlay")
+	_assert_true(hl_row != null and String(hl_row.get_meta("mission_item_id", "")) == "makan_malam", "Mission item makan_malam is highlighted inside the normal shop list")
+	_assert_true(kopi_btn != null and not kopi_btn.disabled, "Non-mission items remain clickable so attempting purchase triggers MC save-up dialogue")
+	var blk_res: Dictionary = mm_ux.attempt_buy_item("kopi_instan")
+	_assert_true(not bool(blk_res.get("ok", true)) and bool(blk_res.get("blocked_by_reserve", false)), "Reserve check blocks buying Kopi Instan when wallet would fall below Paket Makan Malam cost")
+	_assert_eq(GameState.get_money(), 20000, "Reserve-blocked attempt does not deduct player money")
+	_assert_true(DialogueManager.is_dialogue_open(), "Reserve-blocked purchase triggers MC save-up dialogue")
+	DialogueManager.close_dialogue()
+	await get_tree().process_frame
+	var mission_buy: Dictionary = mm_ux.attempt_buy_item("makan_malam")
+	_assert_true(bool(mission_buy.get("ok", false)) and dinner_sig_count[0] == 1, "Buying highlighted Paket Makan Malam completes mission and emits story_dinner_selected")
+	_assert_eq(GameState.get_money(), 5000, "Paket Makan Malam deducts exact Rp 15.000 price")
+	_assert_true(DialogueManager.validate_all_dialogues().is_empty(), "Dynamic dialogue lines do not pollute DialogueManager static dialogue validation")
+	mm_ux.queue_free()
+	await get_tree().process_frame
+
+	# 10. Cafe Carry QTE 3-miss failure condition & Laura Butterfly Keychain gift prop/dialogue
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_4(3)
+	var cafe_packed: PackedScene = load("res://levels/stage_4/stage4_cafe_scene.tscn") as PackedScene
+	_assert_true(cafe_packed != null, "stage4_cafe_scene.tscn loads cleanly")
+	if cafe_packed != null:
+		var cafe: Node = cafe_packed.instantiate()
+		add_child(cafe)
+		await get_tree().process_frame
+		cafe.call("start_cafe_carry_qte")
+		var q0: Dictionary = cafe.call("get_qte_state")
+		_assert_true(bool(q0.get("active", false)) and int(q0.get("max_misses", 0)) == 3, "Cafe QTE starts active with 3 max misses")
+		for pair: Array in [["R", "A"], ["W", "S"], ["E", "Q"]]:
+			cafe.call("trigger_next_qte_prompt", String(pair[0]))
+			var ok_hit: bool = bool(cafe.call("submit_qte_key", String(pair[1])))
+			_assert_true(not ok_hit, "Submitting wrong QTE key '%s' against '%s' fails" % [String(pair[1]), String(pair[0])])
+		var q_end: Dictionary = cafe.call("get_qte_state")
+		_assert_true(bool(q_end.get("failed", false)), "Three QTE misses trigger failed spill state")
+		_assert_true(not bool(q_end.get("active", true)), "Failed QTE stops active QTE loop")
+		_assert_eq(int(q_end.get("stability_left", -1)), 0, "Failed QTE resets stability_left to 0")
+		_assert_eq(int(q_end.get("misses", 0)), 3, "Failed QTE records 3 misses")
+		_assert_true(cafe.get_node_or_null("ButterflyGiftProp") != null, "Cafe table spawns ButterflyGiftProp node")
+		cafe.queue_free()
+		await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_5(4)
+	GameState.set_flag("s4_gave_laura_gift", true)
+	if cafe_packed != null:
+		var cafe5: Node = cafe_packed.instantiate()
+		add_child(cafe5)
+		await get_tree().process_frame
+		var gift_prop: Node2D = cafe5.get_node_or_null("ButterflyGiftProp") as Node2D
+		_assert_true(gift_prop != null and gift_prop.visible, "ButterflyGiftProp becomes visible in Stage 5-4 when s4_gave_laura_gift is true")
+		DialogueManager.close_dialogue()
+		Director.busy = false
+		cafe5.queue_free()
+		await get_tree().process_frame
+
+	for dlg_id: String in ["stage4_cafe_gift_reaction", "stage5_e3_gift_callback", "freeroam_ibukos_tier1", "freeroam_laura_tier1"]:
+		DialogueManager.start_dialogue(dlg_id)
+		_assert_true(DialogueManager.is_dialogue_open(), "Dialogue block '%s' opens cleanly" % dlg_id)
+		DialogueManager.close_dialogue()
+	await get_tree().process_frame
+
+	# 11. Free-roam Street & Park NPCs, notice board, cat, and Kos room upgrades/rent discount
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_1(6)
+	GameState.set_flag("beta_free_roam", true)
+	var street_fr_packed: PackedScene = load("res://levels/stage_1/street_scene.tscn") as PackedScene
+	if street_fr_packed != null:
+		var street_fr: Node = street_fr_packed.instantiate()
+		add_child(street_fr)
+		await get_tree().process_frame
+		for nname: String in ["FreeRoamIbuKos", "FreeRoamDimas", "StreetNoticeBoard"]:
+			var nd: Node2D = street_fr.get_node_or_null(nname) as Node2D
+			_assert_true(nd != null and nd.visible, "Free-roam Street exposes visible %s" % nname)
+		DialogueManager.close_dialogue()
+		Director.busy = false
+		street_fr.queue_free()
+		await get_tree().process_frame
+
+	var park_fr_packed: PackedScene = load("res://levels/stage_1/park_scene.tscn") as PackedScene
+	if park_fr_packed != null:
+		var park_fr: Node = park_fr_packed.instantiate()
+		add_child(park_fr)
+		await get_tree().process_frame
+		for nname: String in ["FreeRoamLaura", "FreeRoamRina", "ParkCat"]:
+			var nd: Node2D = park_fr.get_node_or_null(nname) as Node2D
+			_assert_true(nd != null and nd.visible, "Free-roam Park exposes visible %s" % nname)
+		DialogueManager.close_dialogue()
+		Director.busy = false
+		park_fr.queue_free()
+		await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_1(6)
+	GameState.set_money(500000)
+	GameState.buy_shop_item("lampu_belajar")
+	GameState.buy_shop_item("jam_weker")
+	GameState.buy_shop_item("cermin_rapi")
+	GameState.add_ibu_kos_bond(2)
+	_assert_eq(GameState.get_kos_rent_cost(), 80000, "Ibu Kos bond >= 2 discounts Kos rent cost to Rp 80.000")
+	var kos_fr_packed: PackedScene = load("res://node_2d.tscn") as PackedScene
+	if kos_fr_packed != null:
+		var kos_fr: Node = kos_fr_packed.instantiate()
+		add_child(kos_fr)
+		await get_tree().process_frame
+		for upg_path: String in ["RoomUpgrades/LampuBelajar/LampuInteract", "RoomUpgrades/JamWeker/WekerInteract", "RoomUpgrades/CerminRapi/CerminInteract"]:
+			var upg_node: Node = kos_fr.get_node_or_null(upg_path)
+			_assert_true(upg_node != null, "Kos room spawns interactive upgrade node %s" % upg_path)
+		var catatan: Interactable = kos_fr.get_node_or_null("CatatanKos") as Interactable
+		_assert_true(catatan != null and catatan.prompt_action_key == "Bayar Rp 80k", "CatatanKos prompt shows discounted Rp 80k rent when ibu_kos_bond >= 2")
+		DialogueManager.close_dialogue()
+		Director.busy = false
+		kos_fr.queue_free()
+		await get_tree().process_frame
+
+	# 12. Stage 5 Biggest Storm per-request wave dialogues (Waves 1-6).
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_5(1)
+	var storm_w_packed: PackedScene = load("res://levels/stage_5/stage5_storm_scene.tscn") as PackedScene
+	if storm_w_packed != null:
+		var storm_w: Node = storm_w_packed.instantiate()
+		add_child(storm_w)
+		await get_tree().process_frame
+		var seen_wave_dlgs: Dictionary = {}
+		for wave_num: int in range(1, 7):
+			var wid: String = String(storm_w.call("get_storm_wave_dialogue_id", wave_num))
+			_assert_true(not wid.is_empty() and DialogueManager.has_dialogue(wid), "Stage 5 wave %d maps to existing dialogue '%s'" % [wave_num, wid])
+			seen_wave_dlgs[wid] = true
+		_assert_eq(seen_wave_dlgs.size(), 6, "Stage 5 waves 1-6 each have distinct request dialogues")
+		DialogueManager.close_dialogue()
+		Director.busy = false
+		storm_w.queue_free()
+		await get_tree().process_frame
+
+	# 13. Office minigame variations: OfficeTypingMinigame & OfficeFocusMinigame + mistake shield.
+	_reset_all()
+	Director.busy = false
+	GameState.set_money(100000)
+	GameState.activate_buff("fokus_tajam")
+	var typing_res: GDScript = load("res://ui/minigames/office_typing_minigame.gd") as GDScript
+	var typing_mg: OfficeTypingMinigame = typing_res.new() as OfficeTypingMinigame
+	add_child(typing_mg)
+	await get_tree().process_frame
+	typing_mg.open_typing_minigame({"rounds_target": 1, "payout_per_round": 7500, "mode": "office"})
+	_assert_true(typing_mg.is_active() and GameState.minigame_active, "OfficeTypingMinigame activates cleanly")
+	_assert_true(typing_mg.submit_key("Z"), "Fokus Tajam mistake shield absorbs wrong key on first miss")
+	_assert_true(not GameState.has_buff("fokus_tajam"), "Consumed mistake shield clears fokus_tajam buff")
+	var seq_arr: Array = (typing_mg.get_state().get("sequence", []) as Array).duplicate()
+	var money_before_type: int = GameState.get_money()
+	for k_var: Variant in seq_arr:
+		_assert_true(typing_mg.submit_key(String(k_var)), "OfficeTypingMinigame accepts matching key '%s'" % String(k_var))
+	_assert_true(not typing_mg.is_active() and GameState.get_money() > money_before_type, "Completing OfficeTypingMinigame pays out Rupiah")
+	typing_mg.queue_free()
+	await get_tree().process_frame
+
+	var focus_res: GDScript = load("res://ui/minigames/office_focus_minigame.gd") as GDScript
+	var focus_mg: OfficeFocusMinigame = focus_res.new() as OfficeFocusMinigame
+	add_child(focus_mg)
+	await get_tree().process_frame
+	focus_mg.open_focus_minigame({"target_hits": 1, "payout_per_hit": 7000, "mode": "office"})
+	_assert_true(focus_mg.is_active(), "OfficeFocusMinigame activates cleanly")
+	var f_state: Dictionary = focus_mg.get_state()
+	var gold_center: float = float(f_state.get("gold_start", 0.45)) + float(f_state.get("gold_width", 0.08)) * 0.5
+	focus_mg.set("_cursor_t", gold_center)
+	var money_before_focus: int = GameState.get_money()
+	_assert_true(focus_mg.attempt_lock(), "OfficeFocusMinigame locks cleanly inside Gold Core")
+	_assert_true(not focus_mg.is_active() and GameState.get_money() > money_before_focus, "Completing OfficeFocusMinigame awards bonus Rupiah")
+	focus_mg.queue_free()
+	await get_tree().process_frame
+
+	# 14. Rewind Karma & 5 Subtle Ending Variants + Ending Dialogue Blocks.
+	_reset_all()
+	Director.busy = false
+	GameState.record_rewind_choice(true, "s4_puddle_rewound")
+	GameState.record_rewind_choice(true, "s5_final_rewound")
+	_assert_eq(GameState.get_rewind_tendency(), "perfectionist", "Repeated rewinds set perfectionist tendency")
+	_assert_eq(String(GameState.get_journey_summary().get("title", "")), "Tamat — Sempurna Tapi Lelah", "Perfectionist / S5 rewind triggers Sempurna Tapi Lelah ending")
+
+	_reset_all()
+	GameState.record_rewind_choice(false, "s4_arrived_stained")
+	GameState.record_rewind_choice(false, "s3_chose_accept")
+	_assert_eq(GameState.get_rewind_tendency(), "honest_present", "Accepting mistakes without rewinds sets honest_present tendency")
+	_assert_eq(String(GameState.get_journey_summary().get("title", "")), "Tamat — Jujur di Masa Kini", "Honest present choices trigger Jujur di Masa Kini ending")
+	for end_dlg_id: String in [
+		"stage5_e3_meet_laura_rewound",
+		"stage5_e3_time_reflection",
+		"stage5_e3_tendency_perfectionist",
+		"stage5_e3_tendency_honest",
+		"stage5_e3_closing_choice",
+		"street_time_echo_event",
+		"freeroam_laura_favor_start",
+		"freeroam_rina_favor_complete",
+	]:
+		_assert_true(DialogueManager.has_dialogue(end_dlg_id), "New narrative/favor block '%s' is registered" % end_dlg_id)
+
+	# 15. New Economy items, Energy/Day-Cycle, Chapter carry-over, Kos Stations & TimeEchoSpot.
+	_reset_all()
+	Director.busy = false
+	GameState.set_money(300000)
+	_assert_true(bool(GameState.buy_shop_item("roti_hangat").get("ok", false)), "Can buy Roti & Susu Hangat")
+	_assert_true(bool(GameState.buy_shop_item("energi_mint").get("ok", false)), "Can buy Permen Mint Fokus")
+	_assert_true(bool(GameState.buy_shop_item("buku_sketsa").get("ok", false)), "Can buy Set Spidol & Sketsa")
+	_assert_true(bool(GameState.buy_shop_item("rak_buku_kopi").get("ok", false)), "Can buy Sudut Kopi & Rak Buku upgrade")
+	_assert_true(bool(GameState.buy_shop_item("jam_weker").get("ok", false)), "Can buy Jam Weker Retro upgrade")
+	_assert_eq(GameState.get_max_energy(), 130, "Jam Weker boosts max energy to 130")
+	GameState.advance_day()
+	_assert_eq(GameState.day_number, 2, "advance_day increments day_number")
+	_assert_eq(GameState.get_energy(), 130, "advance_day restores full max energy")
+	_assert_true(GameState.has_buff("bangun_segar"), "Jam Weker grants Bangun Segar buff on new day")
+	_assert_true(GameState.spend_energy(40) and GameState.get_energy() == 90, "spend_energy deducts exact energy")
+	_assert_true(GameState.use_roti_hangat() and GameState.get_energy() == 130, "use_roti_hangat restores +45 energy capped at max")
+	_assert_true(GameState.use_energi_mint() and GameState.has_buff("fokus_tajam"), "use_energi_mint activates fokus_tajam buff")
+
+	GameState.set_flag("beta_free_roam", true)
+	var kos_hub_packed: PackedScene = load("res://node_2d.tscn") as PackedScene
+	if kos_hub_packed != null:
+		var kos_hub: Node = kos_hub_packed.instantiate()
+		add_child(kos_hub)
+		await get_tree().process_frame
+		for st_path: String in ["KosDeskStation", "KosHubBoard", "RoomUpgrades/RakBukuKopi/KopiCornerInteract", "KosMess_1", "KosMess_2", "KosMess_3"]:
+			var st_nd: CanvasItem = kos_hub.get_node_or_null(st_path) as CanvasItem
+			_assert_true(st_nd != null and st_nd.visible, "Free-roam Kos shows interactive %s" % st_path)
+		DialogueManager.close_dialogue()
+		Director.busy = false
+		kos_hub.queue_free()
+		await get_tree().process_frame
+
+	var street_echo_packed: PackedScene = load("res://levels/stage_1/street_scene.tscn") as PackedScene
+	if street_echo_packed != null:
+		var street_echo: Node = street_echo_packed.instantiate()
+		add_child(street_echo)
+		await get_tree().process_frame
+		var echo_nd: CanvasItem = street_echo.get_node_or_null("TimeEchoSpot") as CanvasItem
+		_assert_true(echo_nd != null and echo_nd.visible, "Free-roam Street spawns visible TimeEchoSpot")
+		DialogueManager.close_dialogue()
+		Director.busy = false
+		street_echo.queue_free()
+		await get_tree().process_frame
+
+	GameState.set_favor_stage("dimas", 2)
+	var money_before_carry: int = GameState.get_money()
+	var carry_scene: String = GameState.launch_story_chapter_preserving_progress(3)
+	_assert_eq(carry_scene, "res://levels/stage_3/stage3_office_scene.tscn", "launch_story_chapter_preserving_progress(3) targets Stage 3 office scene")
+	_assert_true(GameState.is_stage_3_active() and not bool(GameState.get_flag("beta_free_roam", false)), "Chapter launch switches into Stage 3 cleanly")
+	_assert_eq(GameState.get_money(), money_before_carry, "Chapter launch preserves player wallet")
+	_assert_true(GameState.has_room_upgrade("rak_buku_kopi") and GameState.get_favor_stage("dimas") == 2, "Chapter launch preserves upgrades & completed favors")
+
+	# 16. Robbery Kos lockout, Stage 2 PaperBagItem clearance, main-quest locks & night NPCs.
+	for s1_p: int in [3, 5]:
+		_reset_all()
+		Director.busy = false
+		GameState.start_stage_1(s1_p)
+		var street_chase: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+		add_child(street_chase)
+		await get_tree().process_frame
+		_assert_true(bool(street_chase.call("_is_chase_locked")), "Street Stage 1 Phase %d locks chase interactions" % s1_p)
+		for d_name: String in ["PintuMasukKos", "PintuKantor", "PintuMinimarket", "PintuKafe"]:
+			var dr: RoomExitDoor = street_chase.get_node_or_null(d_name) as RoomExitDoor
+			_assert_true(dr != null and not dr.enabled, "Stage 1 Phase %d chase disables %s" % [s1_p, d_name])
+		var chase_portal: EdgePortal = street_chase.get_node_or_null("ParkPortal") as EdgePortal
+		_assert_true(chase_portal != null and not chase_portal.monitoring, "Stage 1 Phase %d chase disables ParkPortal monitoring" % s1_p)
+		var kos_chase_gate: Dictionary = street_chase.call("_evaluate_kos_entrance_gate") as Dictionary
+		_assert_true(not bool(kos_chase_gate.get("allowed", true)), "Stage 1 Phase %d chase denies PintuMasukKos entrance gate" % s1_p)
+		var c_player: Node2D = street_chase.get_node_or_null("CharacterBody2D") as Node2D
+		if c_player != null:
+			c_player.global_position.x = 70.0
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_assert_true(c_player != null and c_player.global_position.x >= 140.0, "Stage 1 Phase %d chase clamps player away from PintuMasukKos" % s1_p)
+		DialogueManager.close_dialogue()
+		Director.busy = false
+		street_chase.queue_free()
+		await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.set_money(500000)
+	GameState.buy_shop_item("lampu_belajar")
+	GameState.buy_shop_item("jam_weker")
+	GameState.buy_shop_item("cermin_rapi")
+	GameState.buy_shop_item("rak_buku_kopi")
+	GameState.start_stage_2(3, true)
+	var kos_s2_prep: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_s2_prep)
+	await get_tree().process_frame
+	var desk_s2: Interactable = kos_s2_prep.get_node_or_null("KosDeskStation") as Interactable
+	var hub_s2: Interactable = kos_s2_prep.get_node_or_null("KosHubBoard") as Interactable
+	var mess_s2: Interactable = kos_s2_prep.get_node_or_null("KosMess_1") as Interactable
+	var cat_s2: Interactable = kos_s2_prep.get_node_or_null("CatatanKos") as Interactable
+	var lamp_i_s2: Interactable = kos_s2_prep.get_node_or_null("RoomUpgrades/LampuBelajar/LampuInteract") as Interactable
+	var bag_s2: GroundItem = kos_s2_prep.get_node_or_null("PaperBagItem") as GroundItem
+	var bat_s2: GroundItem = kos_s2_prep.get_node_or_null("BaseballBatItem") as GroundItem
+	_assert_true(desk_s2 != null and not desk_s2.visible and not desk_s2.enabled, "Stage 2 Phase 3 hides and disables KosDeskStation so PaperBagItem is unobstructed")
+	_assert_true(hub_s2 != null and not hub_s2.enabled, "Stage 2 Phase 3 locks KosHubBoard")
+	_assert_true(mess_s2 != null and not mess_s2.enabled, "Stage 2 Phase 3 locks KosMess_1")
+	_assert_true(cat_s2 != null and not cat_s2.enabled, "Stage 2 Phase 3 locks CatatanKos")
+	_assert_true(lamp_i_s2 != null and not lamp_i_s2.enabled, "Stage 2 Phase 3 disables LampuInteract")
+	_assert_true(bag_s2 != null and bag_s2.visible and bag_s2.enabled and bag_s2.can_interact(null), "Stage 2 Phase 3 keeps PaperBagItem visible and interactable")
+	_assert_true(bat_s2 != null and bat_s2.visible and bat_s2.enabled and bat_s2.can_interact(null), "Stage 2 Phase 3 keeps BaseballBatItem visible and interactable")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_s2_prep.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_3(1)
+	var street_mq: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_mq)
+	await get_tree().process_frame
+	for opt_s_path: String in ["FreeRoamIbuKos", "FreeRoamDimas", "StreetNoticeBoard", "TimeEchoSpot"]:
+		var opt_s: CanvasItem = street_mq.get_node_or_null(opt_s_path) as CanvasItem
+		_assert_true(opt_s != null and not opt_s.visible, "Main quest Stage 3 Phase 1 hides Street optional %s" % opt_s_path)
+	var dim_inter_mq: Interactable = street_mq.get_node_or_null("FreeRoamDimas/DimasInteract") as Interactable
+	_assert_true(dim_inter_mq != null and not dim_inter_mq.enabled, "Main quest Stage 3 Phase 1 disables DimasInteract")
+	_assert_true(bool(street_mq.call("_should_block_park_portal", null)), "Main quest Stage 3 Phase 1 blocks ParkPortal detour")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_mq.queue_free()
+	await get_tree().process_frame
+
+	var park_mq: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_mq)
+	await get_tree().process_frame
+	for opt_p_path: String in ["PatrolBoard", "FreeRoamLaura", "FreeRoamRina", "ParkCat"]:
+		var opt_p: CanvasItem = park_mq.get_node_or_null(opt_p_path) as CanvasItem
+		_assert_true(opt_p != null and not opt_p.visible, "Main quest Stage 3 Phase 1 hides Park optional %s" % opt_p_path)
+	var pb_mq: Interactable = park_mq.get_node_or_null("PatrolBoard") as Interactable
+	var pc_mq: Interactable = park_mq.get_node_or_null("ParkCat") as Interactable
+	_assert_true(pb_mq != null and not pb_mq.enabled, "Main quest Stage 3 Phase 1 disables PatrolBoard")
+	_assert_true(pc_mq != null and not pc_mq.enabled, "Main quest Stage 3 Phase 1 disables ParkCat")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	park_mq.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	GameState.start_stage_1(6)
+	var mm_story: MinimarketOverlay = mm_res.new() as MinimarketOverlay
+	add_child(mm_story)
+	await get_tree().process_frame
+	mm_story.open_minimarket({"story_dinner_mode": true, "initial_tab": "cashier"})
+	var tab_map: Dictionary = mm_story.get("_tab_buttons") as Dictionary
+	var upg_tab_btn: Button = tab_map.get("upgrades", null) as Button
+	var cash_tab_btn: Button = tab_map.get("cashier", null) as Button
+	_assert_true(upg_tab_btn != null and not upg_tab_btn.visible and upg_tab_btn.disabled, "Story dinner mode hides and disables Upgrades tab")
+	_assert_true(cash_tab_btn != null and not cash_tab_btn.visible and cash_tab_btn.disabled, "Story dinner mode hides and disables Cashier tab")
+	mm_story.start_cashier_shift()
+	_assert_true(not bool(mm_story.get_cashier_state().get("active", true)), "Story dinner mode blocks start_cashier_shift")
+	mm_story.close_minimarket()
+	mm_story.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.set_flag("beta_free_roam", true)
+	GameState.free_roam_time_of_day = "evening"
+	var street_night: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_night)
+	await get_tree().process_frame
+	var sn_passers: Node2D = street_night.get_node_or_null("PassingNPCs") as Node2D
+	var sn_ibu: Node2D = street_night.get_node_or_null("FreeRoamIbuKos") as Node2D
+	var sn_dimas: Node2D = street_night.get_node_or_null("FreeRoamDimas") as Node2D
+	_assert_true(sn_passers != null and not sn_passers.visible and sn_passers.process_mode == Node.PROCESS_MODE_DISABLED, "Free Roam evening hides and disables Street PassingNPCs")
+	_assert_true(sn_ibu != null and not sn_ibu.visible, "Free Roam evening hides Street FreeRoamIbuKos")
+	_assert_true(sn_dimas != null and not sn_dimas.visible, "Free Roam evening hides Street FreeRoamDimas")
+	GameState.free_roam_time_of_day = "morning"
+	GameState.flag_changed.emit("free_roam_time_of_day", "morning")
+	_assert_true(sn_passers != null and sn_passers.visible and sn_passers.process_mode == Node.PROCESS_MODE_INHERIT, "Free Roam morning restores Street PassingNPCs")
+	_assert_true(sn_ibu != null and sn_ibu.visible and sn_dimas != null and sn_dimas.visible, "Free Roam morning restores Street Ibu Kos and Dimas")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_night.queue_free()
+	await get_tree().process_frame
+
+	GameState.free_roam_time_of_day = "evening"
+	var park_night: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_night)
+	await get_tree().process_frame
+	var pn_passers: Node2D = park_night.get_node_or_null("PassingNPCs") as Node2D
+	var pn_laura: Node2D = park_night.get_node_or_null("FreeRoamLaura") as Node2D
+	var pn_rina: Node2D = park_night.get_node_or_null("FreeRoamRina") as Node2D
+	_assert_true(pn_passers != null and not pn_passers.visible and pn_passers.process_mode == Node.PROCESS_MODE_DISABLED, "Free Roam evening hides and disables Park PassingNPCs")
+	_assert_true(pn_laura != null and not pn_laura.visible and pn_rina != null and not pn_rina.visible, "Free Roam evening hides Park Laura and Rina")
+	GameState.free_roam_time_of_day = "morning"
+	GameState.flag_changed.emit("free_roam_time_of_day", "morning")
+	_assert_true(pn_passers != null and pn_passers.visible and pn_passers.process_mode == Node.PROCESS_MODE_INHERIT, "Free Roam morning restores Park PassingNPCs")
+	_assert_true(pn_laura != null and pn_laura.visible and pn_rina != null and pn_rina.visible, "Free Roam morning restores Park Laura and Rina")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	park_night.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_1(6)
+	var street_s1_n: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_s1_n)
+	await get_tree().process_frame
+	var s1n_passers: Node2D = street_s1_n.get_node_or_null("PassingNPCs") as Node2D
+	var s1n_ibu: Node2D = street_s1_n.get_node_or_null("FreeRoamIbuKos") as Node2D
+	var s1n_dimas: Node2D = street_s1_n.get_node_or_null("FreeRoamDimas") as Node2D
+	_assert_true(s1n_passers != null and not s1n_passers.visible and s1n_passers.process_mode == Node.PROCESS_MODE_DISABLED, "Story night Stage 1 Phase 6 hides and disables PassingNPCs")
+	_assert_true(s1n_ibu != null and not s1n_ibu.visible and s1n_dimas != null and not s1n_dimas.visible, "Story night Stage 1 Phase 6 hides FreeRoamIbuKos and FreeRoamDimas")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	street_s1_n.queue_free()
+	await get_tree().process_frame
+
+	# 17. Stage 3 accept skips frustration, Stage 4 stained/clean & Laura reaction, Stage 5 wardrobe rewind, manual walks, secret ending.
+	_reset_all()
+	Director.busy = false
+	for new_qid: String in [
+		"stage1_0_ke_taman",
+		"stage2_2b_pulang_kos",
+		"stage4_1b_pulang_tidur",
+		"stage5_0_ke_kantor",
+		"stage5_1c_pulang_kos",
+		"stage5_2c_ganti_baju",
+	]:
+		_assert_true(QuestManager.get_quest_data(new_qid) != null, "QuestManager loads new manual-walk quest '%s'" % new_qid)
+
+	GameState.start_stage_3(4, 3)
+	var office_s3_ch: Node2D = (load("res://levels/stage_3/stage3_office_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(office_s3_ch)
+	await get_tree().process_frame
+	_assert_eq(int(office_s3_ch.call("resolve_l3_choice_target_loop", true)), 6, "Stage 3 Office accept choice skips frustration straight to Loop 6 (Enlightenment)")
+	_assert_eq(int(office_s3_ch.call("resolve_l3_choice_target_loop", false)), 4, "Stage 3 Office rewind choice proceeds into Loop 4")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	office_s3_ch.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_4(3)
+	GameState.set_flag("s4_arrived_stained", true)
+	var cafe_pack17: PackedScene = load("res://levels/stage_4/stage4_cafe_scene.tscn") as PackedScene
+	var cafe_stain: Node2D = cafe_pack17.instantiate() as Node2D
+	add_child(cafe_stain)
+	await get_tree().process_frame
+	_assert_eq(String(cafe_stain.call("get_stage4_arrive_dialogue_id")), "stage4_cafe_arrive_stained", "Stained shirt route selects arrive_stained dialogue")
+	_assert_eq(String(cafe_stain.call("get_stage4_meet_dialogue_id")), "stage4_cafe_meet_stained", "Stained shirt route selects Laura mud-stain reaction dialogue")
+	_assert_eq(String(cafe_stain.call("get_stage4_almost_rewind_dialogue_id")), "stage4_cafe_almost_rewind_stained", "Stained shirt route selects almost_rewind_stained dialogue")
+	_assert_eq(String(cafe_stain.call("get_stage4_happy_end_dialogue_id")), "stage4_cafe_happy_end_stained", "Stained shirt route selects happy_end_stained dialogue")
+	var stain_prop17: Node2D = cafe_stain.get_node_or_null("CharacterBody2D/ShirtStainProp") as Node2D
+	var hair_prop17: Node2D = cafe_stain.get_node_or_null("CharacterBody2D/MessyHairProp") as Node2D
+	_assert_true(stain_prop17 != null and stain_prop17.visible, "Stained Stage 4 Cafe shows ShirtStainProp on player")
+	_assert_true(hair_prop17 != null and not hair_prop17.visible, "Stained Stage 4 Cafe hides unrelated MessyHairProp")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	cafe_stain.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_4(3)
+	GameState.set_flag("s4_arrived_clean", true)
+	var cafe_clean: Node2D = cafe_pack17.instantiate() as Node2D
+	add_child(cafe_clean)
+	await get_tree().process_frame
+	_assert_eq(String(cafe_clean.call("get_stage4_arrive_dialogue_id")), "stage4_cafe_arrive_clean", "Clean umbrella route selects arrive_clean dialogue")
+	_assert_eq(String(cafe_clean.call("get_stage4_meet_dialogue_id")), "stage4_cafe_meet_clean", "Clean umbrella route selects meet_clean dialogue")
+	_assert_eq(String(cafe_clean.call("get_stage4_almost_rewind_dialogue_id")), "stage4_cafe_almost_rewind_clean", "Clean umbrella route selects almost_rewind_clean dialogue")
+	_assert_eq(String(cafe_clean.call("get_stage4_happy_end_dialogue_id")), "stage4_cafe_happy_end_clean", "Clean umbrella route selects happy_end_clean dialogue")
+	var stain_clean17: Node2D = cafe_clean.get_node_or_null("CharacterBody2D/ShirtStainProp") as Node2D
+	_assert_true(stain_clean17 != null and not stain_clean17.visible, "Clean Stage 4 Cafe keeps ShirtStainProp hidden")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	cafe_clean.queue_free()
+	await get_tree().process_frame
+
+	_assert_true(DialogueManager.has_dialogue("stage4_cafe_laura_what_doing"), "Laura confused reaction block stage4_cafe_laura_what_doing is registered")
+	_assert_true(DialogueManager.start_dialogue("stage4_cafe_laura_what_doing"), "stage4_cafe_laura_what_doing opens cleanly")
+	DialogueManager.close_dialogue()
+
+	_reset_all()
+	Director.busy = false
+	GameState.set_outfit_from_wardrobe("formal")
+	GameState.start_stage_5(3)
+	GameState.set_flag("s5_final_rewound", true)
+	GameState.set_flag("stage5_rewind_need_wardrobe", true)
+	GameState.set_flag("stage5_rewind_changed_outfit", false)
+	var kos_s5_rew: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_s5_rew)
+	await get_tree().process_frame
+	var lemari_s5: Interactable = kos_s5_rew.get_node_or_null("Lemari") as Interactable
+	_assert_true(lemari_s5 != null and lemari_s5.enabled, "Stage 5 rewind enables Wardrobe Lemari in bedroom")
+	var gate_pre_w: Dictionary = kos_s5_rew.call("_evaluate_kos_door_gate") as Dictionary
+	_assert_true(not bool(gate_pre_w.get("allowed", true)) and String(gate_pre_w.get("dialogue_id", "")) == "stage5_kos_need_wardrobe", "Kos door locks until MC changes outfit after Stage 5 rewind")
+	GameState.set_outfit_from_wardrobe("casual")
+	await get_tree().process_frame
+	_assert_true(not bool(GameState.get_flag("stage5_rewind_need_wardrobe", true)) and bool(GameState.get_flag("stage5_rewind_changed_outfit", false)), "Changing outfit updates Stage 5 rewind wardrobe flags")
+	var gate_post_w: Dictionary = kos_s5_rew.call("_evaluate_kos_door_gate") as Dictionary
+	_assert_true(bool(gate_post_w.get("allowed", false)) and String(gate_post_w.get("notify_id", "")) == "pintu_keluar_s5_rewind", "Kos door unlocks for Kopi & Chill after changing outfit")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_s5_rew.queue_free()
+	await get_tree().process_frame
+
+	GameState.start_stage_5(4)
+	GameState.set_flag("s5_final_rewound", true)
+	var cafe_s5_rew: Node2D = cafe_pack17.instantiate() as Node2D
+	add_child(cafe_s5_rew)
+	await get_tree().process_frame
+	var hair_s5_rew: Node2D = cafe_s5_rew.get_node_or_null("CharacterBody2D/MessyHairProp") as Node2D
+	_assert_true(hair_s5_rew != null and not hair_s5_rew.visible, "Stage 5 Cafe hides MessyHairProp when MC rewound & changed clothes")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	cafe_s5_rew.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_1(0)
+	_assert_true(GameState.is_story_explore_window(), "Stage 1 Phase 0 opens story exploration window")
+	var st_s1_0: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(st_s1_0)
+	await get_tree().process_frame
+	_assert_true(not bool(st_s1_0.call("_should_block_park_portal", null)), "Stage 1 Phase 0 allows walking manually to Park")
+	_assert_true(bool(st_s1_0.call("_evaluate_kos_entrance_gate").get("allowed", false)), "Stage 1 Phase 0 allows entering Kos while exploring")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	st_s1_0.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_4(0)
+	_assert_true(GameState.is_story_explore_window(), "Stage 4 Phase 0 opens story exploration window after Park meet")
+	var kos_s4_0: Node2D = (load("res://node_2d.tscn") as PackedScene).instantiate() as Node2D
+	add_child(kos_s4_0)
+	await get_tree().process_frame
+	var bed_s4_0: Interactable = kos_s4_0.get_node_or_null("Kasur") as Interactable
+	_assert_true(bed_s4_0 != null and bed_s4_0.enabled and bed_s4_0.interactable_id == "kasur_s4_sleep", "Stage 4 Phase 0 enables Kasur to sleep to next afternoon")
+	_assert_true(bool(kos_s4_0.call("_evaluate_kos_door_gate").get("allowed", false)), "Stage 4 Phase 0 lets player walk back out to street before sleeping")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	kos_s4_0.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_5(0)
+	_assert_true(GameState.is_story_explore_window(), "Stage 5 Phase 0 opens morning exploration window before Storm")
+	var st_s5_0: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(st_s5_0)
+	await get_tree().process_frame
+	var office_s5_0: RoomExitDoor = st_s5_0.get_node_or_null("PintuKantor") as RoomExitDoor
+	_assert_true(office_s5_0 != null and office_s5_0.next_scene_path == "res://levels/stage_5/stage5_storm_scene.tscn", "Stage 5 Phase 0 PintuKantor routes to Stage 5 Storm")
+	_assert_true(bool(st_s5_0.call("_evaluate_office_door_gate").get("allowed", false)), "Stage 5 Phase 0 allows entering Office Door manually")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	st_s5_0.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_2(3, true)
+	var st_s2_3: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(st_s2_3)
+	await get_tree().process_frame
+	var g_s2_3: Dictionary = st_s2_3.call("_evaluate_kos_entrance_gate") as Dictionary
+	_assert_true(bool(g_s2_3.get("allowed", false)) and String(g_s2_3.get("notify_id", "")) == "masuk_kos_s2", "Stage 2 Phase 3 Street lets player walk manually into Kos")
+	_assert_true(bool(st_s2_3.call("_should_block_park_portal", null)), "Stage 2 Phase 3 Street blocks re-entering Alley without prep")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	st_s2_3.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.start_stage_5(2)
+	var st_s5_2: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(st_s5_2)
+	await get_tree().process_frame
+	var g_s5_2: Dictionary = st_s5_2.call("_evaluate_kos_entrance_gate") as Dictionary
+	_assert_true(bool(g_s5_2.get("allowed", false)) and String(g_s5_2.get("notify_id", "")) == "masuk_kos_s5", "Stage 5 Phase 2 Street lets player walk manually home to Kos")
+	DialogueManager.close_dialogue()
+	Director.busy = false
+	st_s5_2.queue_free()
+	await get_tree().process_frame
+
+	_reset_all()
+	Director.busy = false
+	GameState.record_rewind_choice(false, "s3_chose_accept")
+	GameState.record_rewind_choice(false, "s4_arrived_clean")
+	GameState.record_rewind_choice(false, "s5_chose_accept")
+	_assert_true(GameState.is_secret_no_rewind_ending(), "3 accepted non-rewind choices with 0 rewinds unlock secret ending")
+	var sec_sum: Dictionary = GameState.get_journey_summary()
+	_assert_true(bool(sec_sum.get("is_secret", false)), "Secret ending summary sets is_secret = true")
+	_assert_eq(String(sec_sum.get("title", "")), "Tamat Rahasia — Detik yang Tak Pernah Diulang", "Secret ending produces expected title")
+	_assert_true(DialogueManager.has_dialogue("stage5_e3_secret_no_power"), "Secret ending dialogue stage5_e3_secret_no_power is registered")
+	var cafe_src_end: String = FileAccess.open("res://levels/stage_4/stage4_cafe_scene.gd", FileAccess.READ).get_as_text()
+	_assert_true(cafe_src_end.contains("SaveManager.open_credits()"), "Stage 5 ending transitions immediately into CreditsScreen")
+
+	_assert_true(DialogueManager.validate_all_dialogues().is_empty(), "All merged + free-roam dialogues pass full localization validation")
+	_reset_all()
+
+func _test_sfx_library_and_playback() -> void:
+	_reset_all()
+	_assert_true(AudioManager != null, "AudioManager autoload is present for SFX check")
+	if AudioManager == null:
+		return
+
+	var lib: Dictionary = AudioManager.get("SFX_LIBRARY") as Dictionary
+	_assert_true(not lib.is_empty(), "AudioManager defines SFX_LIBRARY")
+	for sfx_id: String in lib.keys():
+		var paths: Array = lib[sfx_id] as Array
+		_assert_true(not paths.is_empty(), "SFX category '%s' has at least one clip" % sfx_id)
+		for p: Variant in paths:
+			var spath: String = String(p)
+			_assert_true(ResourceLoader.exists(spath), "SFX resource exists: %s" % spath)
+
+	var walk_path: String = String(AudioManager.get("WALK_SFX_PATH"))
+	_assert_true(ResourceLoader.exists(walk_path), "Walk loop SFX resource exists: %s" % walk_path)
+	var typing_paths: Dictionary = AudioManager.get("TYPING_LOOP_PATHS") as Dictionary
+	for k: String in typing_paths.keys():
+		var tpath: String = String(typing_paths[k])
+		_assert_true(ResourceLoader.exists(tpath), "Typing SFX resource exists (%s): %s" % [k, tpath])
+
+	_assert_true(AudioManager.play_sfx_id("attack_swing"), "play_sfx_id('attack_swing') succeeds")
+	_assert_true(AudioManager.play_sfx_id("puzzle_ok"), "play_sfx_id('puzzle_ok') succeeds")
+	_assert_true(AudioManager.play_sfx_id("ui_click"), "play_sfx_id('ui_click') succeeds")
+	_assert_true(not AudioManager.play_sfx_id("nonexistent_sfx_id"), "play_sfx_id rejects unknown ID cleanly")
+
+	AudioManager.set_footsteps_active(true, false)
+	AudioManager.set_footsteps_active(true, true)
+	AudioManager.set_footsteps_active(false)
+	AudioManager.set_typing_loop_active(true, "typewriter")
+	AudioManager.play_typing_key_burst()
+	AudioManager.stop_looping_sfx()
+
+func _test_control_tutorial_quests() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# Verify all 6 control-teaching quests are registered in QuestManager's catalog.
+	for tid: String in [
+		"tut_basic_controls",
+		"tut_phone_bag",
+		"tut_skill_run",
+		"tut_skill_combat",
+		"tut_decoy_coin",
+		"tut_skill_focus",
+	]:
+		_assert_true(QuestManager.get_quest_data(tid) != null, "Tutorial quest exists in catalog: " + tid)
+
+	# Verify starting Prolog spawns tut_basic_controls alongside prolog_0_ganti_baju without stealing focus,
+	# and verify QuestHUD no longer contains the bottom ControlsHint bar.
+	var kos_pack: PackedScene = load("res://node_2d.tscn") as PackedScene
+	var kos_inst: Node2D = kos_pack.instantiate() as Node2D
+	add_child(kos_inst)
+	for _i: int in range(45):
+		await get_tree().process_frame
+		if QuestManager.is_quest_active("tut_basic_controls"):
+			break
+	var hud: QuestHUD = kos_inst.get_node_or_null("QuestHUD") as QuestHUD
+	_assert_true(hud != null and hud.get_node_or_null("Root/ControlsHint") == null, "QuestHUD removes bottom ControlsHint bar")
+	_assert_true(QuestManager.is_quest_active("prolog_0_ganti_baju"), "Prolog starts main outfit quest")
+	_assert_true(QuestManager.is_quest_active("tut_basic_controls"), "Prolog starts tut_basic_controls quest")
+	var focused_q: QuestProgress = QuestManager.get_focused_quest()
+	_assert_true(focused_q != null and focused_q.quest.id == "prolog_0_ganti_baju", "Tutorial quest does not steal focus from main story quest")
+
+	# Verify Prolog attaches pulsing TutorialAreaHighlight to destination interactables and triggers destination camera flags.
+	var kos_lemari: Interactable = kos_inst.get_node_or_null("Lemari") as Interactable
+	var kos_kunci: Interactable = kos_inst.get_node_or_null("KunciKost") as Interactable
+	var kos_pintu: RoomExitDoor = kos_inst.get_node_or_null("PintuKamar") as RoomExitDoor
+	var kos_player: Node2D = kos_inst.get_node_or_null("CharacterBody2D") as Node2D
+	var kos_cam: Camera2D = kos_inst.get_node_or_null("CharacterBody2D/Camera2D") as Camera2D
+	_assert_true(Director.has_tutorial_highlight(kos_lemari), "Prolog start highlights Lemari interaction zone")
+	_assert_true(bool(GameState.get_flag("tut_cam_lemari_done", false)), "Prolog start triggers camera shift toward Lemari")
+	if kos_lemari != null and kos_player != null:
+		kos_lemari.interact(kos_player)
+	_assert_true(not Director.has_tutorial_highlight(kos_lemari), "Interacting with Lemari clears Lemari tutorial highlight")
+	_assert_true(Director.has_tutorial_highlight(kos_kunci), "Outfit change highlights KunciKost interaction zone")
+	_assert_true(bool(GameState.get_flag("tut_cam_kunci_done", false)), "Outfit change shifts camera toward KunciKost")
+	if kos_kunci != null and kos_player != null:
+		kos_kunci.interact(kos_player)
+	await get_tree().process_frame
+	_assert_true(Director.has_tutorial_highlight(kos_pintu), "Collecting KunciKost highlights PintuKamar destination")
+	_assert_true(bool(GameState.get_flag("tut_cam_pintu_done", false)), "Collecting KunciKost shifts camera toward PintuKamar")
+
+	Director.cancel_tutorial_camera_pan(kos_cam)
+	kos_inst.queue_free()
+	await get_tree().process_frame
+
+	# Verify Director.pan_camera_to_destination shifts Camera2D to destination then returns to player.
+	var cam_host: Node2D = Node2D.new()
+	cam_host.position = Vector2(220.0, 210.0)
+	add_child(cam_host)
+	var pan_cam: Camera2D = Camera2D.new()
+	pan_cam.limit_left = 0
+	pan_cam.limit_top = 0
+	pan_cam.limit_right = 1280
+	pan_cam.limit_bottom = 640
+	cam_host.add_child(pan_cam)
+	await get_tree().process_frame
+	var dest_target: Vector2 = Vector2(520.0, 260.0)
+	var expected_dest: Vector2 = Director.get_clamped_camera_pos(pan_cam, dest_target, Vector2(1.5, 1.5))
+	Director.pan_camera_to_destination(pan_cam, dest_target, cam_host, Vector2(1.5, 1.5), 0.05, 0.35, 0.05, false)
+	await get_tree().create_timer(0.18).timeout
+	_assert_true(
+		pan_cam.top_level and pan_cam.global_position.distance_to(expected_dest) < 2.0 and pan_cam.global_position.distance_to(cam_host.global_position) > 100.0,
+		"pan_camera_to_destination shifts camera onto destination (top_level=%s, pos=%s, expected=%s, zoom=%s)" % [str(pan_cam.top_level), str(pan_cam.global_position), str(expected_dest), str(pan_cam.zoom)]
+	)
+	await get_tree().create_timer(0.42).timeout
+	_assert_true(
+		not pan_cam.top_level and pan_cam.zoom == Vector2.ONE,
+		"pan_camera_to_destination restores camera follow after hold (top_level=%s, zoom=%s)" % [str(pan_cam.top_level), str(pan_cam.zoom)]
+	)
+	cam_host.queue_free()
+	await get_tree().process_frame
+
+	# Completing basic move + interact completes tut_basic_controls, sets flag, and chains to tut_phone_bag.
+	_assert_true(QuestManager.notify_control_used("ctrl_move"), "ctrl_move progresses tut_basic_controls")
+	_assert_true(QuestManager.notify_control_used("ctrl_interact"), "ctrl_interact completes tut_basic_controls")
+	_assert_true(QuestManager.is_quest_completed("tut_basic_controls"), "tut_basic_controls marks completed")
+	_assert_true(QuestManager.is_tutorial_done("tut_basic_controls"), "tut_done_tut_basic_controls flag is recorded")
+	_assert_true(not QuestManager.start_tutorial_quest("tut_basic_controls"), "Completed tutorial quest does not restart")
+	_assert_true(QuestManager.is_quest_active("tut_phone_bag"), "tut_basic_controls chains into tut_phone_bag")
+
+	# Opening PhoneMenu completes tut_phone_bag.
+	if PhoneMenu != null:
+		var prev_scene: Node = get_tree().current_scene
+		PhoneMenu.open_phone("bonds")
+		PhoneMenu.close_phone()
+		if prev_scene == null:
+			GameState.menu_active = false
+	_assert_true(QuestManager.is_quest_completed("tut_phone_bag"), "Opening PhoneMenu completes tut_phone_bag")
+	_assert_true(QuestManager.is_tutorial_done("tut_phone_bag"), "tut_done_tut_phone_bag flag is recorded")
+
+	# Unlocking run -> tut_skill_run -> ctrl_run completes it.
+	_assert_true(QuestManager.start_tutorial_quest("tut_skill_run"), "tut_skill_run starts cleanly")
+	_assert_true(QuestManager.notify_control_used("ctrl_run"), "ctrl_run completes tut_skill_run")
+	_assert_true(QuestManager.is_quest_completed("tut_skill_run"), "tut_skill_run marks completed")
+
+	# Combat unlock -> tut_skill_combat -> ctrl_attack + ctrl_dash completes it.
+	_assert_true(QuestManager.start_tutorial_quest("tut_skill_combat"), "tut_skill_combat starts cleanly")
+	_assert_true(QuestManager.notify_control_used("ctrl_attack"), "ctrl_attack progresses tut_skill_combat")
+	_assert_true(QuestManager.is_quest_active("tut_skill_combat"), "tut_skill_combat stays active until dash is also tried")
+	_assert_true(QuestManager.notify_control_used("ctrl_dash"), "ctrl_dash completes tut_skill_combat")
+	_assert_true(QuestManager.is_quest_completed("tut_skill_combat"), "tut_skill_combat marks completed")
+
+	# Receiving koin_pancing auto-starts tut_decoy_coin -> ctrl_coin completes it.
+	GameState.add_item("koin_pancing", 1)
+	_assert_true(QuestManager.is_quest_active("tut_decoy_coin"), "Adding koin_pancing starts tut_decoy_coin")
+	_assert_true(QuestManager.notify_control_used("ctrl_coin"), "ctrl_coin completes tut_decoy_coin")
+	_assert_true(QuestManager.is_quest_completed("tut_decoy_coin"), "tut_decoy_coin marks completed")
+
+	# Unlocking hyper_focus -> tut_skill_focus -> activating skill completes it.
+	GameState.unlock_skill("hyper_focus")
+	_assert_true(QuestManager.start_tutorial_quest("tut_skill_focus"), "tut_skill_focus starts cleanly")
+	_assert_true(SkillManager.activate_skill("hyper_focus"), "Hyper-Focus skill activates cleanly")
+	_assert_true(QuestManager.is_quest_completed("tut_skill_focus"), "Activating hyper_focus completes tut_skill_focus")
+
+	_reset_all()
+
+func _test_park_street_visual_polish() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. Verify PassingNPC variants 0..6 produce valid in-bounds SpriteFrames.
+	for v: int in range(7):
+		var vsf: SpriteFrames = PassingNPC.get_variant_frames(v)
+		_assert_true(vsf != null and vsf.has_animation(&"idle") and vsf.has_animation(&"walk"), "PassingNPC variant %d builds idle and walk animations" % v)
+		if vsf != null:
+			for aname: StringName in [&"idle", &"walk"]:
+				for i: int in range(vsf.get_frame_count(aname)):
+					var at: AtlasTexture = vsf.get_frame_texture(aname, i) as AtlasTexture
+					_assert_true(at != null and at.atlas != null, "PassingNPC variant %d %s[%d] has AtlasTexture" % [v, String(aname), i])
+					if at != null and at.atlas != null:
+						var sz: Vector2 = at.atlas.get_size()
+						var r: Rect2 = at.region
+						_assert_true(
+							r.position.x >= 0.0 and r.position.y >= 0.0 and (r.position.x + r.size.x) <= sz.x and (r.position.y + r.size.y) <= sz.y,
+							"PassingNPC variant %d %s[%d] region fits inside atlas" % [v, String(aname), i]
+						)
+
+	# 2. Verify Park bench sit alignment, reduced NewspaperProp proportion, and diverse park walkers.
+	GameState.set_flag("beta_free_roam", true)
+	var park_sc: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_sc)
+	await get_tree().process_frame
+	Director.busy = false
+
+	var sit_spr: AnimatedSprite2D = park_sc.get_node_or_null("CharacterBody2D/SitSprite") as AnimatedSprite2D
+	var paper_prop: Sprite2D = park_sc.get_node_or_null("CharacterBody2D/SitSprite/NewspaperProp") as Sprite2D
+	_assert_true(sit_spr != null and sit_spr.position.y <= -38.0, "Park SitSprite raised to rest cleanly on bench seat")
+	_assert_true(paper_prop != null and paper_prop.scale.x <= 0.75 and paper_prop.scale.y <= 0.75, "Park NewspaperProp reduced to natural proportion")
+
+	var fr_laura: Node2D = park_sc.get_node_or_null("FreeRoamLaura") as Node2D
+	var fr_rina: Node2D = park_sc.get_node_or_null("FreeRoamRina") as Node2D
+	_assert_true(fr_laura != null and fr_laura.position.x >= 500.0, "FreeRoamLaura aligned over ParkBench3")
+	_assert_true(fr_rina != null and fr_rina.position.x <= 140.0, "FreeRoamRina aligned over ParkBench1")
+	if fr_laura != null:
+		var l_spr: AnimatedSprite2D = fr_laura.get_child(0) as AnimatedSprite2D
+		_assert_true(l_spr != null and l_spr.position.y <= -54.0, "FreeRoamLaura sit sprite raised onto bench seat")
+	if fr_rina != null:
+		var r_spr: AnimatedSprite2D = fr_rina.get_child(0) as AnimatedSprite2D
+		_assert_true(r_spr != null and r_spr.position.y <= -54.0, "FreeRoamRina sit sprite raised onto bench seat")
+
+	var park_appearances: Dictionary = {}
+	var park_passers: Node = park_sc.get_node_or_null("PassingNPCs")
+	if park_passers != null:
+		for child: Node in park_passers.get_children():
+			var pnpc: PassingNPC = child as PassingNPC
+			if pnpc != null and pnpc.anim != null and pnpc.anim.sprite_frames != null:
+				var at: AtlasTexture = pnpc.anim.sprite_frames.get_frame_texture(&"idle", 0) as AtlasTexture
+				if at != null and at.atlas != null:
+					park_appearances[at.atlas.resource_path + "|" + str(at.region)] = true
+	_assert_true(park_appearances.size() >= 3, "ParkScene PassingNPCs display at least 3 distinct NPC appearances")
+	park_sc.queue_free()
+	await get_tree().process_frame
+
+	# 3. Verify Street FreeRoamDimas uses standing idle_male sprite and Street PassingNPCs use all 3 civilian rows + extras.
+	var street_sc: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_sc)
+	await get_tree().process_frame
+	Director.busy = false
+
+	var fr_dimas: Node2D = street_sc.get_node_or_null("FreeRoamDimas") as Node2D
+	_assert_true(fr_dimas != null, "StreetScene creates FreeRoamDimas in free roam")
+	if fr_dimas != null:
+		var has_bench_poly: bool = false
+		var dimas_anim: AnimatedSprite2D = null
+		for ch: Node in fr_dimas.get_children():
+			if ch is Polygon2D:
+				has_bench_poly = true
+			elif ch is AnimatedSprite2D:
+				dimas_anim = ch as AnimatedSprite2D
+		_assert_true(not has_bench_poly, "FreeRoamDimas removes placeholder sitting bench polygon")
+		_assert_true(dimas_anim != null and dimas_anim.animation == &"idle_male", "FreeRoamDimas uses standing idle_male sprite")
+
+	var street_appearances: Dictionary = {}
+	var civ_rows: Dictionary = {}
+	var street_passers: Node = street_sc.get_node_or_null("PassingNPCs")
+	if street_passers != null:
+		for child: Node in street_passers.get_children():
+			var pnpc: PassingNPC = child as PassingNPC
+			if pnpc != null and pnpc.anim != null and pnpc.anim.sprite_frames != null:
+				var at: AtlasTexture = pnpc.anim.sprite_frames.get_frame_texture(&"idle", 0) as AtlasTexture
+				if at != null and at.atlas != null:
+					street_appearances[at.atlas.resource_path + "|" + str(at.region)] = true
+					if at.atlas.resource_path.ends_with("npc_street_pedestrians.png"):
+						civ_rows[int(at.region.position.y)] = true
+	_assert_true(civ_rows.size() == 3, "StreetScene PassingNPCs use all 3 rows of npc_street_pedestrians.png")
+	_assert_true(street_appearances.size() >= 6, "StreetScene PassingNPCs populate town with diverse NPC sprites")
+	street_sc.queue_free()
+	await get_tree().process_frame
+
 	_reset_all()

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/stage_2/stage2_alley_scene.gd" id="1_alley"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_street_wide.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_stage2_dark_alley.png" id="2_bg"]
 [ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
 [ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_pframes"]
 [ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="5_pinter"]
@@ -17,6 +17,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="15_panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="16_btn_n"]
 [ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="17_btn_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_paper_bag.tres" id="18_bag"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_baseball_bat.tres" id="19_bat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1920, 254)
@@ -92,9 +94,12 @@ color = Color(0.28, 0.34, 0.56, 1)
 
 [node name="Background" type="Sprite2D" parent="."]
 z_index = -10
+texture_repeat = 2
 position = Vector2(0, -20)
 texture = ExtResource("2_bg")
 centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1920, 360)
 
 [node name="StreetlightPools" type="Node2D" parent="."]
 z_index = -6
@@ -280,30 +285,19 @@ visible = false
 z_index = 2
 position = Vector2(0, -45)
 
-[node name="BagBody" type="Polygon2D" parent="CharacterBody2D/PaperBagProp"]
-color = Color(0.72, 0.54, 0.34, 1)
-polygon = PackedVector2Array(-7, -9, 7, -9, 8, 5, -8, 5)
-
-[node name="BagRim" type="Polygon2D" parent="CharacterBody2D/PaperBagProp"]
-color = Color(0.56, 0.4, 0.24, 1)
-polygon = PackedVector2Array(-8, 3, 8, 3, 8, 5, -8, 5)
-
-[node name="EyeLeft" type="Polygon2D" parent="CharacterBody2D/PaperBagProp"]
-color = Color(0.14, 0.1, 0.08, 1)
-polygon = PackedVector2Array(-4, -3, -1, -3, -1, -1, -4, -1)
-
-[node name="EyeRight" type="Polygon2D" parent="CharacterBody2D/PaperBagProp"]
-color = Color(0.14, 0.1, 0.08, 1)
-polygon = PackedVector2Array(2, -3, 5, -3, 5, -1, 2, -1)
+[node name="BagSprite" type="Sprite2D" parent="CharacterBody2D/PaperBagProp"]
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("18_bag")
 
 [node name="BatProp" type="Node2D" parent="CharacterBody2D"]
 visible = false
 z_index = 2
 position = Vector2(9, -22)
 
-[node name="BatMesh" type="Polygon2D" parent="CharacterBody2D/BatProp"]
-color = Color(0.76, 0.52, 0.28, 1)
-polygon = PackedVector2Array(-1, 2, 1, 2, 4, -15, 0, -16)
+[node name="BatSprite" type="Sprite2D" parent="CharacterBody2D/BatProp"]
+position = Vector2(1, -6)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("19_bat")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
 position = Vector2(0, -6)

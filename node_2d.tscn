@@ -16,6 +16,8 @@
 [ext_resource type="SpriteFrames" uid="uid://csrj4hdo612rl" path="res://core/player/protagonist_extra_frames.tres" id="14_extra"]
 [ext_resource type="Script" uid="uid://i1bpphw72vlu" path="res://core/interaction/wardrobe_interactable.gd" id="15_wardrobe"]
 [ext_resource type="SpriteFrames" uid="uid://c34p5mr7e7hek" path="res://core/npc/ibu_kos_sprite_frames.tres" id="16_ibukos"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_paper_bag.tres" id="17_paperbag"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_baseball_bat.tres" id="18_bat"]
 [ext_resource type="Texture2D" uid="uid://bawfebciws5ya" path="res://assets/sprites/props/amplop_coklat.png" id="20_wallet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
@@ -112,6 +114,7 @@ flag_on_collect = "collected_kunci_kost"
 visible = false
 position = Vector2(162, 244)
 item_id = "paper_bag"
+item_texture = ExtResource("17_paperbag")
 flag_on_collect = "collected_paper_bag"
 display_name_key = "OBJ_PAPER_BAG"
 prompt_offset = Vector2(0, -34)
@@ -121,27 +124,14 @@ enabled = false
 position = Vector2(0, 22)
 shape = SubResource("CircleShape2D_berkas")
 
-[node name="BagVisual" type="Polygon2D" parent="PaperBagItem" unique_id=783587710]
-z_index = 2
-color = Color(0.74, 0.54, 0.32, 1)
-polygon = PackedVector2Array(-7, -10, 7, -10, 8, 4, -8, 4)
-
-[node name="BagFold" type="Polygon2D" parent="PaperBagItem/BagVisual" unique_id=559015650]
-color = Color(0.56, 0.39, 0.22, 1)
-polygon = PackedVector2Array(-7, -10, 7, -10, 6, -6, -6, -6)
-
 [node name="BaseballBatItem" parent="." unique_id=2083551042 instance=ExtResource("7_gitem")]
 visible = false
 position = Vector2(362, 286)
 item_id = "baseball_bat"
+item_texture = ExtResource("18_bat")
 flag_on_collect = "collected_baseball_bat"
 display_name_key = "OBJ_BASEBALL_BAT"
 enabled = false
-
-[node name="BatVisual" type="Polygon2D" parent="BaseballBatItem" unique_id=1944378490]
-z_index = 2
-color = Color(0.76, 0.52, 0.28, 1)
-polygon = PackedVector2Array(-14, 3, -12, 5, 13, -7, 10, -10)
 
 [node name="DompetItem" parent="." unique_id=622652761 instance=ExtResource("7_gitem")]
 visible = false

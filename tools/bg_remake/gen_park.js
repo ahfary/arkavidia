@@ -106,10 +106,10 @@ function generate() {
     box(buf, tx - 11, ty - 38, tx + 11, ty - 32, PAL.roofBlue, { base: 2, shade: 0, lit: 3 });
   }
 
-  // 6. Three Wooden Park Benches matching original anchors & seat height (baseY = 297, seat 271)
-  L.drawBench(buf, 100, 297, 94, PAL.woodWarm, PAL.metalDark);
-  L.drawBench(buf, 330, 297, 94, PAL.woodWarm, PAL.metalDark);
-  L.drawBench(buf, 540, 297, 94, PAL.woodWarm, PAL.metalDark);
+  // 6. Benches are placed as individual Y-sorted objects in park_scene.tscn (avoid double-drawn background benches).
+  // L.drawBench(buf, 100, 297, 94, PAL.woodWarm, PAL.metalDark);
+  // L.drawBench(buf, 330, 297, 94, PAL.woodWarm, PAL.metalDark);
+  // L.drawBench(buf, 540, 297, 94, PAL.woodWarm, PAL.metalDark);
 
   L.fillOpaqueBg(buf, PAL.sky[0]);
   return buf;

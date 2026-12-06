@@ -131,6 +131,8 @@ func activate_skill(skill_id: String) -> bool:
 
 	if skill_id == "hyper_focus":
 		TimeManager.activate_slow_mo(skill.world_time_scale, skill.duration, skill.tint_color)
+		if QuestManager != null:
+			QuestManager.notify_control_used("ctrl_focus")
 
 	skill_activated.emit(skill_id)
 	return true
@@ -146,7 +148,11 @@ func end_external_skill(skill_id: String, cooldown_override: float = -1.0) -> vo
 		return
 	_active_timers.erase(skill_id)
 	var skill: SkillData = get_skill_data(skill_id)
-	var cd: float = cooldown_override if cooldown_override >= 0.0 else (skill.cooldown if skill != null else 0.0)
+	var cd: float = cooldown_override
+	if cd < 0.0:
+		cd = skill.cooldown if skill != null else 0.0
+		if GameState != null and GameState.has_buff("kopi_instan"):
+			cd *= 0.65
 	if cd > 0.0:
 		_cooldown_timers[skill_id] = cd
 	skill_ended.emit(skill_id)
@@ -163,7 +169,10 @@ func _end_skill(skill_id: String, start_cooldown: bool = true) -> void:
 	_active_timers.erase(skill_id)
 	var skill: SkillData = get_skill_data(skill_id)
 	if start_cooldown and skill != null and skill.cooldown > 0.0:
-		_cooldown_timers[skill_id] = skill.cooldown
+		var cd_val: float = skill.cooldown
+		if GameState != null and GameState.has_buff("kopi_instan"):
+			cd_val *= 0.65
+		_cooldown_timers[skill_id] = cd_val
 	if skill_id == "hyper_focus":
 		TimeManager.deactivate_slow_mo()
 	skill_ended.emit(skill_id)

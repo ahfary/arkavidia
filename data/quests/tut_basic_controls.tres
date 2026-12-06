@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_tut_move"]
+script = ExtResource("2_qobj")
+id = "tut_move"
+description_key = "OBJ_TUT_MOVE"
+type = 2
+target_id = "ctrl_move"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_tut_interact"]
+script = ExtResource("2_qobj")
+id = "tut_interact"
+description_key = "OBJ_TUT_INTERACT"
+type = 2
+target_id = "ctrl_interact"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qdata")
+id = "tut_basic_controls"
+title_key = "QUEST_TUT_BASIC_TITLE"
+description_key = "QUEST_TUT_BASIC_DESC"
+stage_tag = "Panduan"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_tut_move"), SubResource("Resource_tut_interact")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])
+next_quest_id = "tut_phone_bag"

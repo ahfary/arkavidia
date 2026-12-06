@@ -3,8 +3,18 @@
 extends StageArea
 
 const BG_OFFICE: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_morning.png")
+const BG_OFFICE_EVENING: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_evening.png")
+const BG_OFFICE_NIGHT: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_night.png")
 const FORMAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_extra_frames.tres")
 const CASUAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_extra_frames.tres")
+const OFFICE_SORT_SCENE = preload("res://ui/minigames/office_sort_minigame.gd")
+const OFFICE_TYPING_SCENE = preload("res://ui/minigames/office_typing_minigame.gd")
+const OFFICE_FOCUS_SCENE = preload("res://ui/minigames/office_focus_minigame.gd")
+const PANEL_TEX: Texture2D = preload("res://assets/ui/dialogue_panel_9patch.png")
+const BTN_NORMAL_TEX: Texture2D = preload("res://assets/ui/choice_button_normal_9patch.png")
+const BTN_ACTIVE_TEX: Texture2D = preload("res://assets/ui/choice_button_active_9patch.png")
+const FONT_BOLD: FontFile = preload("res://assets/fonts/Silkscreen-Bold.ttf")
+const FONT_REG: FontFile = preload("res://assets/fonts/Silkscreen-Regular.ttf")
 
 const LIGHT_MORNING: Color = Color(1.0, 1.0, 1.0, 1.0)
 const LIGHT_AFTERNOON: Color = Color(1.0, 0.95, 0.87, 1.0)
@@ -71,6 +81,12 @@ var _mg_zone_width: float = 0.24
 var _mg_guard: float = 0.0
 var _mg_on_hit: Callable = Callable()
 var _mg_on_complete: Callable = Callable()
+var _sort_minigame: OfficeSortMinigame = null
+var _typing_minigame: OfficeTypingMinigame = null
+var _focus_minigame: OfficeFocusMinigame = null
+var _coffee_shared_this_stage: bool = false
+var _l3_reward_paid: bool = false
+var _l5_reward_paid: bool = false
 
 func _ready() -> void:
 	_rng.randomize()
@@ -103,7 +119,18 @@ func _ready() -> void:
 
 	if not GameState.outfit_changed.is_connected(_on_outfit_changed):
 		GameState.outfit_changed.connect(_on_outfit_changed)
+	if QuestManager != null and not QuestManager.quest_completed.is_connected(_on_quest_completed_tutorial_guides):
+		QuestManager.quest_completed.connect(_on_quest_completed_tutorial_guides)
 	_sync_extra_outfit()
+	if _sort_minigame == null:
+		_sort_minigame = OFFICE_SORT_SCENE.new()
+		add_child(_sort_minigame)
+	if _typing_minigame == null:
+		_typing_minigame = OFFICE_TYPING_SCENE.new()
+		add_child(_typing_minigame)
+	if _focus_minigame == null:
+		_focus_minigame = OFFICE_FOCUS_SCENE.new()
+		add_child(_focus_minigame)
 	_connect_spots()
 	_disable_all_spots()
 
@@ -194,7 +221,12 @@ func _unhandled_input(event: InputEvent) -> void:
 # Classic Timing-Bar Minigame
 # ---------------------------------------------------------------------------
 func is_minigame_active() -> bool:
-	return _minigame_active
+	return (
+		_minigame_active
+		or (_sort_minigame != null and _sort_minigame.is_active())
+		or (_typing_minigame != null and _typing_minigame.is_active())
+		or (_focus_minigame != null and _focus_minigame.is_active())
+	)
 
 func open_work_minigame(
 	title_str: String,
@@ -227,10 +259,102 @@ func close_work_minigame() -> void:
 	_minigame_active = false
 	_mg_on_hit = Callable()
 	_mg_on_complete = Callable()
+	if _sort_minigame != null and _sort_minigame.is_active():
+		_sort_minigame.close_minigame()
+	if _typing_minigame != null and _typing_minigame.is_active():
+		_typing_minigame.close_minigame()
+	if _focus_minigame != null and _focus_minigame.is_active():
+		_focus_minigame.close_minigame()
 	if GameState != null:
 		GameState.minigame_active = false
 	if mg_panel != null:
 		mg_panel.hide()
+
+func _open_office_typing(
+	title_str: String,
+	rounds_needed: int,
+	round_time: float,
+	mode_id: String,
+	payout_per_round: int,
+	on_round: Callable,
+	on_done: Callable,
+	is_overtime: bool = false
+) -> void:
+	if _typing_minigame != null:
+		_typing_minigame.open_typing_minigame({
+			"title": title_str,
+			"rounds_target": rounds_needed,
+			"round_time": round_time,
+			"mode": mode_id,
+			"payout_per_round": payout_per_round,
+			"is_overtime": is_overtime,
+			"on_round": on_round,
+			"on_complete": on_done,
+		})
+	else:
+		open_work_minigame(title_str, rounds_needed, 1.0, 0.25, on_round, on_done)
+
+func _open_office_focus(
+	title_str: String,
+	hits_needed: int,
+	speed: float,
+	zone_width: float,
+	mode_id: String,
+	payout_per_hit: int,
+	on_hit: Callable,
+	on_done: Callable,
+	is_overtime: bool = false
+) -> void:
+	if _focus_minigame != null:
+		_focus_minigame.open_focus_minigame({
+			"title": title_str,
+			"target_hits": hits_needed,
+			"speed": speed,
+			"zone_width": zone_width,
+			"mode": mode_id,
+			"payout_per_hit": payout_per_hit,
+			"is_overtime": is_overtime,
+			"on_hit": on_hit,
+			"on_complete": on_done,
+		})
+	else:
+		open_work_minigame(title_str, hits_needed, speed, zone_width, on_hit, on_done)
+
+func _open_office_sort(
+	title_str: String,
+	cards_needed: int,
+	card_time: float,
+	mode_id: String,
+	bonus_per_card: int,
+	on_sorted: Callable,
+	on_done: Callable,
+	is_overtime: bool = false
+) -> void:
+	if _sort_minigame != null:
+		_sort_minigame.open_sort_minigame({
+			"title": title_str,
+			"target_cards": cards_needed,
+			"card_time": card_time,
+			"mode": mode_id,
+			"bonus_per_card": bonus_per_card,
+			"is_overtime": is_overtime,
+			"on_card_sorted": on_sorted,
+			"on_complete": on_done,
+		})
+	else:
+		open_work_minigame(title_str, cards_needed, 1.0, 0.25, on_sorted, on_done)
+
+func start_overtime_shift(on_finished: Callable = Callable()) -> void:
+	_open_office_sort(
+		"Lembur Kantor (+Rp)",
+		8,
+		6.5,
+		"overtime",
+		4500,
+		Callable(),
+		on_finished,
+		true
+	)
 
 func attempt_minigame_hit() -> bool:
 	if not _minigame_active:
@@ -296,6 +420,26 @@ func _disable_all_spots() -> void:
 			sp.enabled = false
 			sp.set_highlighted(false)
 			_set_spot_marker(sp, false)
+			Director.set_tutorial_highlight(sp, false)
+
+func _on_quest_completed_tutorial_guides(_quest_id: String, _outcome: int) -> void:
+	_refresh_focus_tutorial_highlights()
+
+func _refresh_focus_tutorial_highlights() -> void:
+	var focus_tut_active: bool = QuestManager != null and QuestManager.is_quest_active("tut_skill_focus")
+	for sp: Interactable in [spot_filing_left, spot_dimas_desk, spot_mc_desk, spot_coworker_desk, spot_cooler_corner]:
+		if sp == null or not is_instance_valid(sp):
+			continue
+		if focus_tut_active and sp.enabled:
+			Director.set_tutorial_highlight(sp, true, {
+				"box_size": Vector2(46.0, 56.0),
+				"box_offset": Vector2(0.0, -26.0),
+				"zone_offset": Vector2(0.0, 8.0),
+				"radius_x": 30.0,
+				"radius_y": 11.0,
+			})
+		else:
+			Director.set_tutorial_highlight(sp, false)
 
 func _enable_spot(sp: Interactable, prompt_key: String, highlight_marker: bool = true) -> void:
 	if sp == null:
@@ -313,6 +457,13 @@ func _set_spot_marker(sp: Interactable, visible_flag: bool) -> void:
 		lbl.visible = visible_flag
 
 func _set_office_lighting(target_color: Color, duration: float = 0.0) -> void:
+	if background != null:
+		if target_color == LIGHT_FRUSTRATION:
+			background.texture = BG_OFFICE_NIGHT
+		elif target_color == LIGHT_EVENING:
+			background.texture = BG_OFFICE_EVENING
+		else:
+			background.texture = BG_OFFICE
 	if time_modulate == null:
 		return
 	if duration <= 0.0:
@@ -332,6 +483,8 @@ func _reset_loop_state(loop_num: int, reset_player_pos: bool) -> void:
 	_dimas_helped = false
 	_rina_helped = false
 	_l4b_tripped = false
+	_l3_reward_paid = false
+	_l5_reward_paid = false
 	_notif_timer = 0.0
 	_notif_idx = 0
 	_clear_notifs()
@@ -490,8 +643,15 @@ func _start_l3_both_tasks(reset_player_pos: bool) -> void:
 	if camera != null and player != null:
 		await Director.reset_camera(camera, player, 0.45)
 	await DialogueManager.play_and_wait("stage3_l3_start")
+	await _maybe_offer_coworker_coffee_boost("meja_raka_kerja")
 
 	_round_time = 28.0
+	if GameState != null and GameState.coworker_bond >= 2:
+		await DialogueManager.play_and_wait("stage3_l3_bond_help")
+		_round_time = 34.0
+		if GameState.coworker_bond >= 3:
+			_mc_hits = mini(2, _mc_hits + 1)
+			QuestManager.notify_object_interacted("meja_raka_kerja")
 	if quest_hud != null:
 		quest_hud.visible = true
 	QuestManager.force_start_quest("stage3_4_multitasking", true)
@@ -512,6 +672,9 @@ func _configure_l3_spots() -> void:
 		_enable_spot(spot_dimas_desk, "PROMPT_GIVE_FOLDER")
 	elif not _dimas_helped:
 		_enable_spot(spot_dimas_desk, "PROMPT_HELP")
+
+func resolve_l3_choice_target_loop(chose_accept: bool) -> int:
+	return 6 if chose_accept else 4
 
 func _play_l3_boss_no_bonus_and_rina() -> void:
 	if _resolving_sequence:
@@ -539,6 +702,26 @@ func _play_l3_boss_no_bonus_and_rina() -> void:
 		Director.show_actor_emote(coworker_actor, "...")
 	await DialogueManager.play_and_wait("stage3_l3_rina_confess")
 
+	var rewind_pick: int = await _prompt_two_choice(
+		"Gagal dapat bonus... Putar Waktu atau Terima Hari Ini?",
+		"[1] Putar Balik Waktu — Kejar Sempurna (+Rewind, +1 Stres)",
+		"[2] Terima Hari Ini — Tenangkan Diri & Rina (+1 Bond Tim, -1 Stres)"
+	)
+	if rewind_pick == 2:
+		if GameState != null:
+			GameState.record_rewind_choice(false, "s3_chose_accept")
+			GameState.add_coworker_bond(1)
+			if not GameState.has_skill("hyper_focus"):
+				GameState.unlock_skill("hyper_focus")
+		await DialogueManager.play_and_wait("stage3_l3_choice_accept")
+		await Director.fade_out(0.35)
+		_prepare_loop_visual_on_peak(6)
+		await Director.fade_in(0.35)
+		await _start_l5_enlightenment(true)
+		return
+	if GameState != null:
+		GameState.record_rewind_choice(true, "s3_chose_rewind")
+	await DialogueManager.play_and_wait("stage3_l3_choice_rewind")
 	await _play_mid_office_rewind(_prepare_loop_visual_on_peak.bind(4))
 	await _start_l4a_overreach_normal(true)
 
@@ -557,7 +740,7 @@ func _start_l4a_overreach_normal(reset_player_pos: bool) -> void:
 		await Director.reset_camera(camera, player, 0.45)
 	await DialogueManager.play_and_wait("stage3_l4_start")
 
-	_round_time = 10.0
+	_round_time = 14.0 if (GameState != null and bool(GameState.get_flag("s3_chose_accept", false))) else 10.0
 	if quest_hud != null:
 		quest_hud.visible = true
 	QuestManager.force_start_quest("stage3_4_multitasking", true)
@@ -603,11 +786,17 @@ func _start_l4b_overreach_slowmo(reset_player_pos: bool) -> void:
 		await Director.reset_camera(camera, player, 0.45)
 	await DialogueManager.play_and_wait("stage3_l4b_start")
 
-	_round_time = 14.0
+	_round_time = 18.0 if (GameState != null and bool(GameState.get_flag("s3_chose_accept", false))) else 14.0
 	if quest_hud != null:
 		quest_hud.visible = true
 	QuestManager.force_start_quest("stage3_4_multitasking", true)
+	QuestManager.start_tutorial_quest("tut_skill_focus")
 	_configure_l4_all_spots()
+	if camera != null and spot_cooler_corner != null:
+		await Director.focus_camera(camera, spot_cooler_corner.global_position + Vector2(0.0, -34.0), Vector2(1.48, 1.48), 0.55)
+		await get_tree().create_timer(0.55).timeout
+		if camera != null and player != null:
+			await Director.reset_camera(camera, player, 0.45)
 	if status_panel != null:
 		status_panel.show()
 	_update_timed_status_ui()
@@ -645,6 +834,7 @@ func _configure_l4_all_spots() -> void:
 			_enable_spot(spot_dimas_desk, "PROMPT_GIVE_FOLDER")
 	if not _rina_helped:
 		_enable_spot(spot_coworker_desk, "PROMPT_HELP")
+	_refresh_focus_tutorial_highlights()
 
 func _play_inline_trip_stumble() -> void:
 	Director.busy = true
@@ -763,10 +953,13 @@ func _start_l5_enlightenment(reset_player_pos: bool) -> void:
 	if camera != null and player != null:
 		await Director.reset_camera(camera, player, 0.45)
 	await DialogueManager.play_and_wait("stage3_l5_start")
+	await _maybe_offer_coworker_coffee_boost("meja_raka_final")
 
 	if quest_hud != null:
 		quest_hud.visible = true
 	QuestManager.force_start_quest("stage3_4b_cukup", true)
+	if _coffee_shared_this_stage and _mc_hits > 0:
+		QuestManager.notify_object_interacted("meja_raka_final")
 	_configure_l5_spots()
 	_show_static_status(GameState.translate_key("UI_S3_L5_STATUS", "Tenang: antar Map Biru ke Dimas & kerjakan tugasmu sendiri."))
 	Director.busy = false
@@ -799,7 +992,15 @@ func _play_l5_final_acceptance() -> void:
 	await _set_office_lighting(LIGHT_EVENING, 0.9)
 	await _enter_boss_npc()
 	await DialogueManager.play_and_wait("stage3_l5_boss_enough")
+	if GameState != null and GameState.coworker_bond >= 2:
+		await DialogueManager.play_and_wait("stage3_l5_coworker_vouch")
+		GameState.add_money(25000, "coworker_vouch_bonus")
 	await _exit_boss_npc()
+	if GameState != null:
+		if bool(GameState.get_flag("s3_chose_accept", false)):
+			await DialogueManager.play_and_wait("stage3_l5_accept_note")
+		elif bool(GameState.get_flag("s3_chose_rewind", false)):
+			await DialogueManager.play_and_wait("stage3_l5_rewind_note")
 
 	if camera != null:
 		await Director.focus_camera(camera, Vector2(320.0, 160.0), Vector2.ONE, 0.85)
@@ -818,7 +1019,7 @@ func _play_l5_final_acceptance() -> void:
 # Unified Spot Interaction & Work Minigame Wiring
 # ---------------------------------------------------------------------------
 func _on_spot_interacted(_actor: Node2D, spot: Interactable) -> void:
-	if _resolving_sequence or GameState.is_input_locked() or _minigame_active or spot == null:
+	if _resolving_sequence or GameState.is_input_locked() or is_minigame_active() or spot == null:
 		return
 
 	match _loop:
@@ -838,17 +1039,19 @@ func _on_spot_interacted(_actor: Node2D, spot: Interactable) -> void:
 func _handle_l1_spot(spot: Interactable) -> void:
 	if spot != spot_mc_desk:
 		return
-	open_work_minigame(
+	_open_office_sort(
 		GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka"),
 		maxi(1, 3 - _mc_hits),
-		0.95,
-		0.26,
+		7.5,
+		"story",
+		0,
 		func() -> void:
 			_mc_hits += 1
 			QuestManager.notify_object_interacted("meja_raka_l1")
 			_show_static_status("%s (%d/3)" % [GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka"), _mc_hits]),
 		func() -> void:
 			if _mc_hits >= 3:
+				GameState.add_money(15000, "stage3_l1")
 				await _play_l1_boss_paycut()
 	)
 
@@ -881,15 +1084,17 @@ func _handle_l2_spot(spot: Interactable) -> void:
 			_configure_l2_spots()
 			Director.busy = false
 		elif _dimas_folder_delivered and not _dimas_helped:
-			open_work_minigame(
-				GameState.translate_key("OBJ_MEJA_DIMAS", "Meja Dimas"),
+			_open_office_typing(
+				GameState.translate_key("OBJ_MEJA_DIMAS", "Meja Dimas — Ketik Cepat"),
 				2,
-				1.0,
-				0.26,
+				9.0,
+				"story",
+				0,
 				Callable(),
 				func() -> void:
 					_dimas_helped = true
 					QuestManager.notify_object_interacted("bantu_dimas_l2")
+					GameState.add_money(15000, "stage3_l2")
 					await _play_l2_boss_angry_mc()
 			)
 
@@ -910,11 +1115,13 @@ func _handle_l3_spot(spot: Interactable) -> void:
 			QuestManager.notify_object_interacted("bantu_tim_s3")
 			_configure_l3_spots()
 	elif spot == spot_mc_desk and _mc_hits < 3:
-		open_work_minigame(
-			GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka"),
+		_open_office_focus(
+			GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka — Audit Prioritas"),
 			maxi(1, 3 - _mc_hits),
-			1.10,
-			0.24,
+			1.18,
+			0.26,
+			"story",
+			0,
 			func() -> void:
 				_mc_hits += 1
 				QuestManager.notify_object_interacted("meja_raka_kerja")
@@ -922,11 +1129,17 @@ func _handle_l3_spot(spot: Interactable) -> void:
 				_update_timed_status_ui(),
 			func() -> void:
 				if _mc_hits >= 3 and _dimas_folder_delivered and _dimas_helped:
+					if not _l3_reward_paid:
+						_l3_reward_paid = true
+						GameState.add_money(25000, "stage3_l3")
 					await _play_l3_boss_no_bonus_and_rina()
 		)
 		return
 
 	if _mc_hits >= 3 and _dimas_folder_delivered and _dimas_helped:
+		if not _l3_reward_paid:
+			_l3_reward_paid = true
+			GameState.add_money(25000, "stage3_l3")
 		await _play_l3_boss_no_bonus_and_rina()
 
 func _handle_l4a_spot(spot: Interactable) -> void:
@@ -941,11 +1154,12 @@ func _handle_l4a_spot(spot: Interactable) -> void:
 		QuestManager.notify_object_interacted("bantu_tim_s3")
 		_configure_l4_all_spots()
 	elif spot == spot_coworker_desk and not _rina_helped:
-		open_work_minigame(
-			GameState.translate_key("OBJ_MEJA_REKAN", "Meja Rina"),
+		_open_office_typing(
+			GameState.translate_key("OBJ_MEJA_REKAN", "Meja Rina — Revisi Slide"),
 			1,
-			1.35,
-			0.19,
+			8.0,
+			"story",
+			0,
 			Callable(),
 			func() -> void:
 				_rina_helped = true
@@ -957,11 +1171,12 @@ func _handle_l4a_spot(spot: Interactable) -> void:
 		)
 		return
 	elif spot == spot_mc_desk and _mc_hits < 3:
-		open_work_minigame(
+		_open_office_sort(
 			GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka"),
 			maxi(1, 3 - _mc_hits),
-			1.35,
-			0.19,
+			5.5,
+			"story",
+			0,
 			func() -> void:
 				_mc_hits += 1
 				QuestManager.notify_object_interacted("meja_raka_kerja")
@@ -1001,11 +1216,12 @@ func _handle_l4b_spot(spot: Interactable) -> void:
 		return
 
 	if spot == spot_coworker_desk and not _rina_helped:
-		open_work_minigame(
-			GameState.translate_key("OBJ_MEJA_REKAN", "Meja Rina"),
+		_open_office_typing(
+			GameState.translate_key("OBJ_MEJA_REKAN", "Meja Rina — Revisi Slide"),
 			1,
-			1.25,
-			0.22,
+			8.5,
+			"story",
+			0,
 			Callable(),
 			func() -> void:
 				_rina_helped = true
@@ -1022,11 +1238,13 @@ func _handle_l4b_spot(spot: Interactable) -> void:
 		return
 
 	if spot == spot_mc_desk and _mc_hits < 3:
-		open_work_minigame(
-			GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka"),
+		_open_office_focus(
+			GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka — Audit Fokus"),
 			maxi(1, 3 - _mc_hits),
-			1.20,
-			0.22,
+			1.24,
+			0.25,
+			"story",
+			0,
 			func() -> void:
 				_mc_hits += 1
 				QuestManager.notify_object_interacted("meja_raka_kerja")
@@ -1048,22 +1266,30 @@ func _handle_l5_spot(spot: Interactable) -> void:
 		QuestManager.notify_object_interacted("meja_dimas_final")
 		_configure_l5_spots()
 	elif spot == spot_mc_desk and _mc_hits < 3:
-		open_work_minigame(
-			GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka"),
+		_open_office_focus(
+			GameState.translate_key("OBJ_MEJA_RAKA", "Meja Raka — Audit Tenang"),
 			maxi(1, 3 - _mc_hits),
-			1.0,
-			0.26,
+			1.05,
+			0.30,
+			"calm",
+			0,
 			func() -> void:
 				_mc_hits += 1
 				QuestManager.notify_object_interacted("meja_raka_final")
 				_configure_l5_spots(),
 			func() -> void:
 				if _dimas_folder_delivered and _mc_hits >= 3:
+					if not _l5_reward_paid:
+						_l5_reward_paid = true
+						GameState.add_money(35000, "stage3_l5")
 					await _play_l5_final_acceptance()
 		)
 		return
 
 	if _dimas_folder_delivered and _mc_hits >= 3:
+		if not _l5_reward_paid:
+			_l5_reward_paid = true
+			GameState.add_money(35000, "stage3_l5")
 		await _play_l5_final_acceptance()
 
 # ---------------------------------------------------------------------------
@@ -1073,7 +1299,7 @@ func _enter_boss_npc() -> void:
 	if boss_actor == null:
 		return
 	boss_actor.flip_h = false
-	boss_actor.position = Vector2(604.0, 240.0)
+	boss_actor.position = Vector2(604.0, 272.0)
 	boss_actor.modulate.a = 0.0
 	boss_actor.show()
 	boss_actor.play(&"idle_stand")
@@ -1236,3 +1462,109 @@ func _sync_extra_outfit() -> void:
 	var target: SpriteFrames = FORMAL_EXTRA_FRAMES if GameState.get_outfit() == "formal" else CASUAL_EXTRA_FRAMES
 	if extra_anim.sprite_frames != target:
 		extra_anim.sprite_frames = target
+
+func _maybe_offer_coworker_coffee_boost(quest_target_id: String) -> void:
+	if _coffee_shared_this_stage or not GameState.has_item("kopi_traktiran", 1):
+		return
+	var chosen: int = await _prompt_two_choice(
+		"Punya Kopi Traktiran!",
+		"[1] Bagikan Kopi ke Dimas & Rina (-1 Tugas Meja, +2 Bond)",
+		"[2] Simpan untuk Nanti"
+	)
+	if chosen != 1:
+		return
+	if GameState.remove_item("kopi_traktiran", 1):
+		_coffee_shared_this_stage = true
+		GameState.add_coworker_bond(2)
+		_mc_hits = mini(2, _mc_hits + 1)
+		QuestManager.notify_object_interacted(quest_target_id)
+		if dimas_actor != null:
+			Director.show_actor_emote(dimas_actor, "!")
+		if coworker_actor != null:
+			Director.show_actor_emote(coworker_actor, "!")
+
+func _prompt_two_choice(title_txt: String, opt1_txt: String, opt2_txt: String) -> int:
+	GameState.menu_active = true
+	var layer_ui: CanvasLayer = CanvasLayer.new()
+	layer_ui.layer = 26
+	add_child(layer_ui)
+
+	var sb_card: StyleBoxTexture = StyleBoxTexture.new()
+	sb_card.texture = PANEL_TEX
+	sb_card.texture_margin_left = 6
+	sb_card.texture_margin_top = 6
+	sb_card.texture_margin_right = 6
+	sb_card.texture_margin_bottom = 6
+	sb_card.content_margin_left = 10
+	sb_card.content_margin_top = 8
+	sb_card.content_margin_right = 10
+	sb_card.content_margin_bottom = 8
+
+	var sb_n: StyleBoxTexture = StyleBoxTexture.new()
+	sb_n.texture = BTN_NORMAL_TEX
+	sb_n.texture_margin_left = 8
+	sb_n.texture_margin_top = 4
+	sb_n.texture_margin_right = 6
+	sb_n.texture_margin_bottom = 4
+	sb_n.content_margin_left = 8
+	sb_n.content_margin_top = 4
+	sb_n.content_margin_right = 8
+	sb_n.content_margin_bottom = 4
+
+	var sb_a: StyleBoxTexture = StyleBoxTexture.new()
+	sb_a.texture = BTN_ACTIVE_TEX
+	sb_a.texture_margin_left = 8
+	sb_a.texture_margin_top = 4
+	sb_a.texture_margin_right = 6
+	sb_a.texture_margin_bottom = 4
+	sb_a.content_margin_left = 8
+	sb_a.content_margin_top = 4
+	sb_a.content_margin_right = 8
+	sb_a.content_margin_bottom = 4
+
+	var pnl: PanelContainer = PanelContainer.new()
+	pnl.set_anchors_preset(Control.PRESET_CENTER)
+	pnl.offset_left = -165
+	pnl.offset_top = -52
+	pnl.offset_right = 165
+	pnl.offset_bottom = 52
+	pnl.add_theme_stylebox_override("panel", sb_card)
+	layer_ui.add_child(pnl)
+
+	var vbox: VBoxContainer = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 5)
+	pnl.add_child(vbox)
+
+	var t_lbl: Label = Label.new()
+	t_lbl.text = title_txt
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t_lbl.add_theme_font_override("font", FONT_BOLD)
+	t_lbl.add_theme_font_size_override("font_size", 9)
+	t_lbl.add_theme_color_override("font_color", Color(0.35, 0.16, 0.06, 1.0))
+	vbox.add_child(t_lbl)
+
+	var picked: Array[int] = [0]
+	for idx_pair: Array in [[1, opt1_txt], [2, opt2_txt]]:
+		var choice_idx: int = int(idx_pair[0])
+		var btn: Button = Button.new()
+		btn.text = String(idx_pair[1])
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_font_override("font", FONT_REG)
+		btn.add_theme_font_size_override("font_size", 7)
+		btn.add_theme_color_override("font_color", Color(0.16, 0.11, 0.08, 1.0))
+		btn.add_theme_stylebox_override("normal", sb_n)
+		btn.add_theme_stylebox_override("hover", sb_a)
+		btn.add_theme_stylebox_override("pressed", sb_a)
+		btn.pressed.connect(func() -> void: picked[0] = choice_idx)
+		vbox.add_child(btn)
+
+	while picked[0] == 0 and is_inside_tree():
+		if Input.is_action_just_pressed("choice_1"):
+			picked[0] = 1
+		elif Input.is_action_just_pressed("choice_2"):
+			picked[0] = 2
+		await get_tree().process_frame
+
+	layer_ui.queue_free()
+	GameState.menu_active = false
+	return picked[0]

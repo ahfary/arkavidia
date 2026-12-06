@@ -131,6 +131,8 @@ func activate_skill(skill_id: String) -> bool:
 
 	if skill_id == "hyper_focus":
 		TimeManager.activate_slow_mo(skill.world_time_scale, skill.duration, skill.tint_color)
+		if QuestManager != null:
+			QuestManager.notify_control_used("ctrl_focus")
 
 	skill_activated.emit(skill_id)
 	return true

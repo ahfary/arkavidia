@@ -70,6 +70,8 @@ func _ready() -> void:
 		GameState.outfit_changed.connect(_on_outfit_changed)
 	if not GameState.flag_changed.is_connected(_on_flag_changed):
 		GameState.flag_changed.connect(_on_flag_changed)
+	if not QuestManager.quest_completed.is_connected(_on_quest_completed_tutorial_guides):
+		QuestManager.quest_completed.connect(_on_quest_completed_tutorial_guides)
 	_sync_extra_outfit()
 	if korban_actor != null:
 		korban_actor.hide()
@@ -77,6 +79,8 @@ func _ready() -> void:
 		copet_actor.hide()
 	if copet_marker != null:
 		copet_marker.hide()
+	if copet_actor != null:
+		Director.set_tutorial_highlight(copet_actor, false)
 	if catch_area != null and not catch_area.body_entered.is_connected(_on_catch_area_body_entered):
 		catch_area.body_entered.connect(_on_catch_area_body_entered)
 
@@ -308,13 +312,24 @@ func _play_street_forgot_cv_cutscene() -> void:
 	await DialogueManager.play_and_wait("prolog_street_forgot_cv")
 	if player_anim != null:
 		player_anim.flip_h = true
-	if camera != null:
-		await Director.reset_camera(camera, player, 0.7)
-	if quest_hud != null:
-		quest_hud.visible = true
 
 	GameState.set_flag("street_cutscene_done", true)
 	QuestManager.start_quest_if_not_started("prolog_2_kembali_kos")
+	if pintu_kos != null:
+		Director.set_tutorial_highlight(pintu_kos, true, {
+			"box_size": Vector2(48.0, 74.0),
+			"box_offset": Vector2(0.0, -34.0),
+			"zone_offset": Vector2(0.0, 12.0),
+			"radius_x": 34.0,
+			"radius_y": 12.0,
+		})
+	if camera != null and pintu_kos != null:
+		await Director.focus_camera(camera, Vector2(pintu_kos.global_position.x + 80.0, 224.0), Vector2(1.38, 1.38), 0.65)
+		await get_tree().create_timer(0.55).timeout
+	if camera != null:
+		await Director.reset_camera(camera, player, 0.65)
+	if quest_hud != null:
+		quest_hud.visible = true
 
 	Director.busy = false
 	_refresh_door_markers()
@@ -990,9 +1005,24 @@ func _show_block_and_nudge(body: Node2D, dialogue_id: String) -> void:
 		body.global_position.x = minf(body.global_position.x, 1848.0)
 	_blocking_portal_dialogue = false
 
+func _on_quest_completed_tutorial_guides(quest_id: String, _outcome: int) -> void:
+	if quest_id == "tut_skill_run" and copet_actor != null:
+		Director.set_tutorial_highlight(copet_actor, false)
+	_refresh_door_markers()
+
 func _refresh_door_markers() -> void:
 	if pintu_kos != null:
 		pintu_kos.refresh_door_marker()
+		if QuestManager.is_quest_active("prolog_2_kembali_kos"):
+			Director.set_tutorial_highlight(pintu_kos, true, {
+				"box_size": Vector2(48.0, 74.0),
+				"box_offset": Vector2(0.0, -34.0),
+				"zone_offset": Vector2(0.0, 12.0),
+				"radius_x": 34.0,
+				"radius_y": 12.0,
+			})
+		else:
+			Director.set_tutorial_highlight(pintu_kos, false)
 	if pintu_kantor != null:
 		pintu_kantor.refresh_door_marker()
 	if pintu_minimarket != null:
@@ -1079,11 +1109,23 @@ func _trigger_run_unlock_beat() -> void:
 	GameState.unlock_skill("run")
 	GameState.set_flag("run_unlocked", true)
 	QuestManager.start_quest_if_not_started("stage1_5_kejar_copet_2")
+	QuestManager.start_tutorial_quest("tut_skill_run")
 	if copet_marker != null:
 		copet_marker.show()
+	if copet_actor != null:
+		Director.set_tutorial_highlight(copet_actor, true, {
+			"box_size": Vector2(38.0, 58.0),
+			"box_offset": Vector2(0.0, -28.0),
+			"zone_offset": Vector2(0.0, 4.0),
+			"radius_x": 28.0,
+			"radius_y": 10.0,
+		})
+	if camera != null and copet_actor != null:
+		await Director.focus_camera(camera, Vector2(copet_actor.global_position.x, 224.0), Vector2(1.42, 1.42), 0.55)
+		await get_tree().create_timer(0.55).timeout
 
 	if camera != null and player != null:
-		await Director.reset_camera(camera, player, 0.4)
+		await Director.reset_camera(camera, player, 0.45)
 	Director.busy = false
 
 func _on_catch_area_body_entered(body: Node2D) -> void:
@@ -1100,6 +1142,8 @@ func _resolve_chase2_caught() -> void:
 	Director.busy = true
 	if copet_marker != null:
 		copet_marker.hide()
+	if copet_actor != null:
+		Director.set_tutorial_highlight(copet_actor, false)
 	if quest_hud != null:
 		quest_hud.visible = false
 
@@ -1380,18 +1424,13 @@ func _ensure_free_roam_actors() -> void:
 		_free_roam_dimas.position = Vector2(1392.0, 278.0)
 		add_child(_free_roam_dimas)
 
-		var bench_top: Polygon2D = Polygon2D.new()
-		bench_top.color = Color(0.52, 0.34, 0.18, 1.0)
-		bench_top.polygon = PackedVector2Array([-16, -6, 16, -6, 16, 0, -16, 0])
-		_free_roam_dimas.add_child(bench_top)
-
 		var dimas_spr: AnimatedSprite2D = AnimatedSprite2D.new()
 		dimas_spr.sprite_frames = OFFICE_NPC_FRAMES
-		dimas_spr.animation = &"sit_male"
-		dimas_spr.scale = Vector2(2.0, 2.0)
-		dimas_spr.position = Vector2(0.0, -32.0)
+		dimas_spr.animation = &"idle_male"
+		dimas_spr.scale = Vector2(2.1, 2.1)
+		dimas_spr.position = Vector2(0.0, -44.0)
 		dimas_spr.flip_h = true
-		dimas_spr.play(&"sit_male")
+		dimas_spr.play(&"idle_male")
 		_free_roam_dimas.add_child(dimas_spr)
 
 		var dimas_inter: Interactable = Interactable.new()

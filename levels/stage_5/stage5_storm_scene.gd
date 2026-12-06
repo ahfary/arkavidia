@@ -6,6 +6,8 @@ extends StageArea
 signal triage_confirmed()
 
 const BG_OFFICE: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_morning.png")
+const BG_OFFICE_EVENING: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_evening.png")
+const BG_OFFICE_NIGHT: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_night.png")
 const FORMAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_extra_frames.tres")
 const CASUAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_extra_frames.tres")
 const FONT_REG: FontFile = preload("res://assets/fonts/Silkscreen-Regular.ttf")
@@ -763,6 +765,8 @@ func _play_exhaustion_and_laura_soul_beat() -> void:
 	if stress_tint != null:
 		var red_out: Tween = stress_tint.create_tween()
 		red_out.tween_property(stress_tint, "color:a", 0.0, 0.4)
+	if background != null:
+		background.texture = BG_OFFICE_NIGHT
 	if time_modulate != null:
 		var dim_tw: Tween = time_modulate.create_tween()
 		dim_tw.tween_property(time_modulate, "color", LIGHT_EXHAUSTED, 0.6).set_trans(Tween.TRANS_SINE)
@@ -802,6 +806,8 @@ func _play_exhaustion_and_laura_soul_beat() -> void:
 	if laura_soul_anim != null and player != null:
 		laura_soul_anim.flip_h = soul_x > player.global_position.x
 		laura_soul_anim.play(&"idle")
+	if background != null:
+		background.texture = BG_OFFICE_NIGHT
 	if time_modulate != null:
 		var blue_tw: Tween = time_modulate.create_tween()
 		blue_tw.tween_property(time_modulate, "color", LIGHT_SOUL_BLUE, 1.0).set_trans(Tween.TRANS_SINE)
@@ -866,6 +872,8 @@ func _start_storm_calm_phase(reset_pos: bool) -> void:
 		player_anim.rotation_degrees = 0.0
 	if messy_papers != null:
 		messy_papers.hide()
+	if background != null:
+		background.texture = BG_OFFICE_EVENING
 	if time_modulate != null:
 		var calm_tw: Tween = time_modulate.create_tween()
 		calm_tw.tween_property(time_modulate, "color", LIGHT_CALM_AFTERNOON, 0.85).set_trans(Tween.TRANS_SINE)
@@ -1192,6 +1200,8 @@ func _exit_boss_npc() -> void:
 func _reset_storm_round(phase_num: int) -> void:
 	_resolving_sequence = false
 	_storm_phase = phase_num
+	if background != null:
+		background.texture = BG_OFFICE_EVENING if phase_num == 3 else BG_OFFICE
 	_ambient_shake = 0.0
 	_pulse_shake_timer = 0.0
 	_base_red_alpha = 0.0

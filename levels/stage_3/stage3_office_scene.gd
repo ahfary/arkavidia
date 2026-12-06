@@ -3,6 +3,8 @@
 extends StageArea
 
 const BG_OFFICE: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_morning.png")
+const BG_OFFICE_EVENING: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_evening.png")
+const BG_OFFICE_NIGHT: Texture2D = preload("res://assets/backgrounds/bg_office_workspace_night.png")
 const FORMAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_extra_frames.tres")
 const CASUAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_extra_frames.tres")
 const OFFICE_SORT_SCENE = preload("res://ui/minigames/office_sort_minigame.gd")
@@ -117,6 +119,8 @@ func _ready() -> void:
 
 	if not GameState.outfit_changed.is_connected(_on_outfit_changed):
 		GameState.outfit_changed.connect(_on_outfit_changed)
+	if QuestManager != null and not QuestManager.quest_completed.is_connected(_on_quest_completed_tutorial_guides):
+		QuestManager.quest_completed.connect(_on_quest_completed_tutorial_guides)
 	_sync_extra_outfit()
 	if _sort_minigame == null:
 		_sort_minigame = OFFICE_SORT_SCENE.new()
@@ -416,6 +420,26 @@ func _disable_all_spots() -> void:
 			sp.enabled = false
 			sp.set_highlighted(false)
 			_set_spot_marker(sp, false)
+			Director.set_tutorial_highlight(sp, false)
+
+func _on_quest_completed_tutorial_guides(_quest_id: String, _outcome: int) -> void:
+	_refresh_focus_tutorial_highlights()
+
+func _refresh_focus_tutorial_highlights() -> void:
+	var focus_tut_active: bool = QuestManager != null and QuestManager.is_quest_active("tut_skill_focus")
+	for sp: Interactable in [spot_filing_left, spot_dimas_desk, spot_mc_desk, spot_coworker_desk, spot_cooler_corner]:
+		if sp == null or not is_instance_valid(sp):
+			continue
+		if focus_tut_active and sp.enabled:
+			Director.set_tutorial_highlight(sp, true, {
+				"box_size": Vector2(46.0, 56.0),
+				"box_offset": Vector2(0.0, -26.0),
+				"zone_offset": Vector2(0.0, 8.0),
+				"radius_x": 30.0,
+				"radius_y": 11.0,
+			})
+		else:
+			Director.set_tutorial_highlight(sp, false)
 
 func _enable_spot(sp: Interactable, prompt_key: String, highlight_marker: bool = true) -> void:
 	if sp == null:
@@ -433,6 +457,13 @@ func _set_spot_marker(sp: Interactable, visible_flag: bool) -> void:
 		lbl.visible = visible_flag
 
 func _set_office_lighting(target_color: Color, duration: float = 0.0) -> void:
+	if background != null:
+		if target_color == LIGHT_FRUSTRATION:
+			background.texture = BG_OFFICE_NIGHT
+		elif target_color == LIGHT_EVENING:
+			background.texture = BG_OFFICE_EVENING
+		else:
+			background.texture = BG_OFFICE
 	if time_modulate == null:
 		return
 	if duration <= 0.0:
@@ -759,7 +790,13 @@ func _start_l4b_overreach_slowmo(reset_player_pos: bool) -> void:
 	if quest_hud != null:
 		quest_hud.visible = true
 	QuestManager.force_start_quest("stage3_4_multitasking", true)
+	QuestManager.start_tutorial_quest("tut_skill_focus")
 	_configure_l4_all_spots()
+	if camera != null and spot_cooler_corner != null:
+		await Director.focus_camera(camera, spot_cooler_corner.global_position + Vector2(0.0, -34.0), Vector2(1.48, 1.48), 0.55)
+		await get_tree().create_timer(0.55).timeout
+		if camera != null and player != null:
+			await Director.reset_camera(camera, player, 0.45)
 	if status_panel != null:
 		status_panel.show()
 	_update_timed_status_ui()
@@ -797,6 +834,7 @@ func _configure_l4_all_spots() -> void:
 			_enable_spot(spot_dimas_desk, "PROMPT_GIVE_FOLDER")
 	if not _rina_helped:
 		_enable_spot(spot_coworker_desk, "PROMPT_HELP")
+	_refresh_focus_tutorial_highlights()
 
 func _play_inline_trip_stumble() -> void:
 	Director.busy = true

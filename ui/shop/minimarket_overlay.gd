@@ -177,6 +177,7 @@ func close_minimarket() -> void:
 	closed.emit()
 
 func switch_tab(tab_id: String) -> void:
+	var prev_tab: String = _active_tab
 	if _cashier_active and tab_id != "cashier":
 		_finish_cashier_shift("Shift dijeda.")
 	if _story_dinner_mode and tab_id != "shop":
@@ -184,6 +185,8 @@ func switch_tab(tab_id: String) -> void:
 	if tab_id != "shop" and tab_id != "upgrades" and tab_id != "cashier":
 		tab_id = "shop"
 	_active_tab = tab_id
+	if _is_open and prev_tab != _active_tab and AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 	for k: String in _tab_buttons.keys():
 		var btn: Button = _tab_buttons[k]
 		if btn != null:
@@ -227,12 +230,16 @@ func add_change_bill(amount: int) -> void:
 	if not _cashier_active or amount <= 0:
 		return
 	_entered_change += amount
+	if AudioManager != null:
+		AudioManager.play_sfx_id("coin_lay", -3.0, 0.06)
 	_refresh_cashier_labels()
 
 func clear_change() -> void:
 	if not _cashier_active:
 		return
 	_entered_change = 0
+	if AudioManager != null:
+		AudioManager.play_sfx_id("card_slide", -5.0, 0.06)
 	_refresh_cashier_labels()
 
 func submit_change() -> bool:
@@ -247,6 +254,8 @@ func submit_change() -> bool:
 		_cashier_earned += pay
 		if GameState != null:
 			GameState.add_money(pay, "kasir_shift")
+		if AudioManager != null:
+			AudioManager.play_sfx_id("coin_stack", -2.0, 0.05)
 		_set_cashier_feedback("Pas! +%s (Combo x%d)" % [_fmt_rp(pay), _cashier_combo], Color(0.1, 0.48, 0.18, 1.0))
 		if _cashier_served >= SHIFT_TARGET_CUSTOMERS:
 			_finish_cashier_shift("Shift Kasir selesai! Semua pelanggan terlayani.")
@@ -256,6 +265,8 @@ func submit_change() -> bool:
 
 	_cashier_combo = 0
 	_entered_change = 0
+	if AudioManager != null:
+		AudioManager.play_sfx_id("puzzle_error", -2.0, 0.04)
 	_set_cashier_feedback("Kurang pas! Harusnya %s. Coba lagi." % _fmt_rp(expected), Color(0.68, 0.14, 0.14, 1.0))
 	_refresh_cashier_labels()
 	return false
@@ -614,6 +625,8 @@ func attempt_buy_item(item_id: String) -> Dictionary:
 	var res: Dictionary = GameState.buy_shop_item(item_id, req_item)
 	_set_status(String(res.get("reason", "")))
 	if bool(res.get("blocked_by_reserve", false)):
+		if AudioManager != null:
+			AudioManager.play_sfx_id("puzzle_error", -2.0, 0.04)
 		var blk_req: Dictionary = res.get("required_item", req_item) as Dictionary
 		var req_name: String = String(blk_req.get("name", "barang misi"))
 		var req_price: int = int(blk_req.get("price", 0))
@@ -624,6 +637,11 @@ func attempt_buy_item(item_id: String) -> Dictionary:
 				"Tahan dulu... aku harus simpan uang buat %s (%s). Jangan sampai uangku kurang nanti!" % [req_name, _fmt_rp(req_price)]
 			)
 		return res
+	if AudioManager != null:
+		if bool(res.get("ok", false)):
+			AudioManager.play_sfx_id("coin_stack", -2.0, 0.05)
+		else:
+			AudioManager.play_sfx_id("puzzle_error", -2.0, 0.04)
 	if bool(res.get("ok", false)) and item_id == "makan_malam":
 		close_minimarket()
 		story_dinner_selected.emit()

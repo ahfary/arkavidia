@@ -166,6 +166,8 @@ func submit_key(key_id: String) -> bool:
 		_seq_index += 1
 		if _seq_index >= _sequence.size():
 			_rounds_done += 1
+			if AudioManager != null:
+				AudioManager.play_sfx_id("puzzle_ok", -2.0, 0.04)
 			if _base_payout > 0:
 				var mult: float = GameState.get_payout_multiplier(_mode) if GameState != null else 1.0
 				_total_earned += int(round(float(_base_payout + mini(_combo, 8) * 400) * mult))
@@ -198,6 +200,8 @@ func submit_key(key_id: String) -> bool:
 				_start_next_round()
 				_set_feedback("Revisi beres! (%d/%d) Combo x%d" % [_rounds_done, _rounds_target, _combo], Color(0.12, 0.48, 0.18, 1.0))
 		else:
+			if AudioManager != null:
+				AudioManager.play_typing_key_burst()
 			_refresh_ui()
 			_set_feedback("Tepat! Lanjut [%s]" % _sequence[_seq_index], Color(0.14, 0.44, 0.22, 1.0))
 		return true
@@ -211,6 +215,8 @@ func submit_key(key_id: String) -> bool:
 	_combo = 0
 	_seq_index = 0
 	_input_guard = 0.14
+	if AudioManager != null:
+		AudioManager.play_sfx_id("puzzle_error", -2.0, 0.04)
 	_refresh_ui(true)
 	_set_feedback("Typo! Ulang dari huruf pertama [%s]" % _sequence[0], Color(0.72, 0.16, 0.16, 1.0))
 	return false

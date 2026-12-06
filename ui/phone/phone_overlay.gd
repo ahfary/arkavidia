@@ -90,8 +90,13 @@ func open_phone(tab_id: String = "bonds") -> void:
 	if _title_label != null and GameState != null:
 		_title_label.text = GameState.translate_key("UI_PHONE_TITLE", "Ponsel & Tas Raka")
 	_set_status("")
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
+	_active_tab = ""
 	switch_tab(tab_id)
 	_root.show()
+	if QuestManager != null:
+		QuestManager.notify_control_used("ctrl_phone")
 	phone_opened.emit()
 
 func close_phone() -> void:
@@ -99,6 +104,8 @@ func close_phone() -> void:
 		return
 	_is_open = false
 	_root.hide()
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 	if GameState != null:
 		GameState.menu_active = _prev_menu_active
 	phone_closed.emit()
@@ -106,7 +113,10 @@ func close_phone() -> void:
 func switch_tab(tab_id: String) -> void:
 	if tab_id != "bonds" and tab_id != "bag" and tab_id != "messages":
 		tab_id = "bonds"
+	var changed: bool = not _active_tab.is_empty() and _active_tab != tab_id
 	_active_tab = tab_id
+	if _is_open and changed and AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 	_refresh_tab_styles()
 	_refresh_content()
 

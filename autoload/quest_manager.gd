@@ -19,6 +19,7 @@ signal quest_timer_updated(quest_id: String, time_remaining: float, time_limit: 
 signal quests_changed()
 
 const QUESTS_DIR: String = "res://data/quests"
+const TUTORIAL_QUEST_PREFIX: String = "tut_"
 
 var _quest_catalog: Dictionary = {}
 var active_quests: Dictionary = {}
@@ -83,18 +84,57 @@ func get_catalog_ids() -> Array[String]:
 	ids.sort()
 	return ids
 
+func is_tutorial_quest(quest_id: String) -> bool:
+	return quest_id.begins_with(TUTORIAL_QUEST_PREFIX)
+
+func is_tutorial_done(quest_id: String) -> bool:
+	return GameState != null and bool(GameState.get_flag("tut_done_" + quest_id, false))
+
+func start_tutorial_quest(quest_id: String) -> bool:
+	if quest_id.is_empty() or is_tutorial_done(quest_id) or is_quest_active(quest_id) or is_quest_completed(quest_id):
+		return false
+	var prev_focus: String = focused_quest_id
+	var started: bool = start_quest_by_id(quest_id)
+	if started and not prev_focus.is_empty() and active_quests.has(prev_focus) and not is_tutorial_quest(prev_focus):
+		focused_quest_id = prev_focus
+		quests_changed.emit()
+	return started
+
+func notify_control_used(control_id: String) -> bool:
+	if control_id.is_empty():
+		return false
+	var has_active_tutorial: bool = false
+	for qid_var: Variant in active_quests.keys():
+		if is_tutorial_quest(String(qid_var)):
+			has_active_tutorial = true
+			break
+	if not has_active_tutorial:
+		return false
+	return notify_object_interacted(control_id)
+
 func force_start_quest(quest_id: String, clear_others: bool = false) -> bool:
 	var quest: QuestData = get_quest_data(quest_id)
 	if quest == null:
 		push_warning("QuestManager: Unknown quest id '%s'" % quest_id)
 		return false
+	var preserved_tutorials: Dictionary = {}
 	if clear_others:
+		if not is_tutorial_quest(quest_id):
+			for qid_var: Variant in active_quests.keys():
+				var tid: String = String(qid_var)
+				if is_tutorial_quest(tid):
+					preserved_tutorials[tid] = active_quests[qid_var]
 		reset_all_quests()
 	else:
 		active_quests.erase(quest_id)
 		completed_quests.erase(quest_id)
 		failed_quests.erase(quest_id)
 	var started: bool = start_quest(quest)
+	if not preserved_tutorials.is_empty():
+		for tid_var: Variant in preserved_tutorials.keys():
+			var tid: String = String(tid_var)
+			if not active_quests.has(tid) and not is_tutorial_done(tid):
+				active_quests[tid] = preserved_tutorials[tid_var]
 	if started:
 		focused_quest_id = quest.id
 		quests_changed.emit()
@@ -290,13 +330,18 @@ func complete_quest(quest_id: String) -> bool:
 	for reward_item: String in progress.quest.reward_items:
 		GameState.add_item(reward_item, 1)
 
+	if is_tutorial_quest(quest_id) and GameState != null:
+		GameState.set_flag("tut_done_" + quest_id, true)
 	GameState.record_quest_outcome(quest_id, progress.outcome)
 	_refresh_focused_quest(quest_id)
 	quest_completed.emit(quest_id, progress.outcome)
 	quests_changed.emit()
 
 	if not progress.quest.next_quest_id.is_empty():
-		start_quest_by_id(progress.quest.next_quest_id)
+		if is_tutorial_quest(progress.quest.next_quest_id):
+			start_tutorial_quest(progress.quest.next_quest_id)
+		else:
+			start_quest_by_id(progress.quest.next_quest_id)
 
 	return true
 
@@ -479,6 +524,8 @@ func _deserialize_progress_map(raw_map: Dictionary, target: Dictionary) -> void:
 
 func _on_item_added(item_id: String, amount: int) -> void:
 	_apply_item_collected(item_id, amount)
+	if item_id == "koin_pancing":
+		start_tutorial_quest("tut_decoy_coin")
 
 func _on_item_removed(item_id: String, _amount: int) -> void:
 	var changed: bool = false

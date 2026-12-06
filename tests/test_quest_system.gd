@@ -17,6 +17,7 @@ func _ready() -> void:
 	await _test_passing_npcs_and_slow_mo_skill()
 	await _test_dash_instakill_and_cooldown()
 	await _test_music_playlist_and_location_banner()
+	_test_sfx_library_and_playback()
 	await _test_interact_animation_on_e_press()
 	await _test_prolog_storyline_assets_and_flow()
 	await _test_stage1_copet_storyline_and_assets()
@@ -27,6 +28,8 @@ func _ready() -> void:
 	_test_dev_tools_popup_stage_quest_and_skills()
 	_test_dialogue_integrity_and_simple_choices()
 	await _test_beta_economy_and_minigames()
+	await _test_control_tutorial_quests()
+	await _test_park_street_visual_polish()
 
 	print("=== TEST SUMMARY: %d passed, %d failed ===" % [_passed, _failures.size()])
 	for err: String in _failures:
@@ -656,8 +659,10 @@ func _test_dash_instakill_and_cooldown() -> void:
 			_assert_true(anim_sprite != null and anim_sprite.sprite_frames != null, "%s has player SpriteFrames" % scene_path)
 			if anim_sprite != null and anim_sprite.sprite_frames != null:
 				var sf: SpriteFrames = anim_sprite.sprite_frames
-				for anim_name: StringName in [&"idle", &"walk", &"run"]:
-					_assert_eq(sf.get_frame_count(anim_name), 8, "%s %s animation has all 8 frames" % [scene_path, String(anim_name)])
+				var expected_counts: Dictionary = {&"idle": 6, &"walk": 8, &"run": 8}
+				for anim_name: StringName in expected_counts.keys():
+					var expected_cnt: int = int(expected_counts[anim_name])
+					_assert_eq(sf.get_frame_count(anim_name), expected_cnt, "%s %s animation has all %d frames" % [scene_path, String(anim_name), expected_cnt])
 					_assert_true(sf.get_animation_loop(anim_name), "%s %s animation loops cleanly" % [scene_path, String(anim_name)])
 			inst.queue_free()
 	await get_tree().process_frame
@@ -718,7 +723,7 @@ func _test_interact_animation_on_e_press() -> void:
 	var frames: SpriteFrames = load("res://core/player/player_sprite_frames.tres") as SpriteFrames
 	_assert_true(frames != null and frames.has_animation(&"interact"), "player_sprite_frames.tres includes interact animation")
 	if frames != null and frames.has_animation(&"interact"):
-		_assert_eq(frames.get_frame_count(&"interact"), 8, "interact animation has all 8 frames")
+		_assert_eq(frames.get_frame_count(&"interact"), 6, "interact animation has all 6 frames")
 		_assert_true(not frames.get_animation_loop(&"interact"), "interact animation plays once without looping")
 		var tex0: Texture2D = frames.get_frame_texture(&"interact", 0)
 		_assert_true(
@@ -728,15 +733,28 @@ func _test_interact_animation_on_e_press() -> void:
 	if frames != null and frames.has_animation(&"attack"):
 		var atk0: Texture2D = frames.get_frame_texture(&"attack", 0)
 		_assert_true(
-			atk0 is AtlasTexture and (atk0 as AtlasTexture).atlas.resource_path.ends_with("assets/sprites/characters/protagonist_casual_attack_spritesheet.png"),
-			"casual attack frames use assets/sprites/characters/protagonist_casual_attack_spritesheet.png"
+			atk0 is AtlasTexture and (atk0 as AtlasTexture).atlas.resource_path.ends_with("assets/sprites/characters/protagonist_casual_spritesheet.png"),
+			"casual attack frames use unified assets/sprites/characters/protagonist_casual_spritesheet.png"
 		)
+	_assert_true(frames != null and frames.has_animation(&"attack_2") and frames.get_frame_count(&"attack_2") == 6, "player_sprite_frames.tres includes 6-frame attack_2 animation")
+	_assert_true(frames != null and frames.has_animation(&"fall") and frames.get_frame_count(&"fall") == 6, "player_sprite_frames.tres includes 6-frame fall animation")
 
 	for sf_path: String in [
 		"res://core/player/player_sprite_frames.tres",
 		"res://core/player/protagonist_interview_frames.tres",
 		"res://core/player/protagonist_extra_frames.tres",
 		"res://core/player/protagonist_casual_extra_frames.tres",
+		"res://core/player/protagonist_casual_messy_frames.tres",
+		"res://core/player/protagonist_formal_messy_frames.tres",
+		"res://core/player/protagonist_casual_messy_extra_frames.tres",
+		"res://core/player/protagonist_formal_messy_extra_frames.tres",
+		"res://core/player/protagonist_casual_topeng_frames.tres",
+		"res://core/player/protagonist_formal_topeng_frames.tres",
+		"res://core/player/protagonist_casual_topeng_extra_frames.tres",
+		"res://core/player/protagonist_formal_topeng_extra_frames.tres",
+		"res://core/npc/hrd_sprite_frames.tres",
+		"res://core/npc/office_npc_frames.tres",
+		"res://core/npc/copet_sprite_frames.tres",
 	]:
 		var sf: SpriteFrames = load(sf_path) as SpriteFrames
 		_assert_true(sf != null, "%s loads for atlas bounds check" % sf_path)
@@ -984,7 +1002,7 @@ func _test_prolog_storyline_assets_and_flow() -> void:
 	_assert_true(boss_anim != null and boss_anim.sprite_frames != null and boss_anim.sprite_frames.has_animation(&"idle_sit"), "BossSprite has idle_sit animation")
 	if boss_anim != null and boss_anim.sprite_frames != null:
 		var boss_tex: AtlasTexture = boss_anim.sprite_frames.get_frame_texture(&"idle_sit", 0) as AtlasTexture
-		_assert_true(boss_tex != null and boss_tex.atlas.resource_path.ends_with("assets/sprites/characters/npc_boss_revised.png"), "BossSprite uses npc_boss_revised.png")
+		_assert_true(boss_tex != null and boss_tex.atlas.resource_path.ends_with("assets/sprites/characters/npc_hrd.png"), "BossSprite uses npc_hrd.png")
 	boss_sc.queue_free()
 
 	var ws_sc: Node2D = (load("res://levels/stage_1/office_workspace_scene.tscn") as PackedScene).instantiate() as Node2D
@@ -1527,9 +1545,14 @@ func _test_outfit_consistency_and_stage3_office() -> void:
 	street_s3.queue_free()
 	await get_tree().process_frame
 
-	# 5. Verify Stage 3 Office Scene uses single office background + loads Phases 2, 3, and 4 cleanly.
+	# 5. Verify Stage 3 Office Scene uses morning office background initially and preloads evening/night art.
 	var s3_script_src: String = FileAccess.get_file_as_string("res://levels/stage_3/stage3_office_scene.gd")
-	_assert_true(not s3_script_src.contains("bg_office_workspace_noon.png") and not s3_script_src.contains("bg_office_workspace_evening.png"), "Stage 3 Office keeps unified office background without swapping to noon/evening art")
+	_assert_true(
+		s3_script_src.contains("bg_office_workspace_morning.png")
+		and s3_script_src.contains("bg_office_workspace_evening.png")
+		and s3_script_src.contains("bg_office_workspace_night.png"),
+		"Stage 3 Office references morning, evening, and night workspace backgrounds"
+	)
 
 	GameState.start_stage_3(2)
 	var office_packed: PackedScene = load("res://levels/stage_3/stage3_office_scene.tscn") as PackedScene
@@ -2025,9 +2048,16 @@ func _test_stage3_park_bridge_and_stage4_cafe() -> void:
 	_assert_true(cafe_s4.get_node_or_null("SpillMark") == null, "Legacy SpillMark removed from cafe scene")
 
 	var cafe_sit_casual: AnimatedSprite2D = cafe_s4.get_node_or_null("CharacterBody2D/SitSprite") as AnimatedSprite2D
-	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "Cafe SitSprite syncs casual outfit")
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_casual_messy_extra_frames.tres"), "Cafe SitSprite syncs casual messy outfit on hurried arrival")
 	GameState.set_outfit_from_wardrobe("formal")
-	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_extra_frames.tres"), "Cafe SitSprite updates dynamically to formal outfit")
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_formal_messy_extra_frames.tres"), "Cafe SitSprite updates dynamically to formal messy outfit")
+	GameState.set_flag("s4_arrived_clean", true)
+	cafe_s4.call("_apply_messy_appearance", false)
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_extra_frames.tres"), "Cafe SitSprite uses clean formal extra frames when neat")
+	GameState.set_outfit_from_wardrobe("casual")
+	_assert_true(cafe_sit_casual != null and cafe_sit_casual.sprite_frames.resource_path.ends_with("protagonist_casual_extra_frames.tres"), "Cafe SitSprite uses clean casual extra frames when neat")
+	GameState.set_flag("s4_arrived_clean", false)
+	cafe_s4.call("_apply_messy_appearance", true)
 
 	var tray_hits: Array[int] = [0]
 	var tray_done: Array[bool] = [false]
@@ -3194,4 +3224,258 @@ func _test_beta_economy_and_minigames() -> void:
 	_assert_true(cafe_src_end.contains("SaveManager.open_credits()"), "Stage 5 ending transitions immediately into CreditsScreen")
 
 	_assert_true(DialogueManager.validate_all_dialogues().is_empty(), "All merged + free-roam dialogues pass full localization validation")
+	_reset_all()
+
+func _test_sfx_library_and_playback() -> void:
+	_reset_all()
+	_assert_true(AudioManager != null, "AudioManager autoload is present for SFX check")
+	if AudioManager == null:
+		return
+
+	var lib: Dictionary = AudioManager.get("SFX_LIBRARY") as Dictionary
+	_assert_true(not lib.is_empty(), "AudioManager defines SFX_LIBRARY")
+	for sfx_id: String in lib.keys():
+		var paths: Array = lib[sfx_id] as Array
+		_assert_true(not paths.is_empty(), "SFX category '%s' has at least one clip" % sfx_id)
+		for p: Variant in paths:
+			var spath: String = String(p)
+			_assert_true(ResourceLoader.exists(spath), "SFX resource exists: %s" % spath)
+
+	var walk_path: String = String(AudioManager.get("WALK_SFX_PATH"))
+	_assert_true(ResourceLoader.exists(walk_path), "Walk loop SFX resource exists: %s" % walk_path)
+	var typing_paths: Dictionary = AudioManager.get("TYPING_LOOP_PATHS") as Dictionary
+	for k: String in typing_paths.keys():
+		var tpath: String = String(typing_paths[k])
+		_assert_true(ResourceLoader.exists(tpath), "Typing SFX resource exists (%s): %s" % [k, tpath])
+
+	_assert_true(AudioManager.play_sfx_id("attack_swing"), "play_sfx_id('attack_swing') succeeds")
+	_assert_true(AudioManager.play_sfx_id("puzzle_ok"), "play_sfx_id('puzzle_ok') succeeds")
+	_assert_true(AudioManager.play_sfx_id("ui_click"), "play_sfx_id('ui_click') succeeds")
+	_assert_true(not AudioManager.play_sfx_id("nonexistent_sfx_id"), "play_sfx_id rejects unknown ID cleanly")
+
+	AudioManager.set_footsteps_active(true, false)
+	AudioManager.set_footsteps_active(true, true)
+	AudioManager.set_footsteps_active(false)
+	AudioManager.set_typing_loop_active(true, "typewriter")
+	AudioManager.play_typing_key_burst()
+	AudioManager.stop_looping_sfx()
+
+func _test_control_tutorial_quests() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# Verify all 6 control-teaching quests are registered in QuestManager's catalog.
+	for tid: String in [
+		"tut_basic_controls",
+		"tut_phone_bag",
+		"tut_skill_run",
+		"tut_skill_combat",
+		"tut_decoy_coin",
+		"tut_skill_focus",
+	]:
+		_assert_true(QuestManager.get_quest_data(tid) != null, "Tutorial quest exists in catalog: " + tid)
+
+	# Verify starting Prolog spawns tut_basic_controls alongside prolog_0_ganti_baju without stealing focus,
+	# and verify QuestHUD no longer contains the bottom ControlsHint bar.
+	var kos_pack: PackedScene = load("res://node_2d.tscn") as PackedScene
+	var kos_inst: Node2D = kos_pack.instantiate() as Node2D
+	add_child(kos_inst)
+	for _i: int in range(45):
+		await get_tree().process_frame
+		if QuestManager.is_quest_active("tut_basic_controls"):
+			break
+	var hud: QuestHUD = kos_inst.get_node_or_null("QuestHUD") as QuestHUD
+	_assert_true(hud != null and hud.get_node_or_null("Root/ControlsHint") == null, "QuestHUD removes bottom ControlsHint bar")
+	_assert_true(QuestManager.is_quest_active("prolog_0_ganti_baju"), "Prolog starts main outfit quest")
+	_assert_true(QuestManager.is_quest_active("tut_basic_controls"), "Prolog starts tut_basic_controls quest")
+	var focused_q: QuestProgress = QuestManager.get_focused_quest()
+	_assert_true(focused_q != null and focused_q.quest.id == "prolog_0_ganti_baju", "Tutorial quest does not steal focus from main story quest")
+
+	# Verify Prolog attaches pulsing TutorialAreaHighlight to destination interactables and triggers destination camera flags.
+	var kos_lemari: Interactable = kos_inst.get_node_or_null("Lemari") as Interactable
+	var kos_kunci: Interactable = kos_inst.get_node_or_null("KunciKost") as Interactable
+	var kos_pintu: RoomExitDoor = kos_inst.get_node_or_null("PintuKamar") as RoomExitDoor
+	var kos_player: Node2D = kos_inst.get_node_or_null("CharacterBody2D") as Node2D
+	var kos_cam: Camera2D = kos_inst.get_node_or_null("CharacterBody2D/Camera2D") as Camera2D
+	_assert_true(Director.has_tutorial_highlight(kos_lemari), "Prolog start highlights Lemari interaction zone")
+	_assert_true(bool(GameState.get_flag("tut_cam_lemari_done", false)), "Prolog start triggers camera shift toward Lemari")
+	if kos_lemari != null and kos_player != null:
+		kos_lemari.interact(kos_player)
+	_assert_true(not Director.has_tutorial_highlight(kos_lemari), "Interacting with Lemari clears Lemari tutorial highlight")
+	_assert_true(Director.has_tutorial_highlight(kos_kunci), "Outfit change highlights KunciKost interaction zone")
+	_assert_true(bool(GameState.get_flag("tut_cam_kunci_done", false)), "Outfit change shifts camera toward KunciKost")
+	if kos_kunci != null and kos_player != null:
+		kos_kunci.interact(kos_player)
+	await get_tree().process_frame
+	_assert_true(Director.has_tutorial_highlight(kos_pintu), "Collecting KunciKost highlights PintuKamar destination")
+	_assert_true(bool(GameState.get_flag("tut_cam_pintu_done", false)), "Collecting KunciKost shifts camera toward PintuKamar")
+
+	Director.cancel_tutorial_camera_pan(kos_cam)
+	kos_inst.queue_free()
+	await get_tree().process_frame
+
+	# Verify Director.pan_camera_to_destination shifts Camera2D to destination then returns to player.
+	var cam_host: Node2D = Node2D.new()
+	cam_host.position = Vector2(220.0, 210.0)
+	add_child(cam_host)
+	var pan_cam: Camera2D = Camera2D.new()
+	pan_cam.limit_left = 0
+	pan_cam.limit_top = 0
+	pan_cam.limit_right = 1280
+	pan_cam.limit_bottom = 640
+	cam_host.add_child(pan_cam)
+	await get_tree().process_frame
+	var dest_target: Vector2 = Vector2(520.0, 260.0)
+	var expected_dest: Vector2 = Director.get_clamped_camera_pos(pan_cam, dest_target, Vector2(1.5, 1.5))
+	Director.pan_camera_to_destination(pan_cam, dest_target, cam_host, Vector2(1.5, 1.5), 0.05, 0.35, 0.05, false)
+	await get_tree().create_timer(0.18).timeout
+	_assert_true(
+		pan_cam.top_level and pan_cam.global_position.distance_to(expected_dest) < 2.0 and pan_cam.global_position.distance_to(cam_host.global_position) > 100.0,
+		"pan_camera_to_destination shifts camera onto destination (top_level=%s, pos=%s, expected=%s, zoom=%s)" % [str(pan_cam.top_level), str(pan_cam.global_position), str(expected_dest), str(pan_cam.zoom)]
+	)
+	await get_tree().create_timer(0.42).timeout
+	_assert_true(
+		not pan_cam.top_level and pan_cam.zoom == Vector2.ONE,
+		"pan_camera_to_destination restores camera follow after hold (top_level=%s, zoom=%s)" % [str(pan_cam.top_level), str(pan_cam.zoom)]
+	)
+	cam_host.queue_free()
+	await get_tree().process_frame
+
+	# Completing basic move + interact completes tut_basic_controls, sets flag, and chains to tut_phone_bag.
+	_assert_true(QuestManager.notify_control_used("ctrl_move"), "ctrl_move progresses tut_basic_controls")
+	_assert_true(QuestManager.notify_control_used("ctrl_interact"), "ctrl_interact completes tut_basic_controls")
+	_assert_true(QuestManager.is_quest_completed("tut_basic_controls"), "tut_basic_controls marks completed")
+	_assert_true(QuestManager.is_tutorial_done("tut_basic_controls"), "tut_done_tut_basic_controls flag is recorded")
+	_assert_true(not QuestManager.start_tutorial_quest("tut_basic_controls"), "Completed tutorial quest does not restart")
+	_assert_true(QuestManager.is_quest_active("tut_phone_bag"), "tut_basic_controls chains into tut_phone_bag")
+
+	# Opening PhoneMenu completes tut_phone_bag.
+	if PhoneMenu != null:
+		var prev_scene: Node = get_tree().current_scene
+		PhoneMenu.open_phone("bonds")
+		PhoneMenu.close_phone()
+		if prev_scene == null:
+			GameState.menu_active = false
+	_assert_true(QuestManager.is_quest_completed("tut_phone_bag"), "Opening PhoneMenu completes tut_phone_bag")
+	_assert_true(QuestManager.is_tutorial_done("tut_phone_bag"), "tut_done_tut_phone_bag flag is recorded")
+
+	# Unlocking run -> tut_skill_run -> ctrl_run completes it.
+	_assert_true(QuestManager.start_tutorial_quest("tut_skill_run"), "tut_skill_run starts cleanly")
+	_assert_true(QuestManager.notify_control_used("ctrl_run"), "ctrl_run completes tut_skill_run")
+	_assert_true(QuestManager.is_quest_completed("tut_skill_run"), "tut_skill_run marks completed")
+
+	# Combat unlock -> tut_skill_combat -> ctrl_attack + ctrl_dash completes it.
+	_assert_true(QuestManager.start_tutorial_quest("tut_skill_combat"), "tut_skill_combat starts cleanly")
+	_assert_true(QuestManager.notify_control_used("ctrl_attack"), "ctrl_attack progresses tut_skill_combat")
+	_assert_true(QuestManager.is_quest_active("tut_skill_combat"), "tut_skill_combat stays active until dash is also tried")
+	_assert_true(QuestManager.notify_control_used("ctrl_dash"), "ctrl_dash completes tut_skill_combat")
+	_assert_true(QuestManager.is_quest_completed("tut_skill_combat"), "tut_skill_combat marks completed")
+
+	# Receiving koin_pancing auto-starts tut_decoy_coin -> ctrl_coin completes it.
+	GameState.add_item("koin_pancing", 1)
+	_assert_true(QuestManager.is_quest_active("tut_decoy_coin"), "Adding koin_pancing starts tut_decoy_coin")
+	_assert_true(QuestManager.notify_control_used("ctrl_coin"), "ctrl_coin completes tut_decoy_coin")
+	_assert_true(QuestManager.is_quest_completed("tut_decoy_coin"), "tut_decoy_coin marks completed")
+
+	# Unlocking hyper_focus -> tut_skill_focus -> activating skill completes it.
+	GameState.unlock_skill("hyper_focus")
+	_assert_true(QuestManager.start_tutorial_quest("tut_skill_focus"), "tut_skill_focus starts cleanly")
+	_assert_true(SkillManager.activate_skill("hyper_focus"), "Hyper-Focus skill activates cleanly")
+	_assert_true(QuestManager.is_quest_completed("tut_skill_focus"), "Activating hyper_focus completes tut_skill_focus")
+
+	_reset_all()
+
+func _test_park_street_visual_polish() -> void:
+	_reset_all()
+	Director.busy = false
+
+	# 1. Verify PassingNPC variants 0..6 produce valid in-bounds SpriteFrames.
+	for v: int in range(7):
+		var vsf: SpriteFrames = PassingNPC.get_variant_frames(v)
+		_assert_true(vsf != null and vsf.has_animation(&"idle") and vsf.has_animation(&"walk"), "PassingNPC variant %d builds idle and walk animations" % v)
+		if vsf != null:
+			for aname: StringName in [&"idle", &"walk"]:
+				for i: int in range(vsf.get_frame_count(aname)):
+					var at: AtlasTexture = vsf.get_frame_texture(aname, i) as AtlasTexture
+					_assert_true(at != null and at.atlas != null, "PassingNPC variant %d %s[%d] has AtlasTexture" % [v, String(aname), i])
+					if at != null and at.atlas != null:
+						var sz: Vector2 = at.atlas.get_size()
+						var r: Rect2 = at.region
+						_assert_true(
+							r.position.x >= 0.0 and r.position.y >= 0.0 and (r.position.x + r.size.x) <= sz.x and (r.position.y + r.size.y) <= sz.y,
+							"PassingNPC variant %d %s[%d] region fits inside atlas" % [v, String(aname), i]
+						)
+
+	# 2. Verify Park bench sit alignment, reduced NewspaperProp proportion, and diverse park walkers.
+	GameState.set_flag("beta_free_roam", true)
+	var park_sc: Node2D = (load("res://levels/stage_1/park_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(park_sc)
+	await get_tree().process_frame
+	Director.busy = false
+
+	var sit_spr: AnimatedSprite2D = park_sc.get_node_or_null("CharacterBody2D/SitSprite") as AnimatedSprite2D
+	var paper_prop: Sprite2D = park_sc.get_node_or_null("CharacterBody2D/SitSprite/NewspaperProp") as Sprite2D
+	_assert_true(sit_spr != null and sit_spr.position.y <= -38.0, "Park SitSprite raised to rest cleanly on bench seat")
+	_assert_true(paper_prop != null and paper_prop.scale.x <= 0.75 and paper_prop.scale.y <= 0.75, "Park NewspaperProp reduced to natural proportion")
+
+	var fr_laura: Node2D = park_sc.get_node_or_null("FreeRoamLaura") as Node2D
+	var fr_rina: Node2D = park_sc.get_node_or_null("FreeRoamRina") as Node2D
+	_assert_true(fr_laura != null and fr_laura.position.x >= 500.0, "FreeRoamLaura aligned over ParkBench3")
+	_assert_true(fr_rina != null and fr_rina.position.x <= 140.0, "FreeRoamRina aligned over ParkBench1")
+	if fr_laura != null:
+		var l_spr: AnimatedSprite2D = fr_laura.get_child(0) as AnimatedSprite2D
+		_assert_true(l_spr != null and l_spr.position.y <= -54.0, "FreeRoamLaura sit sprite raised onto bench seat")
+	if fr_rina != null:
+		var r_spr: AnimatedSprite2D = fr_rina.get_child(0) as AnimatedSprite2D
+		_assert_true(r_spr != null and r_spr.position.y <= -54.0, "FreeRoamRina sit sprite raised onto bench seat")
+
+	var park_appearances: Dictionary = {}
+	var park_passers: Node = park_sc.get_node_or_null("PassingNPCs")
+	if park_passers != null:
+		for child: Node in park_passers.get_children():
+			var pnpc: PassingNPC = child as PassingNPC
+			if pnpc != null and pnpc.anim != null and pnpc.anim.sprite_frames != null:
+				var at: AtlasTexture = pnpc.anim.sprite_frames.get_frame_texture(&"idle", 0) as AtlasTexture
+				if at != null and at.atlas != null:
+					park_appearances[at.atlas.resource_path + "|" + str(at.region)] = true
+	_assert_true(park_appearances.size() >= 3, "ParkScene PassingNPCs display at least 3 distinct NPC appearances")
+	park_sc.queue_free()
+	await get_tree().process_frame
+
+	# 3. Verify Street FreeRoamDimas uses standing idle_male sprite and Street PassingNPCs use all 3 civilian rows + extras.
+	var street_sc: Node2D = (load("res://levels/stage_1/street_scene.tscn") as PackedScene).instantiate() as Node2D
+	add_child(street_sc)
+	await get_tree().process_frame
+	Director.busy = false
+
+	var fr_dimas: Node2D = street_sc.get_node_or_null("FreeRoamDimas") as Node2D
+	_assert_true(fr_dimas != null, "StreetScene creates FreeRoamDimas in free roam")
+	if fr_dimas != null:
+		var has_bench_poly: bool = false
+		var dimas_anim: AnimatedSprite2D = null
+		for ch: Node in fr_dimas.get_children():
+			if ch is Polygon2D:
+				has_bench_poly = true
+			elif ch is AnimatedSprite2D:
+				dimas_anim = ch as AnimatedSprite2D
+		_assert_true(not has_bench_poly, "FreeRoamDimas removes placeholder sitting bench polygon")
+		_assert_true(dimas_anim != null and dimas_anim.animation == &"idle_male", "FreeRoamDimas uses standing idle_male sprite")
+
+	var street_appearances: Dictionary = {}
+	var civ_rows: Dictionary = {}
+	var street_passers: Node = street_sc.get_node_or_null("PassingNPCs")
+	if street_passers != null:
+		for child: Node in street_passers.get_children():
+			var pnpc: PassingNPC = child as PassingNPC
+			if pnpc != null and pnpc.anim != null and pnpc.anim.sprite_frames != null:
+				var at: AtlasTexture = pnpc.anim.sprite_frames.get_frame_texture(&"idle", 0) as AtlasTexture
+				if at != null and at.atlas != null:
+					street_appearances[at.atlas.resource_path + "|" + str(at.region)] = true
+					if at.atlas.resource_path.ends_with("npc_street_pedestrians.png"):
+						civ_rows[int(at.region.position.y)] = true
+	_assert_true(civ_rows.size() == 3, "StreetScene PassingNPCs use all 3 rows of npc_street_pedestrians.png")
+	_assert_true(street_appearances.size() >= 6, "StreetScene PassingNPCs populate town with diverse NPC sprites")
+	street_sc.queue_free()
+	await get_tree().process_frame
+
 	_reset_all()

@@ -7,6 +7,92 @@ signal settings_changed()
 const DEFAULT_SETTINGS_PATH: String = "user://settings.cfg"
 const BASE_BGM_HEADROOM_DB: float = -6.0
 const BASE_SFX_HEADROOM_DB: float = -4.0
+const SFX_POOL_SIZE: int = 8
+const WALK_SFX_PATH: String = "res://assets/audio/sfx/walk/u_3x9ga8wevj-walking-sound-effect-272246.mp3"
+const TYPING_LOOP_PATHS: Dictionary = {
+	"typewriter": "res://assets/audio/sfx/typing/mixkit-old-typewriter-typing-1372.wav",
+	"keyboard": "res://assets/audio/sfx/typing/mixkit-keyboard-slow-typing-1391.wav",
+}
+const SFX_LIBRARY: Dictionary = {
+	"attack_swing": [
+		"res://assets/audio/sfx/attack/mixkit-sword-slash-swoosh-1476.mp3",
+		"res://assets/audio/sfx/attack/daviddumaisaudio-sword-slash-and-swing-185432.mp3",
+		"res://assets/audio/sfx/attack/freesound_community-slashkut-108175.mp3",
+	],
+	"enemy_attack": [
+		"res://assets/audio/sfx/attack/freesound_community-sword-sound-2-36274.mp3",
+		"res://assets/audio/sfx/attack/yodguard-spider-attack-1-482542.mp3",
+	],
+	"hit_impact": [
+		"res://assets/audio/sfx/hit/mixkit-impact-of-a-blow-2150.wav",
+		"res://assets/audio/sfx/hit/mixkit-impact-of-a-strong-punch-2155.mp3",
+		"res://assets/audio/sfx/hit/mixkit-hitting-the-ball-on-the-ground-2083.wav",
+	],
+	"player_hurt": [
+		"res://assets/audio/sfx/hit/mixkit-impact-of-a-strong-punch-2155.mp3",
+		"res://assets/audio/sfx/hit/mixkit-impact-of-a-blow-2150.wav",
+	],
+	"dash": [
+		"res://assets/audio/sfx/jump/lumora_studios-pixel-jump-319167.mp3",
+		"res://assets/audio/sfx/jump/vadim_makes_sound-retro-arcade-player-jump-622945.mp3",
+	],
+	"interact": [
+		"res://assets/audio/sfx/card/card-place-1.ogg",
+		"res://assets/audio/sfx/card/card-place-2.ogg",
+	],
+	"pickup": [
+		"res://assets/audio/sfx/puzzle/freesound_community-puzzle-pieces-2-89249.mp3",
+	],
+	"puzzle_ok": [
+		"res://assets/audio/sfx/puzzle/freesound_community-puzzle-pieces-2-89249.mp3",
+	],
+	"puzzle_error": [
+		"res://assets/audio/sfx/puzzle/freesound_community-puzzle-error-47187.mp3",
+	],
+	"card_slide": [
+		"res://assets/audio/sfx/card/card-slide-1.ogg",
+		"res://assets/audio/sfx/card/card-slide-2.ogg",
+		"res://assets/audio/sfx/card/card-slide-3.ogg",
+		"res://assets/audio/sfx/card/card-slide-4.ogg",
+		"res://assets/audio/sfx/card/card-slide-5.ogg",
+		"res://assets/audio/sfx/card/card-slide-6.ogg",
+	],
+	"card_place": [
+		"res://assets/audio/sfx/card/card-place-1.ogg",
+		"res://assets/audio/sfx/card/card-place-2.ogg",
+		"res://assets/audio/sfx/card/card-place-3.ogg",
+		"res://assets/audio/sfx/card/card-place-4.ogg",
+	],
+	"card_shuffle": [
+		"res://assets/audio/sfx/card/card-shuffle.ogg",
+		"res://assets/audio/sfx/card/card-fan-1.ogg",
+	],
+	"coin_lay": [
+		"res://assets/audio/sfx/card/chip-lay-1.ogg",
+		"res://assets/audio/sfx/card/chip-lay-2.ogg",
+		"res://assets/audio/sfx/card/chip-lay-3.ogg",
+		"res://assets/audio/sfx/card/chips-handle-1.ogg",
+		"res://assets/audio/sfx/card/chips-handle-2.ogg",
+		"res://assets/audio/sfx/card/chips-handle-3.ogg",
+	],
+	"coin_stack": [
+		"res://assets/audio/sfx/card/chips-stack-1.ogg",
+		"res://assets/audio/sfx/card/chips-stack-2.ogg",
+		"res://assets/audio/sfx/card/chips-stack-3.ogg",
+	],
+	"ui_click": [
+		"res://assets/audio/sfx/card/card-place-2.ogg",
+		"res://assets/audio/sfx/card/card-place-3.ogg",
+	],
+}
+const DEFAULT_MAX_DURATIONS: Dictionary = {
+	"pickup": 0.65,
+	"puzzle_ok": 0.65,
+	"attack_swing": 0.75,
+	"enemy_attack": 0.85,
+	"hit_impact": 0.75,
+	"player_hurt": 0.85,
+}
 
 const DEFAULT_PLAYLIST: Array[String] = [
 	"res://assets/audio/bgm_daily_01.wav",
@@ -30,6 +116,16 @@ var fullscreen: bool = false
 
 var _bgm_player: AudioStreamPlayer = null
 var _sfx_player: AudioStreamPlayer = null
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_stop_timers: Array[float] = []
+var _sfx_pool_cursor: int = 0
+var _sfx_cache: Dictionary = {}
+var _sfx_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _footstep_player: AudioStreamPlayer = null
+var _footsteps_active: bool = false
+var _typing_player: AudioStreamPlayer = null
+var _typing_active: bool = false
+var _typing_style: String = "typewriter"
 var _ui_chime_stream: AudioStreamWAV = null
 var _current_bgm_path: String = ""
 var _playlist_index: int = 0
@@ -38,6 +134,7 @@ var _should_loop: bool = true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_sfx_rng.randomize()
 	if bgm_playlist.is_empty():
 		bgm_playlist = DEFAULT_PLAYLIST.duplicate()
 
@@ -47,24 +144,59 @@ func _ready() -> void:
 	_bgm_player.finished.connect(_on_bgm_finished)
 	add_child(_bgm_player)
 
-	_sfx_player = AudioStreamPlayer.new()
-	_sfx_player.name = "SfxPlayer"
-	_sfx_player.bus = &"Master"
-	add_child(_sfx_player)
+	_sfx_pool.clear()
+	_sfx_stop_timers.clear()
+	for i: int in range(SFX_POOL_SIZE):
+		var sp: AudioStreamPlayer = AudioStreamPlayer.new()
+		sp.name = "SfxPlayer" if i == 0 else ("SfxPool_%d" % i)
+		sp.bus = &"Master"
+		add_child(sp)
+		_sfx_pool.append(sp)
+		_sfx_stop_timers.append(0.0)
+	_sfx_player = _sfx_pool[0]
+
+	_footstep_player = AudioStreamPlayer.new()
+	_footstep_player.name = "FootstepPlayer"
+	_footstep_player.bus = &"Master"
+	_footstep_player.finished.connect(_on_footstep_finished)
+	add_child(_footstep_player)
+
+	_typing_player = AudioStreamPlayer.new()
+	_typing_player.name = "TypingLoopPlayer"
+	_typing_player.bus = &"Master"
+	_typing_player.finished.connect(_on_typing_finished)
+	add_child(_typing_player)
 
 	load_settings()
 
 	if autoplay_bgm:
 		start_playlist(0)
 
+func _process(delta: float) -> void:
+	for i: int in range(_sfx_stop_timers.size()):
+		if _sfx_stop_timers[i] > 0.0:
+			_sfx_stop_timers[i] = maxf(0.0, _sfx_stop_timers[i] - delta)
+			if _sfx_stop_timers[i] <= 0.0 and i < _sfx_pool.size() and _sfx_pool[i] != null:
+				_sfx_pool[i].stop()
+
 func _exit_tree() -> void:
 	_should_loop = false
+	stop_looping_sfx()
 	if _bgm_player != null:
 		_bgm_player.stop()
 		_bgm_player.stream = null
-	if _sfx_player != null:
-		_sfx_player.stop()
-		_sfx_player.stream = null
+	for i: int in range(_sfx_pool.size()):
+		if _sfx_pool[i] != null:
+			_sfx_pool[i].stop()
+			_sfx_pool[i].stream = null
+	_sfx_pool.clear()
+	_sfx_stop_timers.clear()
+	_sfx_player = null
+	if _footstep_player != null:
+		_footstep_player.stream = null
+	if _typing_player != null:
+		_typing_player.stream = null
+	_sfx_cache.clear()
 	_ui_chime_stream = null
 
 func start_playlist(start_index: int = 0) -> bool:
@@ -184,12 +316,99 @@ func set_fullscreen(enabled: bool, persist: bool = true) -> void:
 func is_fullscreen() -> bool:
 	return fullscreen
 
-func play_sfx(stream: AudioStream, volume_offset_db: float = 0.0) -> void:
-	if stream == null or _sfx_player == null or muted or sfx_volume <= 0.001:
+func play_sfx(stream: AudioStream, volume_offset_db: float = 0.0, pitch_scale: float = 1.0, from_pos: float = 0.0, max_duration: float = 0.0) -> void:
+	if stream == null or _sfx_pool.is_empty() or muted or sfx_volume <= 0.001:
 		return
-	_sfx_player.stream = stream
-	_sfx_player.volume_db = clampf(BASE_SFX_HEADROOM_DB + linear_to_db(sfx_volume) + volume_offset_db, -80.0, 6.0)
-	_sfx_player.play()
+	var slot_idx: int = _acquire_sfx_slot()
+	var player: AudioStreamPlayer = _sfx_pool[slot_idx]
+	if player == null:
+		return
+	player.stop()
+	player.stream = stream
+	player.volume_db = _compute_sfx_db(volume_offset_db)
+	player.pitch_scale = clampf(pitch_scale, 0.5, 2.0)
+	_sfx_stop_timers[slot_idx] = maxf(0.0, max_duration)
+	player.play(maxf(0.0, from_pos))
+
+func play_sfx_id(sfx_id: String, volume_offset_db: float = 0.0, pitch_jitter: float = 0.0, from_pos: float = 0.0, max_duration: float = 0.0) -> bool:
+	if not SFX_LIBRARY.has(sfx_id):
+		return false
+	var candidates: Array = SFX_LIBRARY[sfx_id] as Array
+	if candidates.is_empty():
+		return false
+	var chosen_path: String = String(candidates[_sfx_rng.randi_range(0, candidates.size() - 1)])
+	var stream: AudioStream = _load_cached_sfx(chosen_path)
+	if stream == null:
+		return false
+	var effective_max_dur: float = max_duration
+	if effective_max_dur <= 0.0 and DEFAULT_MAX_DURATIONS.has(sfx_id):
+		effective_max_dur = float(DEFAULT_MAX_DURATIONS[sfx_id])
+	var pitch: float = 1.0
+	if pitch_jitter > 0.0:
+		pitch = clampf(1.0 + _sfx_rng.randf_range(-pitch_jitter, pitch_jitter), 0.7, 1.5)
+	play_sfx(stream, volume_offset_db, pitch, from_pos, effective_max_dur)
+	return true
+
+func set_footsteps_active(active: bool, running: bool = false) -> void:
+	var can_play: bool = active and not muted and sfx_volume > 0.001
+	if not can_play:
+		_footsteps_active = false
+		if _footstep_player != null and _footstep_player.playing:
+			_footstep_player.stop()
+		return
+	_footsteps_active = true
+	if _footstep_player == null:
+		return
+	if _footstep_player.stream == null:
+		_footstep_player.stream = _load_cached_sfx(WALK_SFX_PATH)
+	if _footstep_player.stream == null:
+		return
+	_footstep_player.volume_db = _compute_sfx_db(-10.0)
+	_footstep_player.pitch_scale = 1.32 if running else 1.0
+	if not _footstep_player.playing:
+		_footstep_player.play(0.0)
+
+func set_typing_loop_active(active: bool, style: String = "typewriter") -> void:
+	var can_play: bool = active and not muted and sfx_volume > 0.001
+	if not can_play:
+		_typing_active = false
+		if _typing_player != null and _typing_player.playing:
+			_typing_player.stop()
+		return
+	var resolved_style: String = style if TYPING_LOOP_PATHS.has(style) else "typewriter"
+	var style_changed: bool = _typing_style != resolved_style
+	_typing_style = resolved_style
+	_typing_active = true
+	if _typing_player == null:
+		return
+	if style_changed or _typing_player.stream == null:
+		_typing_player.stream = _load_cached_sfx(String(TYPING_LOOP_PATHS[_typing_style]))
+	if _typing_player.stream == null:
+		return
+	_typing_player.volume_db = _compute_sfx_db(-14.0)
+	if style_changed or not _typing_player.playing:
+		_typing_player.play(_sfx_rng.randf_range(0.0, 18.0))
+
+func play_typing_key_burst() -> void:
+	var kb_path: String = String(TYPING_LOOP_PATHS.get("keyboard", ""))
+	var stream: AudioStream = _load_cached_sfx(kb_path)
+	if stream == null:
+		return
+	var offset: float = _sfx_rng.randf_range(0.5, 18.0)
+	play_sfx(stream, -6.0, _sfx_rng.randf_range(0.95, 1.08), offset, 0.13)
+
+func stop_looping_sfx() -> void:
+	_footsteps_active = false
+	_typing_active = false
+	if _footstep_player != null:
+		_footstep_player.stop()
+	if _typing_player != null:
+		_typing_player.stop()
+
+func get_sfx_paths(sfx_id: String) -> Array:
+	if not SFX_LIBRARY.has(sfx_id):
+		return []
+	return (SFX_LIBRARY[sfx_id] as Array).duplicate()
 
 func play_ui_test_chime() -> void:
 	if _ui_chime_stream == null:
@@ -260,8 +479,55 @@ func _apply_audio_settings() -> void:
 	var target_bgm_db: float = -80.0 if bgm_volume <= 0.001 else clampf(BASE_BGM_HEADROOM_DB + linear_to_db(bgm_volume), -80.0, 6.0)
 	set_bgm_volume_db(target_bgm_db)
 
-	if _sfx_player != null:
-		_sfx_player.volume_db = -80.0 if sfx_volume <= 0.001 else clampf(BASE_SFX_HEADROOM_DB + linear_to_db(sfx_volume), -80.0, 6.0)
+	var target_sfx_db: float = -80.0 if sfx_volume <= 0.001 else clampf(BASE_SFX_HEADROOM_DB + linear_to_db(sfx_volume), -80.0, 6.0)
+	for sp: AudioStreamPlayer in _sfx_pool:
+		if sp != null:
+			sp.volume_db = target_sfx_db
+	if muted or sfx_volume <= 0.001:
+		stop_looping_sfx()
+	else:
+		if _footstep_player != null:
+			_footstep_player.volume_db = _compute_sfx_db(-10.0)
+		if _typing_player != null:
+			_typing_player.volume_db = _compute_sfx_db(-14.0)
+
+func _compute_sfx_db(volume_offset_db: float = 0.0) -> float:
+	if muted or sfx_volume <= 0.001:
+		return -80.0
+	return clampf(BASE_SFX_HEADROOM_DB + linear_to_db(sfx_volume) + volume_offset_db, -80.0, 6.0)
+
+func _acquire_sfx_slot() -> int:
+	if _sfx_pool.is_empty():
+		return 0
+	for i: int in range(_sfx_pool.size()):
+		if _sfx_pool[i] != null and not _sfx_pool[i].playing:
+			return i
+	var chosen: int = _sfx_pool_cursor % _sfx_pool.size()
+	_sfx_pool_cursor = (_sfx_pool_cursor + 1) % _sfx_pool.size()
+	return chosen
+
+func _load_cached_sfx(path: String) -> AudioStream:
+	if path.is_empty():
+		return null
+	if _sfx_cache.has(path):
+		return _sfx_cache[path] as AudioStream
+	if not ResourceLoader.exists(path):
+		push_warning("AudioManager: SFX resource not found at '%s'" % path)
+		return null
+	var stream: AudioStream = load(path) as AudioStream
+	if stream == null:
+		push_warning("AudioManager: Failed to load SFX at '%s'" % path)
+		return null
+	_sfx_cache[path] = stream
+	return stream
+
+func _on_footstep_finished() -> void:
+	if _footsteps_active and not muted and sfx_volume > 0.001 and _footstep_player != null and _footstep_player.stream != null:
+		_footstep_player.play(0.0)
+
+func _on_typing_finished() -> void:
+	if _typing_active and not muted and sfx_volume > 0.001 and _typing_player != null and _typing_player.stream != null:
+		_typing_player.play(0.0)
 
 func _apply_display_settings() -> void:
 	if DisplayServer.get_name() == "headless":

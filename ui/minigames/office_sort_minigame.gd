@@ -184,6 +184,8 @@ func open_sort_minigame(config: Dictionary) -> void:
 	if GameState != null:
 		GameState.minigame_active = true
 
+	if AudioManager != null:
+		AudioManager.play_sfx_id("card_shuffle", -3.0, 0.04)
 	_next_card = _pick_card_for_mode(_mode)
 	_deal_next_card()
 	_set_feedback("Gunakan [A / S / D] atau klik kotak yang cocok!", Color(0.2, 0.25, 0.35, 1.0))
@@ -204,6 +206,8 @@ func submit_bin(bin_id: String) -> bool:
 	if bin_id == expected_bin:
 		_combo += 1
 		_sorted_count += 1
+		if AudioManager != null:
+			AudioManager.play_sfx_id("card_place", -2.0, 0.06)
 		var card_snapshot: Dictionary = _current_card.duplicate(true)
 		if _bonus_per_card > 0:
 			var mult: float = GameState.get_payout_multiplier("office") if GameState != null else 1.0
@@ -217,6 +221,8 @@ func submit_bin(bin_id: String) -> bool:
 		card_sorted.emit(card_snapshot, _combo)
 
 		if done:
+			if AudioManager != null:
+				AudioManager.play_sfx_id("puzzle_ok", -2.0, 0.0)
 			var payout: int = _total_bonus_earned
 			if GameState != null:
 				if payout > 0:
@@ -246,11 +252,15 @@ func submit_bin(bin_id: String) -> bool:
 
 	_combo = 0
 	_input_guard = 0.18
+	if AudioManager != null:
+		AudioManager.play_sfx_id("puzzle_error", -2.0, 0.04)
 	_set_feedback("Salah kategori! Perhatikan label dokumennya.", Color(0.68, 0.14, 0.14, 1.0))
 	_refresh_labels()
 	return false
 
 func _deal_next_card() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx_id("card_slide", -3.0, 0.06)
 	_current_card = _next_card.duplicate(true)
 	_next_card = _pick_card_for_mode(_mode)
 	var mult: float = GameState.get_minigame_time_multiplier() if GameState != null else 1.0

@@ -73,6 +73,8 @@ func _ready() -> void:
 		kasur.interacted.connect(_on_bed_interacted)
 	if not QuestManager.quest_completed.is_connected(_on_quest_completed):
 		QuestManager.quest_completed.connect(_on_quest_completed)
+	if not QuestManager.quests_changed.is_connected(_on_quests_changed_tutorial_guides):
+		QuestManager.quests_changed.connect(_on_quests_changed_tutorial_guides)
 	if not GameState.outfit_changed.is_connected(_on_outfit_changed):
 		GameState.outfit_changed.connect(_on_outfit_changed)
 	if not GameState.room_upgrade_purchased.is_connected(_on_room_upgrade_purchased):
@@ -149,7 +151,7 @@ func _ready() -> void:
 
 	if is_first_opening:
 		GameState.set_flag("intro_camera_done", true)
-		if camera != null:
+		if camera != null and bool(GameState.get_flag("tut_cam_lemari_done", false)):
 			Director.reset_camera(camera, player, 1.15)
 
 	if not is_stage1 and not is_stage2 and not is_stage3 and not is_stage4 and not is_stage5 and Director.debug_replay_cutscenes and intro_lines.size() > 0:
@@ -271,12 +273,133 @@ func _handle_room_entry_story() -> void:
 		return
 
 	if QuestManager.is_quest_active("prolog_3_ambil_dokumen"):
+		_refresh_tutorial_guides(true)
 		return
 
 	if not QuestManager.is_quest_completed(outfit_quest_id) and not QuestManager.is_quest_completed(initial_quest_id) and not QuestManager.is_quest_active(initial_quest_id):
 		QuestManager.start_quest_if_not_started(outfit_quest_id)
+		QuestManager.start_tutorial_quest("tut_basic_controls")
 	elif not QuestManager.is_quest_completed(initial_quest_id):
 		QuestManager.start_quest_if_not_started(initial_quest_id)
+	_refresh_tutorial_guides(true)
+
+func _on_quests_changed_tutorial_guides() -> void:
+	_refresh_tutorial_guides(true)
+
+func _refresh_tutorial_guides(allow_camera_pan: bool = true) -> void:
+	if not is_inside_tree():
+		return
+	var candidates: Array = [lemari, kunci_kost, pintu_kamar, berkas_lamaran, kasur]
+	if (
+		GameState.is_stage_1_active()
+		or GameState.is_stage_2_active()
+		or GameState.is_stage_3_active()
+		or GameState.is_stage_4_active()
+		or GameState.is_stage_5_active()
+		or bool(GameState.get_flag("beta_free_roam", false))
+		or bool(GameState.get_flag("in_past", false))
+	):
+		for cand: Variant in candidates:
+			if cand != null and is_instance_valid(cand):
+				Director.set_tutorial_highlight(cand as Node2D, false)
+		return
+
+	var target: Node2D = null
+	var flag_key: String = ""
+	var cam_pos: Vector2 = Vector2.ZERO
+	var opts: Dictionary = {}
+
+	if QuestManager.is_quest_active(outfit_quest_id) and lemari != null and is_instance_valid(lemari):
+		target = lemari
+		flag_key = "tut_cam_lemari_done"
+		cam_pos = Vector2(lemari.global_position.x, 232.0)
+		opts = {
+			"box_size": Vector2(54.0, 72.0),
+			"box_offset": Vector2(0.0, -34.0),
+			"zone_offset": Vector2(0.0, 8.0),
+			"radius_x": 34.0,
+			"radius_y": 12.0,
+		}
+	elif (
+		QuestManager.is_quest_active(initial_quest_id)
+		and QuestManager.is_target_objective_active(QuestObjective.ObjectiveType.COLLECT_ITEM, "kunci_kost")
+		and kunci_kost != null
+		and is_instance_valid(kunci_kost)
+		and kunci_kost.can_interact(null)
+	):
+		target = kunci_kost
+		flag_key = "tut_cam_kunci_done"
+		cam_pos = Vector2(kunci_kost.global_position.x, 248.0)
+		opts = {
+			"box_size": Vector2(34.0, 30.0),
+			"box_offset": Vector2(0.0, -4.0),
+			"zone_offset": Vector2(0.0, 6.0),
+			"radius_x": 24.0,
+			"radius_y": 10.0,
+		}
+	elif QuestManager.is_quest_active(initial_quest_id) and pintu_kamar != null and is_instance_valid(pintu_kamar) and pintu_kamar.is_ready_to_exit():
+		target = pintu_kamar
+		flag_key = "tut_cam_pintu_done"
+		cam_pos = Vector2(pintu_kamar.global_position.x, 230.0)
+		opts = {
+			"box_size": Vector2(48.0, 76.0),
+			"box_offset": Vector2(0.0, -34.0),
+			"zone_offset": Vector2(0.0, 12.0),
+			"radius_x": 34.0,
+			"radius_y": 12.0,
+		}
+	elif (
+		QuestManager.is_quest_active("prolog_3_ambil_dokumen")
+		and QuestManager.is_target_objective_active(QuestObjective.ObjectiveType.COLLECT_ITEM, "berkas_lamaran")
+		and berkas_lamaran != null
+		and is_instance_valid(berkas_lamaran)
+		and berkas_lamaran.can_interact(null)
+	):
+		target = berkas_lamaran
+		flag_key = "tut_cam_cv_done"
+		cam_pos = Vector2(berkas_lamaran.global_position.x, 234.0)
+		opts = {
+			"box_size": Vector2(44.0, 38.0),
+			"box_offset": Vector2(0.0, 6.0),
+			"zone_offset": Vector2(0.0, 22.0),
+			"radius_x": 30.0,
+			"radius_y": 11.0,
+		}
+	elif (
+		QuestManager.is_quest_active("prolog_3_ambil_dokumen")
+		and QuestManager.is_target_objective_active(QuestObjective.ObjectiveType.INTERACT_OBJECT, "pintu_keluar_kantor")
+		and pintu_kamar != null
+		and is_instance_valid(pintu_kamar)
+	):
+		target = pintu_kamar
+		flag_key = ""
+		opts = {
+			"box_size": Vector2(48.0, 76.0),
+			"box_offset": Vector2(0.0, -34.0),
+			"zone_offset": Vector2(0.0, 12.0),
+			"radius_x": 34.0,
+			"radius_y": 12.0,
+		}
+
+	for cand: Variant in candidates:
+		if cand != null and is_instance_valid(cand) and cand != target:
+			Director.set_tutorial_highlight(cand as Node2D, false)
+	if target != null:
+		Director.set_tutorial_highlight(target, true, opts)
+
+	if (
+		allow_camera_pan
+		and target != null
+		and not flag_key.is_empty()
+		and camera != null
+		and is_instance_valid(camera)
+		and not _sleep_cutscene_running
+		and not _ibu_cutscene_running
+		and not Director.busy
+	):
+		if not bool(GameState.get_flag(flag_key, false)):
+			GameState.set_flag(flag_key, true)
+			Director.pan_camera_to_destination(camera, cam_pos, player, Vector2(1.55, 1.55), 0.70, 0.75, 0.60, false)
 
 func _setup_door_gates() -> void:
 	if pintu_kamar == null:

@@ -102,6 +102,8 @@ func show_root() -> void:
 	_layout_card(Vector2(210.0, 120.0), 148.0)
 
 func show_start_submenu() -> void:
+	if _active_view != "start":
+		_play_ui_click()
 	_active_view = "start"
 	root_buttons.hide()
 	start_submenu.show()
@@ -111,6 +113,8 @@ func show_start_submenu() -> void:
 	_layout_card(Vector2(236.0, 168.0), 132.0)
 
 func show_load_slots() -> void:
+	if _active_view != "load":
+		_play_ui_click()
 	_active_view = "load"
 	root_buttons.hide()
 	start_submenu.hide()
@@ -121,6 +125,8 @@ func show_load_slots() -> void:
 	_layout_card(Vector2(370.0, 186.0), 108.0)
 
 func show_settings() -> void:
+	if _active_view != "settings":
+		_play_ui_click()
 	_active_view = "settings"
 	root_buttons.hide()
 	start_submenu.hide()
@@ -188,10 +194,16 @@ func _connect_signals() -> void:
 	btn_load_game.pressed.connect(show_load_slots)
 	if btn_free_roam != null:
 		btn_free_roam.pressed.connect(_on_free_roam_pressed)
-	btn_start_back.pressed.connect(show_root)
+	btn_start_back.pressed.connect(func() -> void:
+		_play_ui_click()
+		show_root()
+	)
 
 	btn_load_back.pressed.connect(show_start_submenu)
-	btn_settings_back.pressed.connect(show_root)
+	btn_settings_back.pressed.connect(func() -> void:
+		_play_ui_click()
+		show_root()
+	)
 	btn_reset_settings.pressed.connect(_on_reset_settings_pressed)
 	btn_test_sfx.pressed.connect(_on_test_sfx_pressed)
 
@@ -300,19 +312,27 @@ func _populate_load_slots() -> void:
 		slots_list.add_child(row)
 
 func _on_new_game_pressed() -> void:
+	_play_ui_click()
 	SaveManager.start_new_game()
 
 func _on_free_roam_pressed() -> void:
+	_play_ui_click()
 	SaveManager.start_free_roam()
 
 func _on_load_slot_pressed(slot: int) -> void:
+	_play_ui_click()
 	if not SaveManager.load_game(slot, true):
 		load_status.text = GameState.translate_key("UI_LOAD_FAILED", "Gagal memuat data dari Slot %d.") % slot
 
 func _on_delete_slot_pressed(slot: int) -> void:
+	_play_ui_click()
 	if SaveManager.delete_slot(slot):
 		load_status.text = GameState.translate_key("UI_SAVE_DELETED", "Slot %d dihapus.") % slot
 		_populate_load_slots()
+
+func _play_ui_click() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()

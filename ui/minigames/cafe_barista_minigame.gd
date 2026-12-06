@@ -147,12 +147,16 @@ func add_tray_item(item_id: String) -> void:
 	if not _active or _current_tray.size() >= 4:
 		return
 	_current_tray.append(item_id)
+	if AudioManager != null:
+		AudioManager.play_sfx_id("card_place", -4.0, 0.08)
 	_refresh_labels()
 
 func clear_tray() -> void:
 	if not _active:
 		return
 	_current_tray.clear()
+	if AudioManager != null:
+		AudioManager.play_sfx_id("card_slide", -5.0, 0.06)
 	_refresh_labels()
 
 func serve_order() -> bool:
@@ -166,6 +170,8 @@ func serve_order() -> bool:
 		_earned += pay
 		if GameState != null:
 			GameState.add_money(pay, "barista_shift")
+		if AudioManager != null:
+			AudioManager.play_sfx_id("coin_stack", -2.0, 0.05)
 		_set_feedback("Pesanan cocok! +%s (Combo x%d)" % [_fmt_rp(pay), _combo], Color(0.12, 0.48, 0.18, 1.0))
 		order_served.emit(pay, _combo)
 		if _served >= SHIFT_TARGET_ORDERS:
@@ -176,6 +182,8 @@ func serve_order() -> bool:
 
 	_combo = 0
 	_current_tray.clear()
+	if AudioManager != null:
+		AudioManager.play_sfx_id("puzzle_error", -2.0, 0.04)
 	_set_feedback("Pesanan belum pas! Nampan dikosongkan.", Color(0.68, 0.14, 0.14, 1.0))
 	_refresh_labels()
 	return false

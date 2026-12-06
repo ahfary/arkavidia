@@ -59,6 +59,8 @@ func _ready() -> void:
 		retry_btn.text = GameState.translate_key("UI_BTN_RETRY_STAGE2", "[F5] Coba Lagi")
 		if not retry_btn.pressed.is_connected(_retry_current_phase):
 			retry_btn.pressed.connect(_retry_current_phase)
+	if QuestManager != null and not QuestManager.quest_completed.is_connected(_on_quest_completed_tutorial_guides):
+		QuestManager.quest_completed.connect(_on_quest_completed_tutorial_guides)
 
 	_configure_phase_before_fade()
 
@@ -116,6 +118,8 @@ func _configure_phase_before_fade() -> void:
 			player.connect("attack_started", _on_player_attack_started)
 
 	if _phase == 2:
+		if player != null and player.has_method("set_visual_variant"):
+			player.call("set_visual_variant", "")
 		if paper_bag_prop != null:
 			paper_bag_prop.hide()
 		if bat_prop != null:
@@ -160,12 +164,24 @@ func _configure_phase_before_fade() -> void:
 		if player != null and GameState.has_item("perban_tangan", 1):
 			player.max_hp = 2
 			player.reset_health()
+		if player != null and player.has_method("set_visual_variant"):
+			player.call("set_visual_variant", "topeng")
 		if paper_bag_prop != null:
 			paper_bag_prop.show()
+			var bag_spr: CanvasItem = paper_bag_prop.get_node_or_null("BagSprite") as CanvasItem
+			if bag_spr != null:
+				bag_spr.modulate.a = 0.0
 		if bat_prop != null:
 			bat_prop.show()
+			var bat_spr: CanvasItem = bat_prop.get_node_or_null("BatSprite") as CanvasItem
+			if bat_spr != null:
+				bat_spr.modulate.a = 1.0
 		GameState.unlock_skill("dash")
 		GameState.set_flag("combat_enabled", true)
+		if QuestManager != null:
+			QuestManager.start_tutorial_quest("tut_skill_combat")
+			if GameState.has_item("koin_pancing", 1):
+				QuestManager.start_tutorial_quest("tut_decoy_coin")
 		if laura_actor != null:
 			laura_actor.position = Vector2(1790.0, 278.0)
 		if laura_anim != null:
@@ -232,6 +248,11 @@ func _run_phase4_intro() -> void:
 
 	await DialogueManager.play_and_wait("stage2_alley_fight_intro")
 
+	var tut_target: Node2D = _refresh_combat_tutorial_highlight()
+	if tut_target != null and camera != null:
+		await Director.focus_camera(camera, Vector2(tut_target.global_position.x, 224.0), Vector2(1.48, 1.48), 0.55)
+		await get_tree().create_timer(0.55).timeout
+
 	if camera != null and player != null:
 		await Director.reset_camera(camera, player, 0.65)
 	if quest_hud != null:
@@ -258,6 +279,13 @@ func _trigger_boss_cue() -> void:
 func _on_player_attack_started(atk_dir: Vector2) -> void:
 	if bat_prop == null or not bat_prop.visible:
 		return
+	var bat_spr: CanvasItem = bat_prop.get_node_or_null("BatSprite") as CanvasItem
+	if bat_spr != null:
+		# Hide the carried side-bat prop briefly because the attack animation draws the swung bat.
+		bat_spr.modulate.a = 0.0
+		var restore_tw: Tween = bat_spr.create_tween()
+		restore_tw.tween_interval(0.28)
+		restore_tw.tween_property(bat_spr, "modulate:a", 1.0, 0.02)
 	var dir_sign: float = -1.0 if atk_dir.x < 0.0 else 1.0
 	bat_prop.position.x = 9.0 * dir_sign
 	bat_prop.rotation = -0.7 * dir_sign
@@ -377,9 +405,38 @@ func _retry_current_phase() -> void:
 	GameState.start_stage_2(_phase)
 	Director.change_room(scene_file_path, "SpawnLeft")
 
+func _on_quest_completed_tutorial_guides(_quest_id: String, _outcome: int) -> void:
+	_refresh_combat_tutorial_highlight()
+
+func _refresh_combat_tutorial_highlight() -> Node2D:
+	for thug: EnemyThug in _regular_thugs:
+		if thug != null and is_instance_valid(thug):
+			Director.set_tutorial_highlight(thug, false)
+	if boss_preman != null and is_instance_valid(boss_preman):
+		Director.set_tutorial_highlight(boss_preman, false)
+	if QuestManager == null or (not QuestManager.is_quest_active("tut_skill_combat") and not QuestManager.is_quest_active("tut_decoy_coin")):
+		return null
+	var target: Node2D = null
+	for thug: EnemyThug in _regular_thugs:
+		if thug != null and is_instance_valid(thug) and not thug.is_defeated():
+			target = thug
+			break
+	if target == null and boss_preman != null and is_instance_valid(boss_preman) and not boss_preman.is_defeated():
+		target = boss_preman
+	if target != null:
+		Director.set_tutorial_highlight(target, true, {
+			"box_size": Vector2(42.0, 58.0),
+			"box_offset": Vector2(0.0, -28.0),
+			"zone_offset": Vector2(0.0, 4.0),
+			"radius_x": 30.0,
+			"radius_y": 11.0,
+		})
+	return target
+
 func _on_enemy_defeated(_enemy: EnemyThug) -> void:
 	if _phase != 4 or _resolving_sequence:
 		return
+	_refresh_combat_tutorial_highlight()
 	_update_status_label()
 	if _count_alive_regular_thugs() == 0 and (boss_preman == null or boss_preman.is_defeated()):
 		_play_s2_victory_laura_cutscene()
@@ -530,6 +587,8 @@ func toss_distraction_coin() -> bool:
 		return false
 	if not GameState.remove_item("koin_pancing", 1):
 		return false
+	if QuestManager != null:
+		QuestManager.notify_control_used("ctrl_coin")
 	var facing: Vector2 = Vector2.RIGHT
 	if player.has_method("get_facing_direction"):
 		facing = player.call("get_facing_direction")

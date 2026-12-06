@@ -228,8 +228,8 @@ func _test_pause_menu_lifecycle() -> void:
 	_assert_eq(PauseMenu.get_active_view(), "save", "PauseMenu switches to Save slots view")
 	PauseMenu.show_slots_view("load")
 	_assert_eq(PauseMenu.get_active_view(), "load", "PauseMenu switches to Load slots view")
-	PauseMenu.show_tutorial()
-	_assert_eq(PauseMenu.get_active_view(), "tutorial", "PauseMenu switches to Tutorial view")
+	_assert_true(PauseMenu.get_node_or_null("Root/CenterCard/Margin/MainPauseView/BtnTutorial") == null, "PauseMenu removes BtnTutorial")
+	_assert_true(PauseMenu.get_node_or_null("Root/CenterCard/Margin/TutorialView") == null, "PauseMenu removes TutorialView")
 
 	PauseMenu.close_pause()
 	_assert_true(not PauseMenu.is_open(), "PauseMenu closes cleanly")

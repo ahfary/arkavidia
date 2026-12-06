@@ -13,7 +13,6 @@ extends CanvasLayer
 @onready var skill_label: Label = get_node_or_null("Root/TopRightPanel/Margin/VBox/SkillLabel") as Label
 @onready var dash_skill_label: Label = get_node_or_null("Root/TopRightPanel/Margin/VBox/DashSkillLabel") as Label
 @onready var restart_hint_label: Label = $Root/TopRightPanel/Margin/VBox/RestartHintLabel
-@onready var controls_hint: Label = $Root/ControlsHint
 @onready var toast_panel: PanelContainer = $Root/ToastPanel
 @onready var toast_label: Label = $Root/ToastPanel/Margin/ToastLabel
 
@@ -24,7 +23,6 @@ func _ready() -> void:
 	toast_panel.hide()
 	toast_panel.modulate.a = 0.0
 	restart_hint_label.text = GameState.translate_key("UI_RESTART_HINT", "[F5] Ulang")
-	_refresh_controls_hint()
 
 	QuestManager.quests_changed.connect(_refresh_quests)
 	QuestManager.quest_started.connect(_on_quest_started)
@@ -40,8 +38,6 @@ func _ready() -> void:
 	GameState.skill_locked.connect(_on_skill_locked)
 	GameState.dev_mode_changed.connect(_on_dev_mode_changed)
 	GameState.outfit_changed.connect(_on_outfit_changed)
-	DialogueManager.dialogue_started.connect(_on_dialogue_toggled)
-	DialogueManager.dialogue_finished.connect(_on_dialogue_toggled)
 
 	_refresh_quests()
 	_refresh_money()
@@ -50,7 +46,6 @@ func _ready() -> void:
 	_refresh_skill_status()
 
 func _process(_delta: float) -> void:
-	controls_hint.visible = not DialogueManager.is_dialogue_open()
 	_refresh_timer_pause_state()
 	_refresh_skill_status()
 
@@ -117,7 +112,8 @@ func _refresh_quests() -> void:
 		var title_txt: String = GameState.translate_key(quest.title_key, quest.id)
 		if not quest.stage_tag.is_empty():
 			title_txt = "%s • %s" % [quest.stage_tag, title_txt]
-		var title_lbl: Label = _make_label(title_txt, Color(1.0, 0.85, 0.42, 1.0))
+		var title_col: Color = Color(0.56, 0.88, 1.0, 1.0) if QuestManager.is_tutorial_quest(quest.id) else Color(1.0, 0.85, 0.42, 1.0)
+		var title_lbl: Label = _make_label(title_txt, title_col)
 		quest_list_box.add_child(title_lbl)
 
 		if progress.status == QuestProgress.Status.READY_TO_TURN_IN:
@@ -291,11 +287,7 @@ func _on_money_changed(_new_amount: int, delta: int) -> void:
 func _on_buff_changed(_buff_id: String, _active: bool) -> void:
 	_refresh_buffs()
 
-func _on_dialogue_toggled(_dialogue_id: String) -> void:
-	controls_hint.visible = not DialogueManager.is_dialogue_open()
-
 func _on_skill_unlocked(skill_id: String) -> void:
-	_refresh_controls_hint()
 	_refresh_skill_status()
 	if skill_id == "run":
 		_show_toast(
@@ -314,11 +306,9 @@ func _on_skill_unlocked(skill_id: String) -> void:
 		)
 
 func _on_skill_locked(_skill_id: String) -> void:
-	_refresh_controls_hint()
 	_refresh_skill_status()
 
 func _on_dev_mode_changed(enabled: bool) -> void:
-	_refresh_controls_hint()
 	_refresh_skill_status()
 	if enabled:
 		_show_toast(
@@ -342,16 +332,6 @@ func _on_outfit_changed(outfit_id: String) -> void:
 			GameState.translate_key("TOAST_OUTFIT_CASUAL", "Berganti ke pakaian santai"),
 			Color(0.45, 0.32, 0.16, 1.0)
 		)
-
-func _refresh_controls_hint() -> void:
-	if GameState.is_dev_mode():
-		controls_hint.text = GameState.translate_key("UI_DEV_CONTROLS", "[DEV] [WASD] Gerak   [Shift] Lari   [R] Dash   [Q] Fokus   [E] Interaksi   [P] Dev") + "   [I] HP"
-	elif GameState.has_skill("dash"):
-		controls_hint.text = GameState.translate_key("UI_COMBAT_CONTROLS", "[WASD] Gerak   [Space] Serang   [R] Dash   [Q] Fokus   [E] Interaksi   [F5] Ulang") + "   [I] HP"
-	elif GameState.can_run() or SkillManager.is_skill_unlocked("hyper_focus"):
-		controls_hint.text = GameState.translate_key("UI_CONTROLS_HINT", "[WASD] Gerak   [Shift] Lari   [Q] Fokus   [E] Interaksi   [F5] Ulang") + "   [I] HP"
-	else:
-		controls_hint.text = GameState.translate_key("UI_BASIC_CONTROLS", "[WASD] Gerak   [E] Interaksi   [F5] Ulang   [P] Dev Tool") + "   [I] HP"
 
 func _refresh_skill_status() -> void:
 	_update_skill_label(

@@ -46,6 +46,8 @@ func interact(actor: Node2D) -> void:
 	_cleaned = true
 	enabled = false
 	set_highlighted(false)
+	if AudioManager != null:
+		AudioManager.play_sfx_id("pickup", -3.0, 0.06)
 	if marker_label != null:
 		marker_label.hide()
 

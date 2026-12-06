@@ -1,4 +1,4 @@
-# MenuStyles: shared cozy pixel-art UI styling and localized tutorial builder for MainMenu, PauseMenu, and CreditsScreen.
+# MenuStyles: shared cozy pixel-art UI styling for MainMenu, PauseMenu, PhoneMenu, and CreditsScreen.
 class_name MenuStyles
 extends RefCounted
 
@@ -113,37 +113,3 @@ static func style_slider(slider: HSlider) -> void:
 	slider.add_theme_stylebox_override("slider", track_sb)
 	slider.add_theme_stylebox_override("grabber_area", fill_sb)
 	slider.add_theme_stylebox_override("grabber_area_highlight", fill_sb)
-
-static func populate_tutorial_content(container: VBoxContainer) -> void:
-	if container == null:
-		return
-	for child: Node in container.get_children():
-		container.remove_child(child)
-		child.queue_free()
-
-	var sections: Array[Array] = [
-		["UI_TUTORIAL_SEC_MOVE", "GERAK & INTERAKSI", "UI_TUTORIAL_BODY_MOVE", "• [WASD] / Panah : Bergerak\n• [Shift] : Lari\n• [E] : Interaksi & dialog\n• [Space] / [E] : Lanjut dialog"],
-		["UI_TUTORIAL_SEC_SKILL", "AKSI & SKILL", "UI_TUTORIAL_BODY_SKILL", "• [Space] : Serang musuh / minigame\n• [R] / [J] : Dash\n• [Q] / [K] : Hyper-Focus (Slow-Mo)\n• [C] : Gunakan item (Koin Pancingan)"],
-		["UI_TUTORIAL_SEC_SYSTEM", "SISTEM & MISI", "UI_TUTORIAL_BODY_SYSTEM", "• [Tab] : Buka / kecilkan daftar misi\n• [I] : Buka Ponsel, Relasi & Tas\n• [Esc] : Menu Jeda (Simpan / Muat)\n• [F5] : Ulangi tahap saat ini"],
-	]
-
-	for idx: int in range(sections.size()):
-		var entry: Array = sections[idx]
-		var heading: Label = Label.new()
-		heading.text = GameState.translate_key(String(entry[0]), String(entry[1]))
-		heading.add_theme_font_override("font", FONT_BOLD)
-		heading.add_theme_font_size_override("font_size", 8)
-		heading.add_theme_color_override("font_color", INK_ACCENT)
-		container.add_child(heading)
-
-		var body: Label = Label.new()
-		body.text = GameState.translate_key(String(entry[2]), String(entry[3]))
-		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body.add_theme_font_override("font", FONT_REG)
-		body.add_theme_font_size_override("font_size", 7)
-		body.add_theme_color_override("font_color", INK_DARK)
-		container.add_child(body)
-
-		if idx < sections.size() - 1:
-			var sep: HSeparator = HSeparator.new()
-			container.add_child(sep)

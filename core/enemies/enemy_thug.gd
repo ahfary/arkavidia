@@ -190,6 +190,8 @@ func take_dash_hit(_attacker: Node2D, dash_direction: Vector2 = Vector2.ZERO, da
 	if is_unbeatable:
 		_hurt_timer = hurt_invuln_duration
 		_play_hit_flash(dash_direction, 10.0)
+		if AudioManager != null:
+			AudioManager.play_sfx_id("hit_impact", -1.0, 0.10)
 		return true
 
 	_hp = maxi(0, _hp - maxi(1, damage))
@@ -203,10 +205,14 @@ func take_dash_hit(_attacker: Node2D, dash_direction: Vector2 = Vector2.ZERO, da
 		_state_timer = maxf(0.35, attack_cooldown * 0.65)
 		velocity = Vector2.ZERO
 		_play_hit_flash(dash_direction, 16.0)
+		if AudioManager != null:
+			AudioManager.play_sfx_id("hit_impact", -1.0, 0.10)
 		damaged.emit(self, _hp, max_hp)
 		return true
 
 	_set_state(State.DEFEATED)
+	if AudioManager != null:
+		AudioManager.play_sfx_id("hit_impact", -1.0, 0.10)
 	velocity = Vector2.ZERO
 	_hide_charge_telegraph()
 	_hide_hp_bar()
@@ -455,6 +461,8 @@ func _process_charging(delta: float) -> void:
 
 func _execute_attack() -> void:
 	_hide_charge_telegraph()
+	if AudioManager != null:
+		AudioManager.play_sfx_id("enemy_attack", -3.0, 0.08)
 	attack_executed.emit(self)
 
 	if anim_sprite != null:

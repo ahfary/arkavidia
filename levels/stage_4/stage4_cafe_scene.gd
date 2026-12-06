@@ -4,6 +4,8 @@ extends StageArea
 
 const FORMAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_extra_frames.tres")
 const CASUAL_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_extra_frames.tres")
+const FORMAL_MESSY_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_formal_messy_extra_frames.tres")
+const CASUAL_MESSY_EXTRA_FRAMES: SpriteFrames = preload("res://core/player/protagonist_casual_messy_extra_frames.tres")
 
 const LIGHT_AFTERNOON_CAFE: Color = Color(1.0, 0.92, 0.82, 1.0)
 const LIGHT_GOLDEN_FINALE: Color = Color(1.0, 0.84, 0.68, 1.0)
@@ -66,6 +68,7 @@ var _stage5_end_ready: bool = false
 var _stage5_transitioning: bool = false
 var _mote_time: float = 0.0
 var _mote_base_ys: Array[float] = []
+var _is_messy_look: bool = false
 var _bfly_prev_pos: Vector2 = Vector2(548.0, 74.0)
 var _bfly_last_shimmer_t: float = -1.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -130,10 +133,8 @@ func _ready() -> void:
 		table_order_props.visible = is_stage5
 	if tray_prop != null:
 		tray_prop.hide()
-	if messy_hair_prop != null:
-		messy_hair_prop.position = Vector2(0.0, -56.0)
-		var show_messy: bool = (not bool(GameState.get_flag("s5_final_rewound", false))) if is_stage5 else (not bool(GameState.get_flag("s4_arrived_clean", false)) and not bool(GameState.get_flag("s4_arrived_stained", false)))
-		messy_hair_prop.visible = show_messy
+	var show_messy: bool = _compute_show_messy(is_stage5)
+	_apply_messy_appearance(show_messy)
 	_ensure_shirt_stain_prop()
 	if _shirt_stain_prop != null:
 		_shirt_stain_prop.visible = (not is_stage5) and bool(GameState.get_flag("s4_arrived_stained", false))
@@ -646,11 +647,8 @@ func _reset_date_state() -> void:
 		extra_anim.hide()
 	if hand_glow_light != null:
 		hand_glow_light.hide()
-	if messy_hair_prop != null:
-		messy_hair_prop.position = Vector2(0.0, -56.0)
-		var is_s5_flag: bool = GameState != null and GameState.is_stage_5_active()
-		var show_messy: bool = (not bool(GameState.get_flag("s5_final_rewound", false))) if is_s5_flag else (not bool(GameState.get_flag("s4_arrived_clean", false)) and not bool(GameState.get_flag("s4_arrived_stained", false)))
-		messy_hair_prop.visible = show_messy
+	var is_s5_flag: bool = GameState != null and GameState.is_stage_5_active()
+	_apply_messy_appearance(_compute_show_messy(is_s5_flag))
 	_ensure_shirt_stain_prop()
 	if _shirt_stain_prop != null:
 		var is_s5_stain: bool = GameState != null and GameState.is_stage_5_active()
@@ -757,11 +755,33 @@ func _update_ambient_motes(delta: float) -> void:
 			m.position.y = _mote_base_ys[idx] + sin(_mote_time * 1.1 + float(idx) * 1.4) * 4.0
 		idx += 1
 
+func _compute_show_messy(is_stage5: bool) -> bool:
+	if GameState == null:
+		return false
+	if is_stage5:
+		return not bool(GameState.get_flag("s5_final_rewound", false))
+	return not bool(GameState.get_flag("s4_arrived_clean", false)) and not bool(GameState.get_flag("s4_arrived_stained", false))
+
+func _apply_messy_appearance(show_messy: bool) -> void:
+	_is_messy_look = show_messy
+	if messy_hair_prop != null:
+		messy_hair_prop.position = Vector2(0.0, -56.0)
+		messy_hair_prop.visible = show_messy
+		messy_hair_prop.modulate.a = 0.0
+	if player != null and player.has_method("set_visual_variant"):
+		player.call("set_visual_variant", "messy" if show_messy else "")
+	_sync_outfit_sprites()
+
 func _on_outfit_changed(_outfit_id: String) -> void:
 	_sync_outfit_sprites()
 
 func _sync_outfit_sprites() -> void:
-	var target: SpriteFrames = FORMAL_EXTRA_FRAMES if GameState.get_outfit() == "formal" else CASUAL_EXTRA_FRAMES
+	var is_formal: bool = GameState != null and GameState.get_outfit() == "formal"
+	var target: SpriteFrames = null
+	if _is_messy_look:
+		target = FORMAL_MESSY_EXTRA_FRAMES if is_formal else CASUAL_MESSY_EXTRA_FRAMES
+	else:
+		target = FORMAL_EXTRA_FRAMES if is_formal else CASUAL_EXTRA_FRAMES
 	if sit_sprite != null and sit_sprite.sprite_frames != target:
 		sit_sprite.sprite_frames = target
 	if extra_anim != null and extra_anim.sprite_frames != target:

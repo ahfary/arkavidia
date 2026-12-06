@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_tut_focus"]
+script = ExtResource("2_qobj")
+id = "tut_focus"
+description_key = "OBJ_TUT_FOCUS"
+type = 2
+target_id = "ctrl_focus"
+required_count = 1
+
+[resource]
+script = ExtResource("1_qdata")
+id = "tut_skill_focus"
+title_key = "QUEST_TUT_FOCUS_TITLE"
+description_key = "QUEST_TUT_FOCUS_DESC"
+stage_tag = "Panduan"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_tut_focus")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

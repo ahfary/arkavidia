@@ -29,6 +29,8 @@ func interact(actor: Node2D) -> void:
 		return
 	var next_outfit: String = "formal" if GameState.get_outfit() == "casual" else "casual"
 	GameState.set_outfit_from_wardrobe(next_outfit)
+	if AudioManager != null:
+		AudioManager.play_sfx_id("card_shuffle", -4.0, 0.05)
 	var new_outfit: String = GameState.get_outfit()
 	_sync_prompt_key()
 	refresh_prompt()

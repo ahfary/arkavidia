@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/stage_1/office_boss_scene.gd" id="1_office"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_office_boss.png" id="2_bg"]
-[ext_resource type="SpriteFrames" path="res://core/npc/boss_sprite_frames.tres" id="3_boss"]
+[ext_resource type="SpriteFrames" path="res://core/npc/hrd_sprite_frames.tres" id="3_boss"]
 [ext_resource type="SpriteFrames" path="res://core/player/protagonist_interview_frames.tres" id="4_mcwalk"]
 [ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="5_mcsit"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cv_paper.tres" id="6_cv"]

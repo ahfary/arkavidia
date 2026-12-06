@@ -1,4 +1,4 @@
-# PauseMenu autoload: global [Esc] pause overlay with Resume, Save Game, Load Game, Tutorial, Main Menu, and Exit.
+# PauseMenu autoload: global [Esc] pause overlay with Resume, Save Game, Load Game, Main Menu, and Exit.
 extends CanvasLayer
 
 signal pause_opened()
@@ -17,7 +17,6 @@ const BLOCKED_SCENES: Array[String] = [
 @onready var btn_resume: Button = $Root/CenterCard/Margin/MainPauseView/BtnResume
 @onready var btn_save: Button = $Root/CenterCard/Margin/MainPauseView/BtnSave
 @onready var btn_load: Button = $Root/CenterCard/Margin/MainPauseView/BtnLoad
-@onready var btn_tutorial: Button = $Root/CenterCard/Margin/MainPauseView/BtnTutorial
 @onready var btn_main_menu: Button = $Root/CenterCard/Margin/MainPauseView/BtnMainMenu
 @onready var btn_exit: Button = $Root/CenterCard/Margin/MainPauseView/BtnExit
 
@@ -26,11 +25,6 @@ const BLOCKED_SCENES: Array[String] = [
 @onready var slots_box: VBoxContainer = $Root/CenterCard/Margin/SlotsView/SlotsBox
 @onready var slots_status_label: Label = $Root/CenterCard/Margin/SlotsView/SlotsStatusLabel
 @onready var btn_slots_back: Button = $Root/CenterCard/Margin/SlotsView/BtnSlotsBack
-
-@onready var tutorial_view: VBoxContainer = $Root/CenterCard/Margin/TutorialView
-@onready var tutorial_title_label: Label = $Root/CenterCard/Margin/TutorialView/TutorialTitleLabel
-@onready var tutorial_content: VBoxContainer = $Root/CenterCard/Margin/TutorialView/Scroll/TutorialContent
-@onready var btn_tutorial_back: Button = $Root/CenterCard/Margin/TutorialView/BtnTutorialBack
 
 var _is_open: bool = false
 var _active_view: String = "main"
@@ -44,7 +38,6 @@ func _ready() -> void:
 	_apply_localized_texts()
 	_style_buttons()
 	_connect_signals()
-	MenuStyles.populate_tutorial_content(tutorial_content)
 	root.hide()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -97,7 +90,10 @@ func open_pause() -> void:
 	if tree != null:
 		tree.paused = true
 	_apply_localized_texts()
+	_active_view = ""
 	show_main_pause()
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 	root.show()
 	pause_opened.emit()
 
@@ -106,6 +102,8 @@ func close_pause() -> void:
 		return
 	_is_open = false
 	root.hide()
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = false
@@ -117,17 +115,17 @@ func show_main_pause() -> void:
 	_active_view = "main"
 	main_pause_view.show()
 	slots_view.hide()
-	tutorial_view.hide()
 	btn_save.disabled = not SaveManager.can_save_current_scene()
 	btn_load.disabled = not SaveManager.has_any_save()
-	_layout_card(Vector2(232.0, 214.0))
+	_layout_card(Vector2(232.0, 188.0))
 
 func show_slots_view(mode: String) -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 	_slots_mode = "load" if mode == "load" else "save"
 	_active_view = _slots_mode
 	main_pause_view.hide()
 	slots_view.show()
-	tutorial_view.hide()
 	slots_title_label.text = GameState.translate_key(
 		"UI_LOAD_TITLE" if _slots_mode == "load" else "UI_SAVE_TITLE",
 		"Muat Permainan" if _slots_mode == "load" else "Simpan Permainan"
@@ -136,48 +134,38 @@ func show_slots_view(mode: String) -> void:
 	_populate_slots()
 	_layout_card(Vector2(376.0, 196.0))
 
-func show_tutorial() -> void:
-	_active_view = "tutorial"
-	main_pause_view.hide()
-	slots_view.hide()
-	tutorial_view.show()
-	MenuStyles.populate_tutorial_content(tutorial_content)
-	_layout_card(Vector2(476.0, 224.0))
-
 func _apply_localized_texts() -> void:
 	pause_title_label.text = GameState.translate_key("UI_PAUSE_TITLE", "Permainan Dijeda")
 	btn_resume.text = GameState.translate_key("UI_PAUSE_RESUME", "Lanjutkan")
 	btn_save.text = GameState.translate_key("UI_PAUSE_SAVE", "Simpan Permainan")
 	btn_load.text = GameState.translate_key("UI_PAUSE_LOAD", "Muat Permainan")
-	btn_tutorial.text = GameState.translate_key("UI_PAUSE_TUTORIAL", "Tutorial")
 	btn_main_menu.text = GameState.translate_key("UI_PAUSE_MAIN_MENU", "Menu Utama")
 	btn_exit.text = GameState.translate_key("UI_PAUSE_EXIT", "Keluar Game")
 
 	btn_slots_back.text = GameState.translate_key("UI_MENU_BACK", "Kembali")
-	tutorial_title_label.text = GameState.translate_key("UI_TUTORIAL_TITLE", "Tutorial & Kontrol")
-	btn_tutorial_back.text = GameState.translate_key("UI_MENU_BACK", "Kembali")
 
 func _style_buttons() -> void:
 	for b: Button in [
-		btn_resume, btn_save, btn_load, btn_tutorial, btn_main_menu, btn_exit,
-		btn_slots_back, btn_tutorial_back,
+		btn_resume, btn_save, btn_load, btn_main_menu, btn_exit,
+		btn_slots_back,
 	]:
 		MenuStyles.style_menu_button(b, 8)
 	pause_title_label.add_theme_color_override("font_color", MenuStyles.INK_ACCENT)
 	slots_title_label.add_theme_color_override("font_color", MenuStyles.INK_ACCENT)
 	slots_status_label.add_theme_color_override("font_color", MenuStyles.INK_MUTED)
-	tutorial_title_label.add_theme_color_override("font_color", MenuStyles.INK_ACCENT)
 
 func _connect_signals() -> void:
 	btn_resume.pressed.connect(close_pause)
 	btn_save.pressed.connect(show_slots_view.bind("save"))
 	btn_load.pressed.connect(show_slots_view.bind("load"))
-	btn_tutorial.pressed.connect(show_tutorial)
 	btn_main_menu.pressed.connect(_on_main_menu_pressed)
 	btn_exit.pressed.connect(_on_exit_pressed)
 
-	btn_slots_back.pressed.connect(show_main_pause)
-	btn_tutorial_back.pressed.connect(show_main_pause)
+	btn_slots_back.pressed.connect(func() -> void:
+		if AudioManager != null:
+			AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
+		show_main_pause()
+	)
 
 func _populate_slots() -> void:
 	for child: Node in slots_box.get_children():
@@ -219,6 +207,8 @@ func _populate_slots() -> void:
 		slots_box.add_child(row)
 
 func _on_slot_pressed(slot: int) -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 	if _slots_mode == "save":
 		if SaveManager.save_game(slot):
 			slots_status_label.text = GameState.translate_key("UI_SAVE_SUCCESS", "Berhasil disimpan ke Slot %d!") % slot
@@ -233,6 +223,8 @@ func _on_slot_pressed(slot: int) -> void:
 			slots_status_label.text = GameState.translate_key("UI_LOAD_FAILED", "Gagal memuat data dari Slot %d.") % slot
 
 func _on_delete_slot_pressed(slot: int) -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx_id("ui_click", -6.0, 0.05)
 	if SaveManager.delete_slot(slot):
 		slots_status_label.text = GameState.translate_key("UI_SAVE_DELETED", "Slot %d dihapus.") % slot
 		_populate_slots()

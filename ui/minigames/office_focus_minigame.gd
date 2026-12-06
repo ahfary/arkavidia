@@ -168,6 +168,8 @@ func attempt_lock() -> bool:
 	if in_green or in_gold:
 		_combo += 2 if in_gold else 1
 		_hits_done += 1
+		if AudioManager != null:
+			AudioManager.play_sfx_id("puzzle_ok", -2.0, 0.08)
 		if _payout_per_hit > 0:
 			var mult: float = GameState.get_payout_multiplier(_mode) if GameState != null else 1.0
 			var hit_pay: int = _payout_per_hit + (2500 if in_gold else 0) + mini(_combo, 6) * 400
@@ -213,6 +215,8 @@ func attempt_lock() -> bool:
 
 	_combo = 0
 	_input_guard = 0.18
+	if AudioManager != null:
+		AudioManager.play_sfx_id("puzzle_error", -2.0, 0.04)
 	_refresh_labels()
 	_set_feedback("Meleset! Fokus di area hijau/emas.", Color(0.70, 0.16, 0.16, 1.0))
 	return false

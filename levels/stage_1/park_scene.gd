@@ -197,7 +197,7 @@ func _play_park_butterfly_cutscene() -> void:
 	if player != null and player_anim != null:
 		if sit_sprite != null:
 			sit_sprite.hide()
-		player.global_position = Vector2(bench_pos.x, 280.0)
+		player.global_position = Vector2(bench_pos.x, 278.0)
 		player_anim.show()
 		player_anim.play("idle")
 
@@ -241,7 +241,7 @@ func _prepare_stage1_before_fade(payday_scene: bool, chase1_scene: bool, chase2_
 	elif chase2_scene:
 		_set_cutscene_hud_visible(false)
 		if player != null:
-			player.global_position = Vector2(bench_pos.x, 280.0)
+			player.global_position = Vector2(bench_pos.x, 278.0)
 		if player_anim != null:
 			player_anim.show()
 			_set_actor_state(player_anim, &"idle", false)
@@ -291,7 +291,7 @@ func _play_stage1_park_payday_cutscene() -> void:
 	if sit_sprite != null:
 		sit_sprite.hide()
 	if player != null and player_anim != null:
-		player.global_position = Vector2(bench_pos.x, 280.0)
+		player.global_position = Vector2(bench_pos.x, 278.0)
 		player_anim.show()
 		player_anim.play("idle")
 
@@ -316,7 +316,7 @@ func _play_stage1_park_chase1_intro() -> void:
 	if sit_sprite != null:
 		sit_sprite.hide()
 	if player != null and player_anim != null:
-		player.global_position = Vector2(bench_pos.x, 280.0)
+		player.global_position = Vector2(bench_pos.x, 278.0)
 		player_anim.show()
 		_set_actor_state(player_anim, &"run", true)
 		var chase_exit: Tween = create_tween()
@@ -330,7 +330,7 @@ func _play_stage1_park_chase2_intro() -> void:
 	Director.busy = true
 	var bench_pos: Vector2 = bench_spot.global_position if bench_spot != null else Vector2(314.0, 287.0)
 	if player != null:
-		player.global_position = Vector2(bench_pos.x, 280.0)
+		player.global_position = Vector2(bench_pos.x, 278.0)
 
 	await _play_park_robbery_beat(1.4, 1.8, 1.35, "")
 	await DialogueManager.play_and_wait("stage1_park_chase_2_start")
@@ -350,7 +350,7 @@ func _play_park_robbery_beat(victim_dur: float, approach_dur: float, bolt_dur: f
 
 	# 1. Robbed NPC arrives first and pauses calmly.
 	if korban_actor != null:
-		korban_actor.position = Vector2(610.0, 282.0)
+		korban_actor.position = Vector2(610.0, 279.0)
 		korban_actor.show()
 		_set_actor_state(korban_anim, &"walk", true)
 		var k_tw: Tween = create_tween()
@@ -412,7 +412,7 @@ func _prepare_stage4_before_fade() -> void:
 		time_modulate.color = Color(1.0, 0.87, 0.75, 1.0)
 	if player != null:
 		var spawn_street: Marker2D = get_node_or_null("SpawnFromStreet") as Marker2D
-		player.global_position = spawn_street.global_position if spawn_street != null else Vector2(76.0, 282.0)
+		player.global_position = spawn_street.global_position if spawn_street != null else Vector2(76.0, 279.0)
 	if player_anim != null:
 		player_anim.show()
 		_set_actor_state(player_anim, &"idle", false)
@@ -454,7 +454,7 @@ func _play_stage4_park_laura_cutscene() -> void:
 
 	# 2. Laura enters from the right and greets Raka before sitting beside him.
 	if laura_actor != null:
-		laura_actor.position = Vector2(588.0, 282.0)
+		laura_actor.position = Vector2(588.0, 279.0)
 		laura_actor.modulate.a = 0.0
 		laura_actor.show()
 		_set_actor_state(laura_anim, &"walk", true)
@@ -479,11 +479,15 @@ func _play_stage4_park_laura_cutscene() -> void:
 			Director.start_camera_tween(camera, Vector2(320.0, 234.0), Vector2(1.56, 1.56), 0.72)
 		await laura_sit_tw.finished
 		_set_actor_state(laura_anim, &"sit", true)
+		if laura_anim != null:
+			laura_anim.position.y = -58.5
 
 	await DialogueManager.play_and_wait("stage4_park_laura_talk")
 
 	# Laura stands and leaves for tomorrow's cafe date so the player can explore or walk home manually.
 	if laura_actor != null:
+		if laura_anim != null:
+			laura_anim.position.y = -45.0
 		_set_actor_state(laura_anim, &"walk", false)
 		var laura_out: Tween = create_tween().set_parallel()
 		laura_out.tween_property(laura_actor, "position:x", 620.0, 1.35).set_trans(Tween.TRANS_LINEAR)
@@ -495,7 +499,7 @@ func _play_stage4_park_laura_cutscene() -> void:
 	if sit_sprite != null:
 		sit_sprite.hide()
 	if player != null and player_anim != null:
-		player.global_position = Vector2(bench_pos.x, 280.0)
+		player.global_position = Vector2(bench_pos.x, 278.0)
 		player_anim.show()
 		player_anim.play(&"idle")
 	if camera != null and player != null:
@@ -657,14 +661,14 @@ func _ensure_free_roam_park_actors() -> void:
 	if _free_roam_laura == null:
 		_free_roam_laura = Node2D.new()
 		_free_roam_laura.name = "FreeRoamLaura"
-		_free_roam_laura.position = Vector2(468.0, 285.0)
+		_free_roam_laura.position = Vector2(536.0, 285.0)
 		add_child(_free_roam_laura)
 
 		var l_spr: AnimatedSprite2D = AnimatedSprite2D.new()
 		l_spr.sprite_frames = LAURA_FRAMES
 		l_spr.animation = &"sit"
-		l_spr.scale = Vector2(2.0, 2.0)
-		l_spr.position = Vector2(0.0, -30.0)
+		l_spr.scale = Vector2(2.1, 2.1)
+		l_spr.position = Vector2(0.0, -56.5)
 		l_spr.flip_h = true
 		l_spr.play(&"sit")
 		_free_roam_laura.add_child(l_spr)
@@ -686,14 +690,14 @@ func _ensure_free_roam_park_actors() -> void:
 	if _free_roam_rina == null:
 		_free_roam_rina = Node2D.new()
 		_free_roam_rina.name = "FreeRoamRina"
-		_free_roam_rina.position = Vector2(188.0, 285.0)
+		_free_roam_rina.position = Vector2(104.0, 285.0)
 		add_child(_free_roam_rina)
 
 		var r_spr: AnimatedSprite2D = AnimatedSprite2D.new()
 		r_spr.sprite_frames = OFFICE_NPC_FRAMES
 		r_spr.animation = &"sit_female"
-		r_spr.scale = Vector2(2.0, 2.0)
-		r_spr.position = Vector2(0.0, -32.0)
+		r_spr.scale = Vector2(2.1, 2.1)
+		r_spr.position = Vector2(0.0, -56.5)
 		r_spr.play(&"sit_female")
 		_free_roam_rina.add_child(r_spr)
 

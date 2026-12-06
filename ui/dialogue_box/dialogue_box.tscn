@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/dialogue_box/dialogue_box.gd" id="1_dlgbox"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="3_reg"]
+[ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="4_panel_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/portrait_frame_9patch.png" id="5_portrait_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/continue_arrow_spritesheet.png" id="6_arrow_tex"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+texture = ExtResource("4_panel_tex")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_portrait"]
+texture = ExtResource("5_portrait_tex")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrow"]
+atlas = ExtResource("6_arrow_tex")
+region = Rect2(0, 0, 12, 12)
+
+[node name="DialogueBox" type="CanvasLayer"]
+layer = 50
+script = ExtResource("1_dlgbox")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -98.0
+offset_right = -20.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="HBox" type="HBoxContainer" parent="Root/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PortraitFrame" type="PanelContainer" parent="Root/Panel/Margin/HBox"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxTexture_portrait")
+
+[node name="PortraitRect" type="TextureRect" parent="Root/Panel/Margin/HBox/PortraitFrame"]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="SpeakerLabel" type="Label" parent="Root/Panel/Margin/HBox/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.21, 0.08, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 8
+text = "Speaker"
+
+[node name="BodyLabel" type="Label" parent="Root/Panel/Margin/HBox/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_fonts/font = ExtResource("3_reg")
+theme_override_font_sizes/font_size = 8
+text = "Dialogue body"
+autowrap_mode = 3
+
+[node name="ChoicesBox" type="VBoxContainer" parent="Root/Panel/Margin/HBox/Content"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="FooterHBox" type="HBoxContainer" parent="Root/Panel/Margin/HBox/Content"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 4
+
+[node name="HintLabel" type="Label" parent="Root/Panel/Margin/HBox/Content/FooterHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.35, 0.26, 1)
+theme_override_fonts/font = ExtResource("3_reg")
+theme_override_font_sizes/font_size = 8
+text = "[Space / E] Lanjut"
+horizontal_alignment = 2
+
+[node name="ContinueArrow" type="TextureRect" parent="Root/Panel/Margin/HBox/Content/FooterHBox"]
+visible = false
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("AtlasTexture_arrow")
+stretch_mode = 5

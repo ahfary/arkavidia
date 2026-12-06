@@ -1,0 +1,541 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/stage_3/stage3_office_scene.gd" id="1_s3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_office_workspace_morning.png" id="2_bg"]
+[ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_pframes"]
+[ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="5_pextra"]
+[ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="6_pinter"]
+[ext_resource type="Script" path="res://core/interaction/interactable.gd" id="7_inter"]
+[ext_resource type="SpriteFrames" path="res://core/npc/office_npc_frames.tres" id="8_coworkers"]
+[ext_resource type="SpriteFrames" path="res://core/npc/boss_sprite_frames.tres" id="9_boss"]
+[ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="10_hud"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="11_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="12_reg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_scene_objects_sheet.png" id="13_objs"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
+size = Vector2(640, 248)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(640, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
+size = Vector2(24, 320)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_spot"]
+radius = 34.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 14)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
+radius = 32.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status"]
+bg_color = Color(0.08, 0.09, 0.15, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.82, 0.42, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+
+[node name="Stage3OfficeScene" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_s3")
+location_name_key = "LOC_OFFICE_WORK"
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+position = Vector2(0, -20)
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="TimeModulate" type="CanvasModulate" parent="."]
+color = Color(1, 1, 1, 1)
+
+[node name="OfficeWalls" type="StaticBody2D" parent="."]
+
+[node name="BackWall" type="CollisionShape2D" parent="OfficeWalls"]
+position = Vector2(320, 124)
+shape = SubResource("RectangleShape2D_wall_top")
+
+[node name="BottomWall" type="CollisionShape2D" parent="OfficeWalls"]
+position = Vector2(320, 320)
+shape = SubResource("RectangleShape2D_wall_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="OfficeWalls"]
+position = Vector2(12, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="RightWall" type="CollisionShape2D" parent="OfficeWalls"]
+position = Vector2(628, 160)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="SceneObjects" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="OfficeChair1" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(121, 274)
+texture = ExtResource("13_objs")
+centered = false
+offset = Vector2(0, -49)
+region_enabled = true
+region_rect = Rect2(2, 259, 29, 59)
+
+[node name="OfficeChair2" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(294, 274)
+texture = ExtResource("13_objs")
+centered = false
+offset = Vector2(0, -49)
+region_enabled = true
+region_rect = Rect2(2, 259, 29, 59)
+
+[node name="OfficeChair3" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(467, 274)
+texture = ExtResource("13_objs")
+centered = false
+offset = Vector2(0, -49)
+region_enabled = true
+region_rect = Rect2(2, 259, 29, 59)
+
+[node name="OfficeDesk1" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(171, 283)
+texture = ExtResource("13_objs")
+centered = false
+offset = Vector2(0, -80)
+region_enabled = true
+region_rect = Rect2(51, 240, 60, 80)
+
+[node name="OfficeDesk2" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(344, 283)
+texture = ExtResource("13_objs")
+centered = false
+offset = Vector2(0, -80)
+region_enabled = true
+region_rect = Rect2(51, 240, 60, 80)
+
+[node name="OfficeDesk3" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(517, 283)
+texture = ExtResource("13_objs")
+centered = false
+offset = Vector2(0, -80)
+region_enabled = true
+region_rect = Rect2(51, 240, 60, 80)
+
+[node name="DimasActor" type="AnimatedSprite2D" parent="."]
+position = Vector2(138, 278)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("8_coworkers")
+animation = &"sit_male"
+offset = Vector2(0, -21)
+
+[node name="CoworkerActor" type="AnimatedSprite2D" parent="."]
+position = Vector2(484, 278)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("8_coworkers")
+animation = &"sit_female"
+offset = Vector2(0, -21)
+
+[node name="BossActor" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(604, 272)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("9_boss")
+animation = &"idle_stand"
+offset = Vector2(0, -16)
+
+[node name="BlueFolderProp" type="Node2D" parent="."]
+z_index = 1
+position = Vector2(598, 248)
+
+[node name="FolderBody" type="Polygon2D" parent="BlueFolderProp"]
+color = Color(0.22, 0.56, 0.94, 1)
+polygon = PackedVector2Array(-7, -5, 7, -5, 8, 4, -8, 4)
+
+[node name="FolderTab" type="Polygon2D" parent="BlueFolderProp"]
+color = Color(0.45, 0.78, 1, 1)
+polygon = PackedVector2Array(-6, -7, 0, -7, 1, -5, -7, -5)
+
+[node name="MessyPapers" type="Node2D" parent="."]
+visible = false
+z_index = -2
+
+[node name="P1" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(298, 250)
+color = Color(0.95, 0.93, 0.86, 0.9)
+polygon = PackedVector2Array(-4, -3, 4, -2, 3, 3, -5, 2)
+
+[node name="P2" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(342, 256)
+color = Color(0.92, 0.9, 0.84, 0.9)
+polygon = PackedVector2Array(-4, -2, 5, -3, 4, 3, -3, 3)
+
+[node name="P3" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(148, 260)
+color = Color(0.95, 0.93, 0.86, 0.9)
+polygon = PackedVector2Array(-4, -2, 4, -3, 5, 2, -3, 3)
+
+[node name="P4" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(496, 256)
+color = Color(0.92, 0.9, 0.84, 0.9)
+polygon = PackedVector2Array(-4, -3, 4, -1, 3, 4, -5, 2)
+
+[node name="P5" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(316, 286)
+color = Color(0.96, 0.95, 0.88, 0.9)
+polygon = PackedVector2Array(-5, -2, 4, -3, 5, 3, -4, 3)
+
+[node name="P6" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(354, 288)
+color = Color(0.9, 0.88, 0.82, 0.9)
+polygon = PackedVector2Array(-4, -3, 5, -2, 3, 3, -4, 2)
+
+[node name="P7" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(214, 284)
+color = Color(0.95, 0.93, 0.86, 0.9)
+polygon = PackedVector2Array(-4, -2, 4, -3, 4, 2, -5, 3)
+
+[node name="P8" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(430, 282)
+color = Color(0.93, 0.91, 0.85, 0.9)
+polygon = PackedVector2Array(-5, -3, 4, -2, 5, 3, -3, 2)
+
+[node name="P9" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(114, 282)
+color = Color(0.95, 0.93, 0.86, 0.9)
+polygon = PackedVector2Array(-4, -3, 4, -2, 3, 3, -5, 2)
+
+[node name="P10" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(536, 284)
+color = Color(0.92, 0.9, 0.84, 0.9)
+polygon = PackedVector2Array(-4, -2, 5, -3, 4, 3, -3, 3)
+
+[node name="P11" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(268, 290)
+color = Color(0.96, 0.95, 0.88, 0.9)
+polygon = PackedVector2Array(-4, -2, 4, -3, 5, 2, -3, 3)
+
+[node name="P12" type="Polygon2D" parent="MessyPapers"]
+position = Vector2(382, 276)
+color = Color(0.9, 0.88, 0.82, 0.9)
+polygon = PackedVector2Array(-4, -3, 4, -1, 3, 4, -5, 2)
+
+[node name="Spots" type="Node2D" parent="."]
+
+[node name="SpotFilingLeft" type="Area2D" parent="Spots"]
+position = Vector2(62, 266)
+script = ExtResource("7_inter")
+interactable_id = "rak_arsip"
+display_name_key = "OBJ_RAK_ARSIP"
+prompt_action_key = "PROMPT_SEARCH"
+prompt_offset = Vector2(0, -64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spots/SpotFilingLeft"]
+shape = SubResource("CircleShape2D_spot")
+
+[node name="MarkerLabel" type="Label" parent="Spots/SpotFilingLeft"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="SpotDimasDesk" type="Area2D" parent="Spots"]
+position = Vector2(196, 276)
+script = ExtResource("7_inter")
+interactable_id = "meja_dimas"
+display_name_key = "OBJ_MEJA_DIMAS"
+prompt_action_key = "PROMPT_GIVE_FOLDER"
+prompt_offset = Vector2(0, -64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spots/SpotDimasDesk"]
+shape = SubResource("CircleShape2D_spot")
+
+[node name="MarkerLabel" type="Label" parent="Spots/SpotDimasDesk"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="SpotMCDesk" type="Area2D" parent="Spots"]
+position = Vector2(370, 276)
+script = ExtResource("7_inter")
+interactable_id = "meja_raka"
+display_name_key = "OBJ_MEJA_RAKA"
+prompt_action_key = "PROMPT_WORK"
+prompt_offset = Vector2(0, -64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spots/SpotMCDesk"]
+shape = SubResource("CircleShape2D_spot")
+
+[node name="MarkerLabel" type="Label" parent="Spots/SpotMCDesk"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="SpotCoworkerDesk" type="Area2D" parent="Spots"]
+position = Vector2(542, 276)
+script = ExtResource("7_inter")
+interactable_id = "meja_rekan"
+display_name_key = "OBJ_MEJA_REKAN"
+prompt_action_key = "PROMPT_SEARCH"
+prompt_offset = Vector2(0, -64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spots/SpotCoworkerDesk"]
+shape = SubResource("CircleShape2D_spot")
+
+[node name="MarkerLabel" type="Label" parent="Spots/SpotCoworkerDesk"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="SpotCoolerCorner" type="Area2D" parent="Spots"]
+position = Vector2(598, 276)
+script = ExtResource("7_inter")
+interactable_id = "sudut_dispenser"
+display_name_key = "OBJ_SUDUT_DISPENSER"
+prompt_action_key = "PROMPT_SEARCH"
+prompt_offset = Vector2(0, -64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spots/SpotCoolerCorner"]
+shape = SubResource("CircleShape2D_spot")
+
+[node name="MarkerLabel" type="Label" parent="Spots/SpotCoolerCorner"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="SpawnEntry" type="Marker2D" parent="."]
+position = Vector2(64, 284)
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(64, 284)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("4_pframes")
+animation = &"idle"
+
+[node name="ExtraActionSprite" type="AnimatedSprite2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("5_pextra")
+animation = &"hand_glow"
+
+[node name="HandGlowLight" type="Polygon2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(10, -28)
+color = Color(0.45, 0.85, 1, 0.45)
+polygon = PackedVector2Array(-10, 0, -7, -7, 0, -10, 7, -7, 10, 0, 7, 7, 0, 10, -7, 7)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_player")
+
+[node name="PlayerInteractor" type="Area2D" parent="CharacterBody2D"]
+position = Vector2(0, -10)
+script = ExtResource("6_pinter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/PlayerInteractor"]
+shape = SubResource("CircleShape2D_interactor")
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+limit_left = 0
+limit_top = 0
+limit_right = 640
+limit_bottom = 320
+
+[node name="OfficeHUD" type="CanvasLayer" parent="."]
+layer = 22
+
+[node name="FrustrationVignette" type="ColorRect" parent="OfficeHUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.55, 0.08, 0.12, 0)
+
+[node name="WorkStatusPanel" type="PanelContainer" parent="OfficeHUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -195.0
+offset_top = 8.0
+offset_right = 195.0
+offset_bottom = 26.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_status")
+
+[node name="Margin" type="MarginContainer" parent="OfficeHUD/WorkStatusPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="OfficeHUD/WorkStatusPanel/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.68, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 8
+text = "Percobaan 1/3"
+horizontal_alignment = 1
+
+[node name="NotifStack" type="VBoxContainer" parent="OfficeHUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -252.0
+offset_top = -126.0
+offset_right = -10.0
+offset_bottom = -28.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 2
+
+[node name="WorkMinigamePanel" type="PanelContainer" parent="OfficeHUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -132.0
+offset_top = -94.0
+offset_right = 132.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_status")
+
+[node name="Margin" type="MarginContainer" parent="OfficeHUD/WorkMinigamePanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="OfficeHUD/WorkMinigamePanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HeaderRow" type="HBoxContainer" parent="OfficeHUD/WorkMinigamePanel/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MinigameTitle" type="Label" parent="OfficeHUD/WorkMinigamePanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.94, 0.68, 1)
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 8
+text = "Kerjakan Tugas (0/3)"
+
+[node name="MinigameHint" type="Label" parent="OfficeHUD/WorkMinigamePanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 7
+text = "[Space/E]"
+
+[node name="BarTrack" type="ColorRect" parent="OfficeHUD/WorkMinigamePanel/Margin/VBox"]
+custom_minimum_size = Vector2(240, 16)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.14, 0.16, 0.24, 1)
+
+[node name="GreenZone" type="ColorRect" parent="OfficeHUD/WorkMinigamePanel/Margin/VBox/BarTrack"]
+layout_mode = 0
+offset_left = 96.0
+offset_right = 144.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.22, 0.78, 0.42, 0.92)
+
+[node name="Cursor" type="ColorRect" parent="OfficeHUD/WorkMinigamePanel/Margin/VBox/BarTrack"]
+layout_mode = 0
+offset_top = -1.0
+offset_right = 5.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(1, 0.98, 0.85, 1)
+
+[node name="FeedbackLabel" type="Label" parent="OfficeHUD/WorkMinigamePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 7
+text = "Tekan [Space] / [E] di area hijau!"
+horizontal_alignment = 1
+
+[node name="QuestHUD" parent="." instance=ExtResource("10_hud")]

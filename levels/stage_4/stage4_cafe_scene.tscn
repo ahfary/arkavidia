@@ -1,0 +1,582 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/stage_4/stage4_cafe_scene.gd" id="1_s4cafe"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_cafe.png" id="2_bg"]
+[ext_resource type="Script" uid="uid://bm71j815h6fnx" path="res://character_body_2d.gd" id="3_player"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="4_pframes"]
+[ext_resource type="SpriteFrames" path="res://core/player/protagonist_extra_frames.tres" id="5_pextra"]
+[ext_resource type="Script" path="res://core/interaction/player_interactor.gd" id="6_pinter"]
+[ext_resource type="Script" path="res://core/interaction/interactable.gd" id="7_inter"]
+[ext_resource type="SpriteFrames" path="res://core/npc/laura_sprite_frames.tres" id="8_laura"]
+[ext_resource type="SpriteFrames" path="res://core/npc/korban_sprite_frames.tres" id="9_barista"]
+[ext_resource type="PackedScene" path="res://ui/hud/quest_hud.tscn" id="10_hud"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="11_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="12_reg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cafe_coffee.png" id="13_kopi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cafe_toast.png" id="14_roti"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cv_paper.tres" id="15_menu"]
+[ext_resource type="Texture2D" path="res://assets/ui/dialogue_panel_9patch.png" id="16_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_normal_9patch.png" id="17_btn_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/choice_button_active_9patch.png" id="18_btn_a"]
+[ext_resource type="SpriteFrames" path="res://core/npc/butterfly_sprite_frames.tres" id="19_bfly"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_scene_objects_sheet.png" id="20_objs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/prop_cafe_tray.png" id="21_tray"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
+size = Vector2(640, 262)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(640, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_left"]
+size = Vector2(36, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_right"]
+size = Vector2(24, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_counter"]
+size = Vector2(124, 48)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_spot"]
+radius = 40.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 14)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interactor"]
+radius = 32.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status"]
+bg_color = Color(0.1, 0.08, 0.08, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.78, 0.45, 0.88)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s4_card"]
+texture = ExtResource("16_panel")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s4_btn_n"]
+texture = ExtResource("17_btn_n")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s4_btn_a"]
+texture = ExtResource("18_btn_a")
+texture_margin_left = 8.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[node name="Stage4CafeScene" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_s4cafe")
+location_name_key = "LOC_CAFE"
+
+[node name="TimeModulate" type="CanvasModulate" parent="."]
+color = Color(1, 0.92, 0.82, 1)
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -10
+position = Vector2(0, -20)
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="CafeWalls" type="StaticBody2D" parent="."]
+
+[node name="BackWall" type="CollisionShape2D" parent="CafeWalls"]
+position = Vector2(320, 131)
+shape = SubResource("RectangleShape2D_wall_top")
+
+[node name="BottomWall" type="CollisionShape2D" parent="CafeWalls"]
+position = Vector2(320, 320)
+shape = SubResource("RectangleShape2D_wall_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="CafeWalls"]
+position = Vector2(18, 160)
+shape = SubResource("RectangleShape2D_wall_left")
+
+[node name="RightWall" type="CollisionShape2D" parent="CafeWalls"]
+position = Vector2(636, 160)
+shape = SubResource("RectangleShape2D_wall_right")
+
+[node name="CounterCollider" type="CollisionShape2D" parent="CafeWalls"]
+position = Vector2(578, 250)
+shape = SubResource("RectangleShape2D_counter")
+
+[node name="SceneObjects" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="CafeRegister" type="Sprite2D" parent="SceneObjects"]
+position = Vector2(515, 277)
+texture = ExtResource("20_objs")
+centered = false
+offset = Vector2(0, -56)
+region_enabled = true
+region_rect = Rect2(3, 168, 125, 56)
+
+[node name="CounterCup" type="Sprite2D" parent="SceneObjects/CafeRegister"]
+position = Vector2(24, -60)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("13_kopi")
+
+[node name="CounterToast" type="Sprite2D" parent="SceneObjects/CafeRegister"]
+position = Vector2(72, -60)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("14_roti")
+
+[node name="CafeDecor" type="Node2D" parent="."]
+z_index = -1
+
+[node name="VasePot" type="Polygon2D" parent="CafeDecor"]
+z_index = 2
+position = Vector2(242, 218)
+color = Color(0.76, 0.42, 0.3, 1)
+polygon = PackedVector2Array(-4, -3, 4, -3, 3, 5, -3, 5)
+
+[node name="VaseFlower" type="Polygon2D" parent="CafeDecor/VasePot"]
+color = Color(0.98, 0.78, 0.36, 1)
+polygon = PackedVector2Array(-4, -8, 0, -11, 4, -8, 2, -3, -2, -3)
+
+[node name="TableMenu" type="Sprite2D" parent="CafeDecor"]
+z_index = 2
+position = Vector2(218, 224)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("15_menu")
+
+[node name="TableOrderProps" type="Node2D" parent="."]
+visible = false
+z_index = 2
+
+[node name="CoffeeMC" type="Sprite2D" parent="TableOrderProps"]
+position = Vector2(224, 226)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("13_kopi")
+
+[node name="CoffeeLaura" type="Sprite2D" parent="TableOrderProps"]
+position = Vector2(260, 226)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("13_kopi")
+
+[node name="ToastPlate" type="Sprite2D" parent="TableOrderProps"]
+position = Vector2(242, 230)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("14_roti")
+
+[node name="AmbientMotes" type="Node2D" parent="."]
+z_index = 5
+
+[node name="Mote1" type="Polygon2D" parent="AmbientMotes"]
+position = Vector2(180, 170)
+color = Color(1, 0.92, 0.72, 0.35)
+polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
+
+[node name="Mote2" type="Polygon2D" parent="AmbientMotes"]
+position = Vector2(290, 150)
+color = Color(1, 0.92, 0.72, 0.3)
+polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
+
+[node name="Mote3" type="Polygon2D" parent="AmbientMotes"]
+position = Vector2(390, 168)
+color = Color(1, 0.92, 0.72, 0.35)
+polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
+
+[node name="Mote4" type="Polygon2D" parent="AmbientMotes"]
+position = Vector2(460, 142)
+color = Color(1, 0.92, 0.72, 0.28)
+polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
+
+[node name="Mote5" type="Polygon2D" parent="AmbientMotes"]
+position = Vector2(560, 198)
+color = Color(1, 0.96, 0.86, 0.4)
+polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
+
+[node name="AngelButterfly" type="AnimatedSprite2D" parent="."]
+visible = false
+z_index = 6
+position = Vector2(540, 74)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("19_bfly")
+animation = &"fly"
+
+[node name="AuraGlow" type="Polygon2D" parent="AngelButterfly"]
+z_index = -1
+color = Color(0.65, 0.92, 1, 0.28)
+polygon = PackedVector2Array(-14, 0, -10, -10, 0, -14, 10, -10, 14, 0, 10, 10, 0, 14, -10, 10)
+
+[node name="BaristaActor" type="AnimatedSprite2D" parent="."]
+position = Vector2(578, 266)
+scale = Vector2(2.0, 2.0)
+sprite_frames = ExtResource("9_barista")
+animation = &"idle"
+offset = Vector2(0, -23)
+flip_h = true
+
+[node name="LauraActor" type="Node2D" parent="."]
+position = Vector2(292, 278)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="LauraActor"]
+position = Vector2(0, -45)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("8_laura")
+animation = &"sit"
+flip_h = true
+
+[node name="Spots" type="Node2D" parent="."]
+
+[node name="SpotLauraTable" type="Area2D" parent="Spots"]
+position = Vector2(186, 282)
+script = ExtResource("7_inter")
+interactable_id = "meja_laura"
+display_name_key = "OBJ_MEJA_KAFE"
+prompt_action_key = "PROMPT_TALK"
+prompt_offset = Vector2(0, -64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spots/SpotLauraTable"]
+shape = SubResource("CircleShape2D_spot")
+
+[node name="MarkerLabel" type="Label" parent="Spots/SpotLauraTable"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="SpotCounter" type="Area2D" parent="Spots"]
+position = Vector2(536, 284)
+script = ExtResource("7_inter")
+interactable_id = "meja_kasir"
+display_name_key = "OBJ_KASIR_KAFE"
+prompt_action_key = "PROMPT_ORDER"
+prompt_offset = Vector2(0, -64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spots/SpotCounter"]
+shape = SubResource("CircleShape2D_spot")
+
+[node name="MarkerLabel" type="Label" parent="Spots/SpotCounter"]
+visible = false
+z_index = 12
+offset_left = -12.0
+offset_top = -54.0
+offset_right = 12.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "!"
+horizontal_alignment = 1
+
+[node name="SpawnDoor" type="Marker2D" parent="."]
+position = Vector2(100, 282)
+
+[node name="ChairSpot" type="Marker2D" parent="."]
+position = Vector2(186, 278)
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(100, 282)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D"]
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("4_pframes")
+animation = &"idle"
+
+[node name="MessyHairProp" type="Polygon2D" parent="CharacterBody2D"]
+z_index = 3
+position = Vector2(0, -56)
+color = Color(0.16, 0.1, 0.08, 1)
+polygon = PackedVector2Array(-8, 2, -10, -4, -5, -1, -3, -7, 0, -2, 4, -8, 6, -2, 10, -5, 8, 2, 2, 1, -3, 2)
+
+[node name="SitSprite" type="AnimatedSprite2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("5_pextra")
+animation = &"sit"
+
+[node name="ExtraActionSprite" type="AnimatedSprite2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(0, -30)
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("5_pextra")
+animation = &"hand_glow"
+
+[node name="HandGlowLight" type="Polygon2D" parent="CharacterBody2D"]
+visible = false
+position = Vector2(10, -28)
+color = Color(0.45, 0.85, 1, 0.45)
+polygon = PackedVector2Array(-10, 0, -7, -7, 0, -10, 7, -7, 10, 0, 7, 7, 0, 10, -7, 7)
+
+[node name="TrayProp" type="Node2D" parent="CharacterBody2D"]
+visible = false
+z_index = 2
+position = Vector2(0, -52)
+
+[node name="TrayBoard" type="Sprite2D" parent="CharacterBody2D/TrayProp"]
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("21_tray")
+
+[node name="TrayCoffee" type="Sprite2D" parent="CharacterBody2D/TrayProp"]
+position = Vector2(-4, -5)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("13_kopi")
+
+[node name="TrayToast" type="Sprite2D" parent="CharacterBody2D/TrayProp"]
+position = Vector2(5, -4)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("14_roti")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_player")
+
+[node name="PlayerInteractor" type="Area2D" parent="CharacterBody2D"]
+position = Vector2(0, -10)
+script = ExtResource("6_pinter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/PlayerInteractor"]
+shape = SubResource("CircleShape2D_interactor")
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+limit_left = 0
+limit_top = 0
+limit_right = 640
+limit_bottom = 320
+
+[node name="CafeHUD" type="CanvasLayer" parent="."]
+layer = 22
+
+[node name="StatusPanel" type="PanelContainer" parent="CafeHUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -205.0
+offset_top = 8.0
+offset_right = 205.0
+offset_bottom = 26.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_status")
+
+[node name="Margin" type="MarginContainer" parent="CafeHUD/StatusPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="CafeHUD/StatusPanel/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 8
+text = "Temui Laura"
+horizontal_alignment = 1
+
+[node name="TrayMinigamePanel" type="PanelContainer" parent="CafeHUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -132.0
+offset_top = -94.0
+offset_right = 132.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_status")
+
+[node name="Margin" type="MarginContainer" parent="CafeHUD/TrayMinigamePanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="CafeHUD/TrayMinigamePanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HeaderRow" type="HBoxContainer" parent="CafeHUD/TrayMinigamePanel/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MinigameTitle" type="Label" parent="CafeHUD/TrayMinigamePanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.94, 0.68, 1)
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 8
+text = "Bawa Nampan Kopi (0/2)"
+
+[node name="MinigameHint" type="Label" parent="CafeHUD/TrayMinigamePanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 7
+text = "[Space / E]"
+
+[node name="BarTrack" type="ColorRect" parent="CafeHUD/TrayMinigamePanel/Margin/VBox"]
+custom_minimum_size = Vector2(240, 16)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.14, 0.16, 0.24, 1)
+
+[node name="GreenZone" type="ColorRect" parent="CafeHUD/TrayMinigamePanel/Margin/VBox/BarTrack"]
+layout_mode = 0
+offset_left = 96.0
+offset_right = 144.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.22, 0.78, 0.42, 0.92)
+
+[node name="Cursor" type="ColorRect" parent="CafeHUD/TrayMinigamePanel/Margin/VBox/BarTrack"]
+layout_mode = 0
+offset_top = -1.0
+offset_right = 5.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(1, 0.98, 0.85, 1)
+
+[node name="FeedbackLabel" type="Label" parent="CafeHUD/TrayMinigamePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 7
+text = "Tekan [Space] / [E] di area hijau!"
+horizontal_alignment = 1
+
+[node name="Stage5EndOverlay" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="BlackoutRect" type="ColorRect" parent="Stage5EndOverlay"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="EndPanel" type="PanelContainer" parent="Stage5EndOverlay"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -172.0
+offset_top = -102.0
+offset_right = 172.0
+offset_bottom = 102.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_s4_card")
+
+[node name="Margin" type="MarginContainer" parent="Stage5EndOverlay/EndPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Stage5EndOverlay/EndPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.19, 0.07, 1)
+theme_override_fonts/font = ExtResource("11_bold")
+theme_override_font_sizes/font_size = 10
+text = "Tamat — Datang Apa Adanya"
+horizontal_alignment = 1
+
+[node name="DescLabel" type="Label" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.12, 0.09, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 8
+text = "Raka memilih berhenti mengulang waktu demi kesempurnaan. Hari ini tetap berantakan, tetapi ia tetap datang menemui Laura apa adanya."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnReplayStage5" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s4_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s4_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s4_btn_a")
+text = "[1] Mainkan Ulang Stage 5"
+
+[node name="BtnReplayStage4" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s4_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s4_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s4_btn_a")
+text = "[2] Mainkan Ulang Stage 4"
+
+[node name="BtnBackProlog" type="Button" parent="Stage5EndOverlay/EndPanel/Margin/VBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.32, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("12_reg")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxTexture_s4_btn_n")
+theme_override_styles/hover = SubResource("StyleBoxTexture_s4_btn_a")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_s4_btn_a")
+text = "[3] Mainkan Ulang dari Prolog"
+
+[node name="QuestHUD" parent="." instance=ExtResource("10_hud")]

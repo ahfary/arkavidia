@@ -1,0 +1,1282 @@
+{
+  "stage4_park_laura_bond_extra": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_PARK_BOND_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_PARK_BOND_2"
+      }
+    ]
+  },
+  "stage4_cafe_bond_warm_greet": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_BOND_GREET_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_BOND_GREET_2"
+      }
+    ]
+  },
+  "stage4_cafe_tray_spilled": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S4_CAFE_SPILL_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_SPILL_LAURA_1"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_SPILL_LAURA_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_SPILL_MC_2"
+      }
+    ]
+  },
+  "stage4_cafe_spesial_comment": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_SPESIAL_LAURA"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_SPESIAL_MC"
+      }
+    ]
+  },
+  "stage4_cafe_gift_reaction": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_GIFT_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_GIFT_2"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_GIFT_3"
+      }
+    ]
+  },
+  "stage4_cafe_gift_reaction_high": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_GIFT_HIGH_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_GIFT_HIGH_2"
+      }
+    ]
+  },
+  "stage4_cafe_high_bond_end": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S4_CAFE_HIGH_END_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S4_CAFE_HIGH_END_2"
+      }
+    ]
+  },
+  "stage5_e3_gift_callback": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_E3_GIFT_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E3_GIFT_2"
+      }
+    ]
+  },
+  "stage5_e3_high_bond_talk": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_E3_BOND_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_E3_BOND_2"
+      }
+    ]
+  },
+  "stage3_l3_bond_help": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S3_L3_BOND_DIMAS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S3_L3_BOND_MC"
+      }
+    ]
+  },
+  "stage3_l5_coworker_vouch": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S3_L5_VOUCH_DIMAS"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_S3_L5_VOUCH_RINA"
+      },
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S3_L5_VOUCH_BOSS"
+      }
+    ]
+  },
+  "stage5_bs3_laura_bond_high": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_S5_BS3_BOND_LAURA"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS3_BOND_MC"
+      }
+    ]
+  },
+  "stage5_bs4_bond_support": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_S5_BS4_BOND_DIMAS"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_S5_BS4_BOND_RINA"
+      }
+    ]
+  },
+  "stage5_bs5_bond_praise": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_ATASAN",
+        "portrait": "atasan",
+        "text": "DLG_S5_BS5_BOND_BOSS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S5_BS5_BOND_MC"
+      }
+    ]
+  },
+  "freeroam_ibukos_tier0": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_0_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_IBUKOS_0A",
+            "events": [
+              {"type": "add_bond", "npc": "ibu_kos", "amount": 1}
+            ],
+            "next_id": "freeroam_ibukos_0a"
+          },
+          {
+            "text": "CHOICE_FR_IBUKOS_0B",
+            "events": [
+              {"type": "add_bond", "npc": "ibu_kos", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_ibukos_0b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_ibukos_0a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_0A_MC"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_0A_RES"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_0A_EXTRA"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_0A_MC2"
+      }
+    ]
+  },
+  "freeroam_ibukos_0b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_0B_MC"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_0B_RES"
+      }
+    ]
+  },
+  "freeroam_ibukos_tier1": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_1_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_IBUKOS_1A",
+            "events": [
+              {"type": "add_bond", "npc": "ibu_kos", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_ibukos_1a"
+          },
+          {
+            "text": "CHOICE_FR_IBUKOS_1B",
+            "events": [
+              {"type": "add_bond", "npc": "ibu_kos", "amount": 1}
+            ],
+            "next_id": "freeroam_ibukos_1b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_ibukos_1a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_1A_MC"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_1A_RES"
+      }
+    ]
+  },
+  "freeroam_ibukos_1b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_1B_MC"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_1B_RES"
+      }
+    ]
+  },
+  "freeroam_ibukos_tier2": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_2_1",
+        "events": [
+          {"type": "add_bond", "npc": "ibu_kos", "amount": 1},
+          {"type": "add_stress", "amount": -1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_2_2"
+      }
+    ]
+  },
+  "freeroam_ibukos_tier2_gift": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_2_GIFT",
+        "events": [
+          {"type": "give_item", "item_id": "kopi_instan", "amount": 1},
+          {"type": "set_flag", "flag": "ibu_kos_care_pkg_given", "value": true},
+          {"type": "add_bond", "npc": "ibu_kos", "amount": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_2_2"
+      }
+    ]
+  },
+  "freeroam_dimas_tier0": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_0_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_DIMAS_0A",
+            "events": [
+              {"type": "add_bond", "npc": "coworker", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_dimas_0a"
+          },
+          {
+            "text": "CHOICE_FR_DIMAS_0B",
+            "events": [
+              {"type": "add_bond", "npc": "coworker", "amount": 1}
+            ],
+            "next_id": "freeroam_dimas_0b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_dimas_0a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_0A_MC"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_0A_RES"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_0A_MC2"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_0A_RES2"
+      }
+    ]
+  },
+  "freeroam_dimas_0b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_0B_MC"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_0B_RES"
+      }
+    ]
+  },
+  "freeroam_dimas_tier1": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_1_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_DIMAS_1A",
+            "events": [
+              {"type": "add_bond", "npc": "coworker", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_dimas_1a"
+          },
+          {
+            "text": "CHOICE_FR_DIMAS_1B",
+            "events": [
+              {"type": "add_bond", "npc": "coworker", "amount": 1}
+            ],
+            "next_id": "freeroam_dimas_1b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_dimas_1a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_1A_MC"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_1A_RES"
+      }
+    ]
+  },
+  "freeroam_dimas_1b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_1B_MC"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_1B_RES"
+      }
+    ]
+  },
+  "freeroam_dimas_tier1_tip": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_1_TIP",
+        "events": [
+          {"type": "add_money", "amount": 10000, "reason": "dimas_tip"},
+          {"type": "set_flag", "flag": "dimas_tip_given", "value": true},
+          {"type": "add_bond", "npc": "coworker", "amount": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_1A_MC"
+      }
+    ]
+  },
+  "freeroam_dimas_tier2": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_2_1",
+        "events": [
+          {"type": "add_bond", "npc": "coworker", "amount": 1},
+          {"type": "add_stress", "amount": -1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_2_2"
+      }
+    ]
+  },
+  "freeroam_rina_tier0": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_0_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_RINA_0A",
+            "events": [
+              {"type": "add_bond", "npc": "coworker", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_rina_0a"
+          },
+          {
+            "text": "CHOICE_FR_RINA_0B",
+            "events": [
+              {"type": "add_bond", "npc": "coworker", "amount": 1}
+            ],
+            "next_id": "freeroam_rina_0b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_rina_0a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_0A_MC"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_0A_RES"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_0A_RES2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_0A_MC2"
+      }
+    ]
+  },
+  "freeroam_rina_0b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_0B_MC"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_0B_RES"
+      }
+    ]
+  },
+  "freeroam_rina_tier1": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_1_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_RINA_1A",
+            "events": [
+              {"type": "add_bond", "npc": "coworker", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_rina_1a"
+          },
+          {
+            "text": "CHOICE_FR_RINA_1B",
+            "events": [
+              {"type": "add_bond", "npc": "coworker", "amount": 1}
+            ],
+            "next_id": "freeroam_rina_1b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_rina_1a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_1A_MC"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_1A_RES"
+      }
+    ]
+  },
+  "freeroam_rina_1b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_1B_MC"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_1B_RES"
+      }
+    ]
+  },
+  "freeroam_rina_tier1_tip": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_1_TIP",
+        "events": [
+          {"type": "add_money", "amount": 15000, "reason": "rina_tip"},
+          {"type": "set_flag", "flag": "rina_tip_given", "value": true},
+          {"type": "add_bond", "npc": "coworker", "amount": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_1A_MC"
+      }
+    ]
+  },
+  "freeroam_rina_tier2": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_2_1",
+        "events": [
+          {"type": "add_bond", "npc": "coworker", "amount": 1},
+          {"type": "add_stress", "amount": -1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_2_2"
+      }
+    ]
+  },
+  "freeroam_laura_rewind_notice": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_REWIND_1",
+        "events": [
+          {"type": "mark_social", "talk_id": "laura_rewind_notice"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_FR_LAURA_REWIND_2"
+      }
+    ]
+  },
+  "freeroam_laura_formal_remark": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_FORMAL_1",
+        "events": [
+          {"type": "mark_social", "talk_id": "laura_formal_remark"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_FORMAL_2"
+      }
+    ]
+  },
+  "freeroam_laura_share_coffee": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_COFFEE_ASK",
+        "choices": [
+          {
+            "text": "CHOICE_FR_LAURA_COFFEE_YES",
+            "events": [
+              {"type": "remove_item", "item_id": "kopi_instan", "amount": 1},
+              {"type": "add_bond", "npc": "laura", "amount": 2},
+              {"type": "add_stress", "amount": -2},
+              {"type": "mark_social", "talk_id": "laura_bench_coffee"}
+            ],
+            "next_id": "freeroam_laura_coffee_yes"
+          },
+          {
+            "text": "CHOICE_FR_LAURA_COFFEE_NO",
+            "events": [
+              {"type": "add_bond", "npc": "laura", "amount": 1}
+            ],
+            "next_id": "freeroam_laura_coffee_no"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_laura_coffee_yes": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_COFFEE_YES_MC"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_COFFEE_YES_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_COFFEE_YES_2"
+      }
+    ]
+  },
+  "freeroam_laura_coffee_no": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_COFFEE_NO_MC"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_COFFEE_NO"
+      }
+    ]
+  },
+  "freeroam_laura_tier0": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_0_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_LAURA_0A",
+            "events": [
+              {"type": "add_bond", "npc": "laura", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_laura_0a"
+          },
+          {
+            "text": "CHOICE_FR_LAURA_0B",
+            "events": [
+              {"type": "add_bond", "npc": "laura", "amount": 1}
+            ],
+            "next_id": "freeroam_laura_0b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_laura_0a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_0A_MC"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_0A_RES"
+      }
+    ]
+  },
+  "freeroam_laura_0b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_0B_MC"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_0B_RES"
+      }
+    ]
+  },
+  "freeroam_laura_tier1": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_1_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_LAURA_1A",
+            "events": [
+              {"type": "add_bond", "npc": "laura", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_laura_1a"
+          },
+          {
+            "text": "CHOICE_FR_LAURA_1B",
+            "events": [
+              {"type": "add_bond", "npc": "laura", "amount": 1}
+            ],
+            "next_id": "freeroam_laura_1b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_laura_1a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_1A_MC"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_1A_RES"
+      }
+    ]
+  },
+  "freeroam_laura_1b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_1B_MC"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_1B_RES"
+      }
+    ]
+  },
+  "freeroam_laura_tier2": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_2_1",
+        "choices": [
+          {
+            "text": "CHOICE_FR_LAURA_2A",
+            "events": [
+              {"type": "add_bond", "npc": "laura", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_laura_2a"
+          },
+          {
+            "text": "CHOICE_FR_LAURA_2B",
+            "events": [
+              {"type": "add_bond", "npc": "laura", "amount": 1},
+              {"type": "add_stress", "amount": -1}
+            ],
+            "next_id": "freeroam_laura_2b"
+          }
+        ]
+      }
+    ]
+  },
+  "freeroam_laura_2a": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_2A_MC"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_2A_RES"
+      }
+    ]
+  },
+  "freeroam_laura_2b": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_2B_MC"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_2B_RES"
+      }
+    ]
+  },
+  "freeroam_ibukos_favor_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_FAV_1",
+        "events": [
+          {"type": "set_favor", "npc": "ibu_kos", "stage": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_FAV_2"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_FAV_3"
+      }
+    ]
+  },
+  "freeroam_ibukos_favor_complete": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_FAV_DONE_1",
+        "events": [
+          {"type": "set_favor", "npc": "ibu_kos", "stage": 2},
+          {"type": "add_bond", "npc": "ibu_kos", "amount": 2},
+          {"type": "add_money", "amount": 25000, "reason": "ibukos_favor"},
+          {"type": "give_item", "item_id": "roti_hangat", "amount": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_FAV_DONE_2"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_FAV_DONE_3"
+      }
+    ]
+  },
+  "freeroam_ibukos_gift_roti": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_IBUKOS_ROTI_1",
+        "events": [
+          {"type": "remove_item", "item_id": "roti_hangat", "amount": 1},
+          {"type": "add_bond", "npc": "ibu_kos", "amount": 1},
+          {"type": "add_stress", "amount": -1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_IBUKOS_ROTI_2"
+      }
+    ]
+  },
+  "freeroam_dimas_favor_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_FAV_1",
+        "events": [
+          {"type": "set_favor", "npc": "dimas", "stage": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_FAV_2"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_FAV_3"
+      }
+    ]
+  },
+  "freeroam_dimas_favor_complete": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_FAV_DONE_1",
+        "events": [
+          {"type": "set_favor", "npc": "dimas", "stage": 2},
+          {"type": "add_bond", "npc": "coworker", "amount": 2},
+          {"type": "add_money", "amount": 30000, "reason": "dimas_favor"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_FAV_DONE_2"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_FAV_DONE_3"
+      }
+    ]
+  },
+  "freeroam_dimas_treat_coffee": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_COFFEE_1",
+        "events": [
+          {"type": "remove_item", "item_id": "kopi_traktiran", "amount": 1},
+          {"type": "set_flag", "flag": "dimas_coffee_treated", "value": true},
+          {"type": "add_bond", "npc": "coworker", "amount": 2},
+          {"type": "add_stress", "amount": -2}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_COFFEE_2"
+      }
+    ]
+  },
+  "freeroam_dimas_rewind_talk": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_REW_1",
+        "events": [
+          {"type": "mark_social", "talk_id": "dimas_rewind_talk"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_DIMAS_REW_2"
+      },
+      {
+        "speaker": "SPEAKER_DIMAS",
+        "portrait": "dimas",
+        "text": "DLG_FR_DIMAS_REW_3"
+      }
+    ]
+  },
+  "freeroam_rina_favor_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_FAV_1",
+        "events": [
+          {"type": "set_favor", "npc": "rina", "stage": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_FAV_2"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_FAV_3"
+      }
+    ]
+  },
+  "freeroam_rina_favor_complete": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_FAV_DONE_1",
+        "events": [
+          {"type": "remove_item", "item_id": "buku_sketsa", "amount": 1},
+          {"type": "set_favor", "npc": "rina", "stage": 2},
+          {"type": "add_bond", "npc": "coworker", "amount": 2},
+          {"type": "add_money", "amount": 35000, "reason": "rina_favor"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_RINA_FAV_DONE_2"
+      },
+      {
+        "speaker": "SPEAKER_REKAN",
+        "portrait": "rekan",
+        "text": "DLG_FR_RINA_FAV_DONE_3"
+      }
+    ]
+  },
+  "freeroam_laura_favor_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_FAV_1",
+        "events": [
+          {"type": "set_favor", "npc": "laura", "stage": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_FAV_2"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_FAV_3"
+      }
+    ]
+  },
+  "freeroam_laura_favor_complete": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_FAV_DONE_1",
+        "events": [
+          {"type": "set_favor", "npc": "laura", "stage": 2},
+          {"type": "add_bond", "npc": "laura", "amount": 2},
+          {"type": "add_stress", "amount": -3}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_FAV_DONE_2"
+      },
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_FAV_DONE_3"
+      }
+    ]
+  },
+  "freeroam_laura_honest_remark": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_HONEST_1",
+        "events": [
+          {"type": "mark_social", "talk_id": "laura_honest_remark"},
+          {"type": "add_bond", "npc": "laura", "amount": 1}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_HONEST_2"
+      }
+    ]
+  },
+  "freeroam_laura_gift_reminisce": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_LAURA",
+        "portrait": "laura",
+        "text": "DLG_FR_LAURA_GIFT_REM_1",
+        "events": [
+          {"type": "mark_social", "talk_id": "laura_gift_reminisce"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_LAURA_GIFT_REM_2"
+      }
+    ]
+  },
+  "street_time_echo_event": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_FR_ECHO_1"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_ECHO_2",
+        "choices": [
+          {
+            "text": "CHOICE_FR_ECHO_REWIND",
+            "events": [
+              {"type": "rewind_choice", "did_rewind": true, "flag": "street_echo_done"}
+            ],
+            "next_id": "street_echo_rewind"
+          },
+          {
+            "text": "CHOICE_FR_ECHO_ACCEPT",
+            "events": [
+              {"type": "rewind_choice", "did_rewind": false, "flag": "street_echo_done"},
+              {"type": "add_bond", "npc": "ibu_kos", "amount": 1}
+            ],
+            "next_id": "street_echo_accept"
+          }
+        ]
+      }
+    ]
+  },
+  "street_echo_rewind": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_FR_ECHO_REW_MC"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_ECHO_REW_RES"
+      }
+    ]
+  },
+  "street_echo_accept": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_FR_ECHO_ACC_MC"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_FR_ECHO_ACC_RES"
+      }
+    ]
+  }
+}

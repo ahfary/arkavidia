@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://core/skills/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = "dash"
+name_key = "SKILL_DASH_NAME"
+description_key = "SKILL_DASH_DESC"
+input_action = "skill_1"
+duration = 0.38
+cooldown = 2.0
+world_time_scale = 1.0
+unlocked_by_default = false
+tint_color = Color(1, 0.9, 0.25, 0)

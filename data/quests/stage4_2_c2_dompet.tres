@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_dompet_c2"]
+script = ExtResource("2_qobj")
+id = "ambil_dompet_c2"
+description_key = "OBJ_S4_2_DOMPET"
+type = 0
+target_id = "dompet_raka"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_keluar_s4_c2"]
+script = ExtResource("2_qobj")
+id = "keluar_kos_s4_c2"
+description_key = "OBJ_S4_2_EXIT"
+type = 2
+target_id = "pintu_keluar_s4"
+required_count = 1
+prerequisite_ids = Array[String](["ambil_dompet_c2"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage4_2_c2_dompet"
+title_key = "QUEST_S4_2_C2_TITLE"
+description_key = "QUEST_S4_2_C2_DESC"
+stage_tag = "Stage 4-2"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_dompet_c2"), SubResource("Resource_keluar_s4_c2")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

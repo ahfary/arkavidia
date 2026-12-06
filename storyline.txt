@@ -1,0 +1,47 @@
+1. Prolog
+    1. Kos, berangkat interview
+    MC mau berangkat interview
+        
+        Misi:
+        
+        - Ambil kunci
+    2. Jalanan, jalan ke kantor (cutscene)
+    MC berangkat ke kantor, dokumen ketinggalan
+        
+        Misi:
+        
+        - Balik ke kos ambil dokumen
+    3. Kos, ambil dokumen
+    MC ambil dokumen
+        
+        Misi:
+        
+        - Ambil dokumen
+        - Keluar kos buat ke kantor
+    4. Kantor, ditolak kerja (cutscene)
+    MC telat interview dan ditolak kerja
+    5. Taman, dapet kekuatan (cutscene)
+    MC duduk di taman abis ketolak kerja. Dialog berharap bisa kembali ke masa lalu buat benerin kesalahannya. Tiba-tiba kupu kupu putih dateng dan nanya apakah MC yakin dengan kembali ke masa lalu masalahnya pasti selesai. MC jawab iya, jadi kupu-kupu itu bilang MC sekarang punya kekuatan buat kembali ke masa lalu.
+    6. Kos, bersih-bersih
+    Abis dari taman, MC balik ke kos dan mutusin buat bersih-bersih kamarnya
+    Misi:
+        - Beresin kamar
+    7. Kos, tidur (cutscene)
+    MC tidur habis bersih-bersih. Malam itu, MC bertanya-tanya apa iya yang dibilang kupu-kupu itu bener. Jadi, MC liatin tangannya dan tiba-tiba tangannya bercahaya.
+    8. Kos, bangun (masa lalu)
+    MC bangun dan bingung kenapa kamarnya masih berantakan. Di meja juga masih ada dokumen dan di lantai masih ada kuncinya. Persis pagi kemarin. MC langsung buru-buru ambil kunci dan dokumen sekaligus dan berangkat interview. 
+    9. Kantor, diterima kerja (cutscene)
+    MC berangkat ke kantor dan diterima kerja. Disini MC langsung balik ke masa depan. Bedanya, malem itu MC dapet notifikasi chat buat ngga telat di hari pertama kerja besok
+2. STAGE 1 - COPET
+    1. Taman, kecopet
+    (Timeskip 2 minggu) MC dapet gaji setelah training 2 minggu. Pas duduk di taman, ada orang lewat belakang MC. MC ngerasa ada yang aneh tapi ngga ngapa-ngapain
+    2. Kos, uang ilang
+    MC pulang ke kos. Tiba-tiba, pintu kos diketok ibu kos. Ibu kos nagih uang bulanan. Pas MC mau bayar, MC baru sadar uangnya hilang. MC akhirnya nawar buat bayar besok. Ibu kos iyain tapi marah-marah. Malemnya, MC tiduran di kasur. Perutnya bunyi karna ngga makan sore karna uangnya ilang. Akhirnya, MC mutusin buat pake kekuatannya lagi.
+    3. Taman, nangkep copet (masa lalu)
+    Kali ini, MC nyamar pake koran biar ngga keliatan. Dia merhatiin orang mencurigakan yang kemarin lewat. Di masa ini, copet itu malah nyopet orang lain. MC akhirnya berinisiatif buat nangkep copet itu. Disini, MC gagal karena copetnya lari.
+    4. Kos, balik ke masa lalu lagi
+    Habis gagal nangkep copet, MC ke masa depan lagi. Kali ini, uangnya utuh. Tapi MC kasihan sama orang yang dicopet. Jadi, MC mutusin buat balik lagi ke masa lalu dan nangkep copet itu.
+    5. Taman, nangkep copet part 2 (masa lalu)
+    Kali ini, MC lebih siaga. Pas copetnya beraksi, MC segera ngejar. Tapi MC sadar kalo copetnya lebih cepet karna dia lari. Akhirnya MC memutuskan buat lari juga (jir). Disini Pemain dapet skill lari dengan neken shift. MC akhirnya nangkep copetnya dan pemilik dompet yang dicopet pun nyusul. Disini MC dikasi upah karna udah bantuin nangkep copet
+    6. Kos, balik ke masa depan
+    Habis nangkep copet, MC balik lagi ke malam yang sama di masa depan. Sekarang, uangnya masih utuh, ditambah ada uang tambahan hasil upah. MC segera ke minimarket terdekat buat pesen makanan.

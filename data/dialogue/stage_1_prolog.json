@@ -1,0 +1,571 @@
+{
+  "prolog_street_forgot_cv": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P2_STREET_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P2_STREET_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_3",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_4",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"},
+          {"type": "camera_shake", "intensity": 2.5, "duration": 0.2}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_STREET_6"
+      }
+    ]
+  },
+  "prolog_door_need_formal": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P0_NEED_FORMAL"
+      }
+    ]
+  },
+  "prolog_door_need_cv": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P3_DOOR_LOCKED"
+      }
+    ]
+  },
+  "prolog_door_clean_first": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P6_DOOR_LOCKED"
+      }
+    ]
+  },
+  "prolog_door_past_need_both": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P8_DOOR_LOCKED"
+      }
+    ]
+  },
+  "prolog_street_need_cv_block": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P2_NEED_CV_BLOCK"
+      }
+    ]
+  },
+  "prolog_street_need_office_block": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P4_NEED_OFFICE_BLOCK"
+      }
+    ]
+  },
+  "prolog_street_go_park": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_OFFICE_DONE"
+      }
+    ]
+  },
+  "prolog_office_rejected": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P4_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P4_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_3"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "delay": 1.0,
+        "text": "DLG_P4_BOSS_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_MC_3"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_MC_4"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_6"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_MC_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "delay": 1.0,
+        "text": "DLG_P4_MC_6"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P4_BOSS_7"
+      }
+    ]
+  },
+  "prolog_office_rejected_after": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_AFTER_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P4_AFTER_2"
+      }
+    ]
+  },
+  "prolog_park_monologue": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "delay": 1.0,
+        "text": "DLG_P5_MC_4"
+      }
+    ]
+  },
+  "prolog_park_butterfly": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_SPOT",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_SHOCK_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"},
+          {"type": "camera_shake", "intensity": 3.0, "duration": 0.22}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_SHOCK_2"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "delay": 1.0,
+        "text": "DLG_P5_BFLY_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_TIRED"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_3"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_4",
+        "choices": [
+          {
+            "text": "CHOICE_P5_YES",
+            "next_id": "prolog_park_butterfly_grant"
+          },
+          {
+            "text": "CHOICE_P5_UNSURE",
+            "next_id": "prolog_park_butterfly_unsure"
+          }
+        ]
+      }
+    ]
+  },
+  "prolog_park_butterfly_grant": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P5_MC_YES"
+      }
+    ],
+    "next_id": "prolog_park_butterfly_grant_body"
+  },
+  "prolog_park_butterfly_unsure": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_UNSURE"
+      }
+    ],
+    "next_id": "prolog_park_butterfly_grant_body"
+  },
+  "prolog_park_butterfly_grant_body": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_5"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_6"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P5_MC_WHAT"
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_7"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_MC_HUH",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_BUTTERFLY",
+        "portrait": "butterfly",
+        "text": "DLG_P5_BFLY_8"
+      }
+    ]
+  },
+  "prolog_park_butterfly_after": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_AFTER_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_AFTER_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P5_AFTER_3"
+      }
+    ]
+  },
+  "prolog_kos_decide_clean": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P6_CLEAN_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P6_CLEAN_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P6_CLEAN_3"
+      }
+    ]
+  },
+  "prolog_kos_sleep_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P7_SLEEP_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P7_SLEEP_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P7_SLEEP_3"
+      }
+    ]
+  },
+  "prolog_kos_hand_glow": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P7_GLOW_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P7_GLOW_2",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"},
+          {"type": "camera_shake", "intensity": 2.8, "duration": 0.22}
+        ]
+      }
+    ]
+  },
+  "prolog_kos_past_wakeup": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P8_WAKE_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P8_WAKE_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_P8_WAKE_3",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"},
+          {"type": "camera_shake", "intensity": 2.5, "duration": 0.2}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P8_WAKE_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P8_WAKE_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P8_WAKE_6"
+      }
+    ]
+  },
+  "prolog_office_accepted": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P9_BOSS_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P9_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "delay": 1.0,
+        "text": "DLG_P9_BOSS_2"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P9_BOSS_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P9_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_BOSS",
+        "portrait": "boss",
+        "text": "DLG_P9_BOSS_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_P9_MC_3"
+      }
+    ]
+  },
+  "raka_door_locked": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_RAKA_DOOR_LOCKED"
+      }
+    ]
+  },
+  "prolog_ending_future": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_END_FUTURE_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_END_FUTURE_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_END_FUTURE_3"
+      }
+    ]
+  },
+  "prolog_ending_chat_notif": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_END_CHAT_1"
+      }
+    ]
+  }
+}

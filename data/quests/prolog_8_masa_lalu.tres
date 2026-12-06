@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_kunci_past"]
+script = ExtResource("2_qobj")
+id = "ambil_kunci_past"
+description_key = "OBJ_P8_KUNCI"
+type = 0
+target_id = "kunci_kost"
+required_count = 1
+check_existing_inventory = true
+
+[sub_resource type="Resource" id="Resource_cv_past"]
+script = ExtResource("2_qobj")
+id = "ambil_cv_past"
+description_key = "OBJ_P8_CV"
+type = 0
+target_id = "berkas_lamaran"
+required_count = 1
+check_existing_inventory = true
+
+[sub_resource type="Resource" id="Resource_berangkat_past"]
+script = ExtResource("2_qobj")
+id = "berangkat_interview_past"
+description_key = "OBJ_P8_KELUAR"
+type = 2
+target_id = "pintu_keluar_past"
+required_count = 1
+prerequisite_ids = Array[String](["ambil_kunci_past", "ambil_cv_past"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "prolog_8_masa_lalu"
+title_key = "QUEST_P8_TITLE"
+description_key = "QUEST_P8_DESC"
+stage_tag = "Prolog 1-8"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_kunci_past"), SubResource("Resource_cv_past"), SubResource("Resource_berangkat_past")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])
+next_quest_id = "prolog_9_kantor_past"

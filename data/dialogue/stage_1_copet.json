@@ -1,0 +1,490 @@
+{
+  "stage1_0_payday_street": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_0_STREET_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_0_STREET_2"
+      }
+    ]
+  },
+  "stage1_park_payday": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_1_PAYDAY_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_1_PAYDAY_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_1_PAYDAY_3"
+      }
+    ]
+  },
+  "stage1_park_weird_feeling": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_1_WEIRD_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_1_WEIRD_2"
+      }
+    ]
+  },
+  "stage1_kos_knock": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_KNOCK_1"
+      }
+    ]
+  },
+  "stage1_kos_ibu_nagih": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_2_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_2_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_3",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_4"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_5"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_6"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "delay": 1.0,
+        "text": "DLG_S1_2_IBU_6"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_2_MC_7"
+      },
+      {
+        "speaker": "SPEAKER_IBU_KOS",
+        "portrait": "ibu_kos",
+        "text": "DLG_S1_2_IBU_7"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_MC_8"
+      }
+    ]
+  },
+  "stage1_kos_need_sleep_first": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_NEED_SLEEP"
+      }
+    ]
+  },
+  "stage1_kos_hungry_rewind": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_HUNGRY_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_HUNGRY_2",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "?"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_2_HUNGRY_3",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_2_HUNGRY_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_2_HUNGRY_5"
+      }
+    ]
+  },
+  "stage1_park_disguise_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_3_DISGUISE_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_3_DISGUISE_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_3_DISGUISE_3"
+      }
+    ]
+  },
+  "stage1_park_copet_other": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_3_MC_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_3_VICTIM_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_3_MC_2"
+      }
+    ]
+  },
+  "stage1_park_chase_1_fail": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_3_FAIL_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_3_FAIL_2"
+      }
+    ]
+  },
+  "stage1_kos_step4_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_4_INTRO_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_4_INTRO_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_4_INTRO_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_4_INTRO_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_4_INTRO_5"
+      }
+    ]
+  },
+  "stage1_kos_step4_glow": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_4_GLOW_1"
+      }
+    ]
+  },
+  "stage1_park_chase_2_start": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_START_1"
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_5_START_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_START_3"
+      }
+    ]
+  },
+  "stage1_park_unlock_run": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_5_RUN_1",
+        "events": [
+          {"type": "emote", "target": "player", "symbol": "!"}
+        ]
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_RUN_2"
+      },
+      {
+        "speaker": "",
+        "portrait": "",
+        "text": "DLG_S1_5_TUTORIAL_SPRINT"
+      }
+    ]
+  },
+  "stage1_park_caught": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_COPET",
+        "portrait": "copet",
+        "text": "DLG_S1_5_CAUGHT_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_CAUGHT_2"
+      },
+      {
+        "speaker": "SPEAKER_COPET",
+        "portrait": "copet",
+        "text": "DLG_S1_5_CAUGHT_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_CAUGHT_4"
+      }
+    ]
+  },
+  "stage1_park_reward": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_5_REWARD_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_1"
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_5_REWARD_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_2"
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_5_REWARD_3"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_3"
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_5_REWARD_4"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_4"
+      },
+      {
+        "speaker": "SPEAKER_KORBAN",
+        "portrait": "korban",
+        "text": "DLG_S1_5_REWARD_5"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_5_REWARD_MC_5"
+      }
+    ]
+  },
+  "stage1_kos_step6_intro": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_ELLIPSIS"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_6_INTRO_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_6_INTRO_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_6_INTRO_3"
+      }
+    ]
+  },
+  "stage1_minimarket_ending": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_6_END_1"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc_worried",
+        "text": "DLG_S1_6_END_2"
+      },
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_6_END_3"
+      }
+    ]
+  },
+  "stage1_street_need_kos": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_STREET_NEED_KOS"
+      }
+    ]
+  },
+  "stage1_street_night_shop": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_STREET_NIGHT_SHOP"
+      }
+    ]
+  },
+  "stage1_street_shop_later": {
+    "lines": [
+      {
+        "speaker": "SPEAKER_MC",
+        "portrait": "mc",
+        "text": "DLG_S1_STREET_SHOP_LATER"
+      }
+    ]
+  }
+}

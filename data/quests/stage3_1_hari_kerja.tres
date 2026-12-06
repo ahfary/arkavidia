@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/quests/quest_data.gd" id="1_qdata"]
+[ext_resource type="Script" path="res://core/quests/quest_objective.gd" id="2_qobj"]
+
+[sub_resource type="Resource" id="Resource_formal_s3"]
+script = ExtResource("2_qobj")
+id = "pakai_formal_s3"
+description_key = "OBJ_S3_1_FORMAL"
+type = 2
+target_id = "lemari"
+required_count = 1
+
+[sub_resource type="Resource" id="Resource_exit_s3"]
+script = ExtResource("2_qobj")
+id = "keluar_kos_s3"
+description_key = "OBJ_S3_1_EXIT"
+type = 2
+target_id = "pintu_keluar_s3"
+required_count = 1
+prerequisite_ids = Array[String](["pakai_formal_s3"])
+
+[resource]
+script = ExtResource("1_qdata")
+id = "stage3_1_hari_kerja"
+title_key = "QUEST_S3_1_TITLE"
+description_key = "QUEST_S3_1_DESC"
+stage_tag = "Stage 3-1"
+objectives = Array[ExtResource("2_qobj")]([SubResource("Resource_formal_s3"), SubResource("Resource_exit_s3")])
+auto_complete = true
+time_limit_seconds = 0.0
+allow_partial_on_timeout = false
+reward_skill_id = ""
+reward_items = Array[String]([])

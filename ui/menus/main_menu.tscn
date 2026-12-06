@@ -1,0 +1,313 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_park_bench.png" id="2_bg"]
+[ext_resource type="SpriteFrames" path="res://core/npc/butterfly_sprite_frames.tres" id="3_bfly"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="4_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="5_reg"]
+[ext_resource type="SpriteFrames" path="res://core/player/player_sprite_frames.tres" id="6_mc"]
+[ext_resource type="SpriteFrames" path="res://core/npc/laura_sprite_frames.tres" id="7_laura"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+modulate = Color(0.86, 0.8, 0.84, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Vignette" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.06, 0.12, 0.44)
+
+[node name="FloatingButterfly" type="AnimatedSprite2D" parent="."]
+position = Vector2(464, 52)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("3_bfly")
+animation = &"fly"
+
+[node name="McSprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(104, 244)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("6_mc")
+animation = &"idle"
+
+[node name="LauraSprite" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(536, 244)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("7_laura")
+animation = &"idle"
+flip_h = true
+
+[node name="TitleBlock" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 26.0
+offset_right = 220.0
+offset_bottom = 86.0
+grow_horizontal = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.05, 0.12, 0.95)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 18
+text = "SECOND CHANCE"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.82, 0.95)
+theme_override_colors/font_shadow_color = Color(0.08, 0.05, 0.12, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 8
+text = "Kesempatan Kedua"
+horizontal_alignment = 1
+
+[node name="MenuCard" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -105.0
+offset_top = 148.0
+offset_right = 105.0
+offset_bottom = 268.0
+grow_horizontal = 2
+
+[node name="Margin" type="MarginContainer" parent="MenuCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="RootButtons" type="VBoxContainer" parent="MenuCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnStart" type="Button" parent="MenuCard/Margin/RootButtons"]
+layout_mode = 2
+text = "Mulai"
+
+[node name="BtnSettings" type="Button" parent="MenuCard/Margin/RootButtons"]
+layout_mode = 2
+text = "Pengaturan"
+
+[node name="BtnExit" type="Button" parent="MenuCard/Margin/RootButtons"]
+layout_mode = 2
+text = "Keluar Game"
+
+[node name="StartSubmenu" type="VBoxContainer" parent="MenuCard/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StartHeader" type="Label" parent="MenuCard/Margin/StartSubmenu"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 8
+text = "Pilih Mode Permainan"
+horizontal_alignment = 1
+
+[node name="BtnNewGame" type="Button" parent="MenuCard/Margin/StartSubmenu"]
+layout_mode = 2
+text = "Permainan Baru"
+
+[node name="BtnLoadGame" type="Button" parent="MenuCard/Margin/StartSubmenu"]
+layout_mode = 2
+text = "Muat Permainan"
+
+[node name="BtnFreeRoam" type="Button" parent="MenuCard/Margin/StartSubmenu"]
+layout_mode = 2
+text = "Jelajah Bebas"
+
+[node name="StartStatus" type="Label" parent="MenuCard/Margin/StartSubmenu"]
+visible = false
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 7
+horizontal_alignment = 1
+
+[node name="BtnStartBack" type="Button" parent="MenuCard/Margin/StartSubmenu"]
+layout_mode = 2
+text = "Kembali"
+
+[node name="LoadSlotsView" type="VBoxContainer" parent="MenuCard/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LoadHeader" type="Label" parent="MenuCard/Margin/LoadSlotsView"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 8
+text = "Muat Permainan"
+horizontal_alignment = 1
+
+[node name="SlotsList" type="VBoxContainer" parent="MenuCard/Margin/LoadSlotsView"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="LoadStatus" type="Label" parent="MenuCard/Margin/LoadSlotsView"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 7
+horizontal_alignment = 1
+
+[node name="BtnLoadBack" type="Button" parent="MenuCard/Margin/LoadSlotsView"]
+layout_mode = 2
+text = "Kembali"
+
+[node name="SettingsView" type="VBoxContainer" parent="MenuCard/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SettingsHeader" type="Label" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 8
+text = "Pengaturan Audio & Layar"
+horizontal_alignment = 1
+
+[node name="MasterRow" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MasterLabel" type="Label" parent="MenuCard/Margin/SettingsView/MasterRow"]
+custom_minimum_size = Vector2(138, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 7
+text = "Volume Utama"
+
+[node name="MasterSlider" type="HSlider" parent="MenuCard/Margin/SettingsView/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 100.0
+
+[node name="MasterValue" type="Label" parent="MenuCard/Margin/SettingsView/MasterRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 7
+text = "100%"
+horizontal_alignment = 2
+
+[node name="BgmRow" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BgmLabel" type="Label" parent="MenuCard/Margin/SettingsView/BgmRow"]
+custom_minimum_size = Vector2(138, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 7
+text = "Volume Musik (BGM)"
+
+[node name="BgmSlider" type="HSlider" parent="MenuCard/Margin/SettingsView/BgmRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 75.0
+
+[node name="BgmValue" type="Label" parent="MenuCard/Margin/SettingsView/BgmRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 7
+text = "75%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxLabel" type="Label" parent="MenuCard/Margin/SettingsView/SfxRow"]
+custom_minimum_size = Vector2(138, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_reg")
+theme_override_font_sizes/font_size = 7
+text = "Efek Suara (SFX)"
+
+[node name="SfxSlider" type="HSlider" parent="MenuCard/Margin/SettingsView/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 85.0
+
+[node name="SfxValue" type="Label" parent="MenuCard/Margin/SettingsView/SfxRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 7
+text = "85%"
+horizontal_alignment = 2
+
+[node name="BtnTestSfx" type="Button" parent="MenuCard/Margin/SettingsView/SfxRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "Tes"
+
+[node name="ToggleRow" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CheckMute" type="CheckButton" parent="MenuCard/Margin/SettingsView/ToggleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Senyapkan Semua Audio"
+
+[node name="CheckFullscreen" type="CheckButton" parent="MenuCard/Margin/SettingsView/ToggleRow"]
+layout_mode = 2
+text = "Layar Penuh"
+
+[node name="SettingsActions" type="HBoxContainer" parent="MenuCard/Margin/SettingsView"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnResetSettings" type="Button" parent="MenuCard/Margin/SettingsView/SettingsActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reset Default"
+
+[node name="BtnSettingsBack" type="Button" parent="MenuCard/Margin/SettingsView/SettingsActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Kembali"
